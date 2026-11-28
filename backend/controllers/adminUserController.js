@@ -312,7 +312,7 @@ export const updateAdminUserResources = async (req, res) => {
     }
 
     await connection.execute(
-      'UPDATE users SET gems = ?, stamina = ?, updated_at = updated_at WHERE id = ?',
+      'UPDATE users SET gems = ?, stamina = ?, stamina_updated_at = CURRENT_TIMESTAMP, updated_at = updated_at WHERE id = ?',
       [gems, stamina, userId]
     );
     await writeAuditLog(connection, {

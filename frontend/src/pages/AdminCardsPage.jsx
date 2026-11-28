@@ -4,6 +4,8 @@ import { getCardImageUrl } from '../utils/cardImage.js';
 import './AdminCardsPage.css';
 
 const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary'];
+const RARITY_FILTERS = ['Secret', ...RARITIES];
+const SECRET_CARD_IDS = new Set([15, 16, 17]);
 const ELEMENTS = ['PLASMA', 'AETHER', 'VOLT', 'CYBER', 'THERMAL', 'SONIC', 'KINETIC'];
 const RARITY_RATES = { Legendary: 1.5, Epic: 8.5, Rare: 30, Common: 60 };
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -141,9 +143,10 @@ const AdminCardsPage = () => {
   const projectedWeightShare = hasValidDraftWeight && projectedPoolWeight > 0
     ? (draftWeight / projectedPoolWeight) * 100
     : null;
-  const projectedPullChance = projectedWeightShare === null
+  const rarityRate = RARITY_RATES[draft.rarity];
+  const projectedPullChance = projectedWeightShare === null || rarityRate === undefined
     ? null
-    : (RARITY_RATES[draft.rarity] * projectedWeightShare) / 100;
+    : (rarityRate * projectedWeightShare) / 100;
   const weightProjectionContext = editingCard && Number(editingCard.is_active) !== 1
     ? 'nếu phát hành lại thẻ này'
     : 'nếu lưu trọng số này';
@@ -312,7 +315,7 @@ const AdminCardsPage = () => {
           <span>Độ hiếm</span>
           <select value={rarityFilter} onChange={(event) => setRarityFilter(event.target.value)}>
             <option value="all">Tất cả</option>
-            {RARITIES.map((rarity) => <option key={rarity} value={rarity}>{rarity}</option>)}
+            {RARITY_FILTERS.map((rarity) => <option key={rarity} value={rarity}>{rarity}</option>)}
           </select>
         </label>
         <label>
@@ -346,7 +349,7 @@ const AdminCardsPage = () => {
             )}
             {!loading && filteredCards.map((card) => {
               const isActive = Number(card.is_active) === 1;
-              const isLastActiveOfRarity = isActive && cards.filter(
+              const isLastActiveOfRarity = card.rarity !== 'Secret' && isActive && cards.filter(
                 (item) => item.rarity === card.rarity && Number(item.is_active) === 1
               ).length <= 1;
               const isBusy = actionCardId === card.id;
@@ -485,6 +488,9 @@ const AdminCardsPage = () => {
                     onChange={handleDraftChange}
                   >
                     {RARITIES.map((rarity) => <option key={rarity} value={rarity}>{rarity}</option>)}
+                    {editingCard && SECRET_CARD_IDS.has(Number(editingCard.id)) && (
+                      <option value="Secret">Secret</option>
+                    )}
                   </select>
                 </CardFormField>
                 <CardFormField
@@ -522,14 +528,14 @@ const AdminCardsPage = () => {
                     required
                   />
                   <small id="admin-card-weight-guidance" className="admin-card-field-hint">
-                    Mốc tham khảo theo dữ liệu mẫu: Legendary = 50; Epic, Rare, Common = 100. Các trọng số chỉ so sánh
-                    trong cùng độ hiếm: cùng trọng số thì cơ hội bằng nhau, gấp đôi trọng số thì gấp đôi cơ hội trong nhóm.
-                    Ví dụ pool mẫu: Legendary 50/100 = 50% nhóm, tức 0,75% mỗi lượt; Epic 100/300 = 33,33%, tức 2,83%;
-                    Rare 100/400 = 25%, tức 7,5%; Common 100/500 = 20%, tức 12%. Tỉ lệ độ hiếm gốc lần lượt là
-                    Legendary 1,5%, Epic 8,5%, Rare 30%, Common 60%. Đây là tỉ lệ trước pity.
+                    {draft.rarity === 'Secret'
+                      ? 'SECRET không nằm trong banner; trọng số không ảnh hưởng cơ hội triệu hồi.'
+                      : 'Mốc tham khảo theo dữ liệu mẫu: Legendary = 50; Epic, Rare, Common = 100. Các trọng số chỉ so sánh trong cùng độ hiếm: cùng trọng số thì cơ hội bằng nhau, gấp đôi trọng số thì gấp đôi cơ hội trong nhóm. Ví dụ pool mẫu: Legendary 50/100 = 50% nhóm, tức 0,75% mỗi lượt; Epic 100/300 = 33,33%, tức 2,83%; Rare 100/400 = 25%, tức 7,5%; Common 100/500 = 20%, tức 12%. Tỉ lệ độ hiếm gốc lần lượt là Legendary 1,5%, Epic 8,5%, Rare 30%, Common 60%. Đây là tỉ lệ trước pity.'}
                   </small>
                   <small id="admin-card-weight-hint" className="admin-card-field-hint">
-                    {loading
+                    {draft.rarity === 'Secret'
+                      ? 'Thẻ SECRET được giữ ngoài pool banner.'
+                      : loading
                       ? 'Đang tải pool để tính tỉ trọng...'
                       : pageError
                         ? 'Không thể tính tỉ trọng khi chưa tải được danh mục thẻ.'

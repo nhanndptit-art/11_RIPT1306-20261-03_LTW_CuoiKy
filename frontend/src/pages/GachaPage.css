@@ -334,6 +334,10 @@
 }
 
 .history-card.rarity-legendary { border-left-color: var(--rarity-legendary); }
+.history-card.rarity-secret {
+  border-left-color: #a855f7;
+  background: linear-gradient(100deg, rgba(168, 85, 247, 0.16), var(--bg-surface) 45%, rgba(34, 211, 238, 0.08));
+}
 .history-card.rarity-epic { border-left-color: var(--rarity-epic); }
 .history-card.rarity-rare { border-left-color: var(--rarity-rare); }
 
@@ -345,6 +349,7 @@
 }
 
 .history-card-rarity { color: var(--text-secondary); }
+.history-card.rarity-secret .history-card-rarity { color: var(--rarity-secret); }
 .history-card-name { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-card-pity { color: var(--text-muted); }
 .history-pity-flag { color: var(--rarity-legendary); text-align: right; }

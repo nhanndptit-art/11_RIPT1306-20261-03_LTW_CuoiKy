@@ -47,12 +47,15 @@ const authSlice = createSlice({
       }
     },
     updateUserTelemetry: (state, action) => {
-      const { gems, pity_count, highest_boss_floor, stamina } = action.payload;
+      const { gems, pity_count, highest_boss_floor, stamina, stamina_updated_at_ms } = action.payload;
       if (state.user) {
         if (gems !== undefined) state.user.gems = gems;
         if (pity_count !== undefined) state.user.pity_count = pity_count;
         if (highest_boss_floor !== undefined) state.user.highest_boss_floor = highest_boss_floor;
         if (stamina !== undefined) state.user.stamina = stamina;
+        if (stamina_updated_at_ms !== undefined) {
+          state.user.stamina_updated_at_ms = stamina_updated_at_ms;
+        }
 
         localStorage.setItem('cyber_user', JSON.stringify(state.user));
       }

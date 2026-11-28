@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
     pity_count INT NOT NULL DEFAULT 0,
     highest_boss_floor INT NOT NULL DEFAULT 0,
     stamina INT NOT NULL DEFAULT 100,
+    stamina_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -20,13 +21,14 @@ CREATE TABLE IF NOT EXISTS users (
 -- ALTER TABLE users
 --   ADD COLUMN IF NOT EXISTS highest_boss_floor INT NOT NULL DEFAULT 0,
 --   ADD COLUMN IF NOT EXISTS stamina INT NOT NULL DEFAULT 100;
+-- Với database hiện có, chạy database-migration-stamina.sql để bật hồi STA và cập nhật phí boss.
 
 -- 2. Bảng danh mục Thẻ bài Nhân vật
 CREATE TABLE IF NOT EXISTS cards (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     title VARCHAR(120) NOT NULL,
-    rarity ENUM('Common', 'Rare', 'Epic', 'Legendary') NOT NULL,
+    rarity ENUM('Common', 'Rare', 'Epic', 'Legendary', 'Secret') NOT NULL,
     element VARCHAR(30) NOT NULL,
     weight INT NOT NULL DEFAULT 100,
     base_atk INT NOT NULL DEFAULT 100,
@@ -122,13 +124,13 @@ INSERT INTO bosses (
   req_atk, req_def, mech_type, mech_element, mech_description,
   first_clear_gems, repeat_gems, stamina_cost
 ) VALUES
-(1, 'BOSS', 'SCRAP HOUND // MK-I', 'Perimeter Patrol Drone', 'KINETIC', 250, 220, 'NONE', NULL, 'Không có cơ chế đặc biệt. Phù hợp thử nghiệm đội hình tân thủ.', 160, 15, 0),
-(2, 'BOSS', 'RIOT ENFORCER // V2', 'Sector 4 Suppression Unit', 'THERMAL', 650, 550, 'NONE', NULL, 'Giáp cơ bản. Khuyên dùng từ 2 thẻ bài trở lên.', 200, 15, 0),
-(3, 'BOSS', 'SUBNET SENTINEL', 'Blackwall Gatekeeper', 'CYBER', 1100, 950, 'NONE', NULL, 'Hỏa lực tầm trung. Cần đội hình 3-4 thẻ bài ổn định.', 250, 20, 0),
-(4, 'BOSS', 'VOLT CONDUCTOR', 'High-Voltage Relay Core', 'VOLT', 1550, 1250, 'ELEMENT_SHIELD', 'KINETIC', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ KINETIC để phá khiên (nếu không bị giảm 40% ATK).', 320, 20, 0),
-(5, 'BOSS', 'SONIC BANSHEE', 'Acoustic Distortion Engine', 'SONIC', 1950, 1550, 'ELEMENT_SHIELD', 'CYBER', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ CYBER để giải mã sóng âm.', 400, 25, 0),
-(6, 'BOSS', 'PYRO JUGGERNAUT', 'Thermal Reactor Titan', 'THERMAL', 2350, 1850, 'ELEMENT_SHIELD', 'SONIC', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ SONIC để triệt tiêu lõi nhiệt.', 500, 25, 0),
-(7, 'BOSS', 'BLACKWALL WARDEN', 'Neural Firewall Avatar', 'CYBER', 2750, 2150, 'ELEMENT_SHIELD', 'VOLT', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ VOLT để làm quá tải tường lửa.', 640, 30, 0),
-(8, 'BOSS', 'AETHER SERAPH // ECHO', 'Orbital Defense Construct', 'AETHER', 3250, 2450, 'DUAL_CORE_SHIELD', 'PLASMA', 'LÕI KÉP: Cần tối thiểu 2 thẻ hệ PLASMA để phá lõi (nếu không giảm 50% ATK & tăng 20% DEF Boss).', 800, 35, 0),
-(9, 'BOSS', 'PLASMA OVERLORD', 'Reactor Core Sovereign', 'PLASMA', 3750, 2750, 'DUAL_CORE_SHIELD', 'AETHER', 'LÕI KÉP: Cần tối thiểu 2 thẻ hệ AETHER để trung hòa trường plasma.', 1000, 40, 0),
-(10, 'BOSS', 'OMEGA // ARCHITECT', 'Apex Neural Overdrive', 'PLASMA', 4300, 3100, 'DUAL_CORE_SHIELD', 'AETHER', 'TRÙM CUỐI: Cần tối thiểu 2 thẻ hệ AETHER và đội hình chỉ số cực đại.', 1600, 50, 0);
+(1, 'BOSS', 'SCRAP HOUND // MK-I', 'Perimeter Patrol Drone', 'KINETIC', 250, 220, 'NONE', NULL, 'Không có cơ chế đặc biệt. Phù hợp thử nghiệm đội hình tân thủ.', 160, 15, 5),
+(2, 'BOSS', 'RIOT ENFORCER // V2', 'Sector 4 Suppression Unit', 'THERMAL', 650, 550, 'NONE', NULL, 'Giáp cơ bản. Khuyên dùng từ 2 thẻ bài trở lên.', 200, 15, 5),
+(3, 'BOSS', 'SUBNET SENTINEL', 'Blackwall Gatekeeper', 'CYBER', 1100, 950, 'NONE', NULL, 'Hỏa lực tầm trung. Cần đội hình 3-4 thẻ bài ổn định.', 250, 20, 5),
+(4, 'BOSS', 'VOLT CONDUCTOR', 'High-Voltage Relay Core', 'VOLT', 1550, 1250, 'ELEMENT_SHIELD', 'KINETIC', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ KINETIC để phá khiên (nếu không bị giảm 40% ATK).', 320, 20, 10),
+(5, 'BOSS', 'SONIC BANSHEE', 'Acoustic Distortion Engine', 'SONIC', 1950, 1550, 'ELEMENT_SHIELD', 'CYBER', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ CYBER để giải mã sóng âm.', 400, 25, 10),
+(6, 'BOSS', 'PYRO JUGGERNAUT', 'Thermal Reactor Titan', 'THERMAL', 2350, 1850, 'ELEMENT_SHIELD', 'SONIC', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ SONIC để triệt tiêu lõi nhiệt.', 500, 25, 10),
+(7, 'BOSS', 'BLACKWALL WARDEN', 'Neural Firewall Avatar', 'CYBER', 2750, 2150, 'ELEMENT_SHIELD', 'VOLT', 'KHIÊN NGUYÊN TỐ: Cần ít nhất 1 thẻ hệ VOLT để làm quá tải tường lửa.', 640, 30, 10),
+(8, 'BOSS', 'AETHER SERAPH // ECHO', 'Orbital Defense Construct', 'AETHER', 3250, 2450, 'DUAL_CORE_SHIELD', 'PLASMA', 'LÕI KÉP: Cần tối thiểu 2 thẻ hệ PLASMA để phá lõi (nếu không giảm 50% ATK & tăng 20% DEF Boss).', 800, 35, 15),
+(9, 'BOSS', 'PLASMA OVERLORD', 'Reactor Core Sovereign', 'PLASMA', 3750, 2750, 'DUAL_CORE_SHIELD', 'AETHER', 'LÕI KÉP: Cần tối thiểu 2 thẻ hệ AETHER để trung hòa trường plasma.', 1000, 40, 15),
+(10, 'BOSS', 'OMEGA // ARCHITECT', 'Apex Neural Overdrive', 'PLASMA', 4300, 3100, 'DUAL_CORE_SHIELD', 'AETHER', 'TRÙM CUỐI: Cần tối thiểu 2 thẻ hệ AETHER và đội hình chỉ số cực đại.', 1600, 50, 15);

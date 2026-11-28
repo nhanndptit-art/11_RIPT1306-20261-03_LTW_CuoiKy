@@ -80,7 +80,8 @@ export const rollGacha = async (req, res) => {
     const [allCards] = await connection.execute(
       `SELECT id, name, title, rarity, element, weight, base_atk, base_def, image_url
        FROM cards
-       WHERE is_active = 1`
+       WHERE is_active = 1
+         AND rarity IN ('Legendary', 'Epic', 'Rare', 'Common')`
     );
 
     const cardPools = {
@@ -162,7 +163,7 @@ export const rollGacha = async (req, res) => {
       FROM user_inventory ui
       INNER JOIN cards c ON ui.card_id = c.id
       WHERE ui.user_id = ?
-      ORDER BY FIELD(c.rarity, 'Legendary', 'Epic', 'Rare', 'Common'), ui.quantity DESC`,
+      ORDER BY FIELD(c.rarity, 'Secret', 'Legendary', 'Epic', 'Rare', 'Common'), ui.quantity DESC`,
       [userId]
     );
 

@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
+import { recoverStamina } from '../utils/stamina.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'btl_ltw_game_secret_key_2026';
 
@@ -75,6 +76,7 @@ export const registerUser = async (req, res) => {
       pity_count: 0,
       highest_boss_floor: 1,
       stamina: 100,
+      stamina_updated_at_ms: Date.now(),
       role: defaultRole,
     };
 
@@ -114,6 +116,8 @@ export const loginUser = async (req, res) => {
     const [rows] = await connection.execute(
       `SELECT id, username, email, password_hash, gems, pity_count,
               highest_boss_floor, stamina, role, status, failed_login_attempts,
+              UNIX_TIMESTAMP(stamina_updated_at) AS stamina_updated_at_seconds,
+              UNIX_TIMESTAMP(CURRENT_TIMESTAMP) AS database_now_seconds,
               locked_until,
               (locked_until IS NOT NULL AND locked_until > CURRENT_TIMESTAMP) AS is_locked,
               GREATEST(0, TIMESTAMPDIFF(SECOND, CURRENT_TIMESTAMP, locked_until)) AS lock_remaining_seconds
@@ -180,6 +184,7 @@ export const loginUser = async (req, res) => {
       return res.status(401).json({ message: 'Sai tên đăng nhập hoặc mật khẩu truy cập.' });
     }
 
+    const staminaState = await recoverStamina(connection, account);
     await connection.execute(
       `UPDATE users
        SET failed_login_attempts = 0, locked_until = NULL, last_login_at = CURRENT_TIMESTAMP
@@ -196,7 +201,7 @@ export const loginUser = async (req, res) => {
       gems: account.gems,
       pity_count: account.pity_count,
       highest_boss_floor: account.highest_boss_floor,
-      stamina: account.stamina,
+      ...staminaState,
       role: account.role,
     };
     const token = generateToken(user);

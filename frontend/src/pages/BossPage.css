@@ -203,6 +203,19 @@
   align-items: center;
 }
 
+.battle-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.stamina-cost-note {
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+}
+
 .battle-btn {
   background: var(--accent-cyber, #00f0ff);
   color: #000;

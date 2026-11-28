@@ -1,4 +1,5 @@
 import pool from '../config/db.js';
+import { recoverStamina } from '../utils/stamina.js';
 
 // Quy tắc khắc chế 7 nguyên tố:
 // Vòng 5 hệ: THERMAL -> KINETIC -> VOLT -> CYBER -> SONIC -> THERMAL
@@ -14,31 +15,51 @@ const ELEMENT_ADVANTAGE = {
 };
 
 const getElementMultiplier = (attackerElement, defenderElement) => {
+  if (attackerElement === 'NAN' || defenderElement === 'NAN') return 1.0;
   if (ELEMENT_ADVANTAGE[attackerElement] === defenderElement) return 1.5; // Khắc hệ
   if (ELEMENT_ADVANTAGE[defenderElement] === attackerElement) return 0.75; // Bị khắc
   return 1.0; // Trung tính
 };
 
+const matchesElement = (cardElement, requiredElement) =>
+  Boolean(requiredElement) && (cardElement === 'NAN' || cardElement === requiredElement);
+
 // ============================================================================
 // API 1: LẤY DANH SÁCH 10 TẦNG BOSS VÀ TRẠNG THÁI MỞ KHÓA
 // ============================================================================
 export const getBossFloors = async (req, res) => {
+  let connection;
+  let transactionStarted = false;
+
   try {
     const userId = Number(req.params.userId);
     if (!userId) {
       return res.status(400).json({ message: 'Định danh người dùng không hợp lệ.' });
     }
 
-    const [userRows] = await pool.execute(
-      'SELECT highest_boss_floor, stamina FROM users WHERE id = ?',
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    transactionStarted = true;
+
+    const [userRows] = await connection.execute(
+      `SELECT id, highest_boss_floor, stamina,
+              UNIX_TIMESTAMP(stamina_updated_at) AS stamina_updated_at_seconds,
+              UNIX_TIMESTAMP(CURRENT_TIMESTAMP) AS database_now_seconds
+       FROM users WHERE id = ? FOR UPDATE`,
       [userId]
     );
 
     if (userRows.length === 0) {
+      await connection.rollback();
+      transactionStarted = false;
       return res.status(404).json({ message: 'Không tìm thấy tài khoản.' });
     }
 
     const user = userRows[0];
+    const staminaState = await recoverStamina(connection, user);
+    await connection.commit();
+    transactionStarted = false;
+
     const [bosses] = await pool.execute('SELECT * FROM bosses ORDER BY floor_number ASC');
 
     const formattedBosses = bosses.map((boss) => {
@@ -62,12 +83,15 @@ export const getBossFloors = async (req, res) => {
 
     return res.status(200).json({
       highest_boss_floor: user.highest_boss_floor,
-      stamina: user.stamina,
+      ...staminaState,
       bosses: formattedBosses,
     });
   } catch (error) {
+    if (transactionStarted) await connection.rollback();
     console.error('Lỗi Get Boss Floors:', error);
     return res.status(500).json({ message: 'Lỗi máy chủ khi tải Tháp Boss.' });
+  } finally {
+    if (connection) connection.release();
   }
 };
 
@@ -99,12 +123,15 @@ export const battleBoss = async (req, res) => {
 
     // 1. Khóa dòng user (FOR UPDATE) để an toàn giao dịch cộng Gem
     const [userRows] = await connection.execute(
-      'SELECT id, gems, highest_boss_floor, stamina FROM users WHERE id = ? FOR UPDATE',
+      `SELECT id, gems, highest_boss_floor, stamina,
+              UNIX_TIMESTAMP(stamina_updated_at) AS stamina_updated_at_seconds,
+              UNIX_TIMESTAMP(CURRENT_TIMESTAMP) AS database_now_seconds
+       FROM users WHERE id = ? FOR UPDATE`,
       [userId]
     );
-
     if (userRows.length === 0) throw new Error('USER_NOT_FOUND');
     const user = userRows[0];
+    const staminaState = await recoverStamina(connection, user);
 
     // 2. Lấy thông tin Boss & Kiểm tra mở khóa tuần tự
     const [bossRows] = await connection.execute(
@@ -132,6 +159,24 @@ export const battleBoss = async (req, res) => {
     if (ownedCards.length !== numericCardIds.length) {
       throw new Error('CARD_NOT_OWNED');
     }
+
+    const staminaCost = Number(boss.stamina_cost);
+    if (!Number.isInteger(staminaCost) || staminaCost < 0) {
+      throw new Error('INVALID_STAMINA_COST');
+    }
+    if (staminaState.stamina < staminaCost) {
+      await connection.commit();
+      return res.status(400).json({
+        message: `Không đủ STA để khiêu chiến. Cần ${staminaCost} STA.`,
+      });
+    }
+    if (staminaCost > 0) {
+      await connection.execute(
+        'UPDATE users SET stamina = stamina - ? WHERE id = ?',
+        [staminaCost, userId]
+      );
+    }
+    const updatedStamina = staminaState.stamina - staminaCost;
 
     // 4. BƯỚC TÍNH TOÁN (A): Tổng hợp chỉ số và hệ số nguyên tố
     const battleLogs = [`[INIT] KHỞI TẠO TẦNG ${String(boss.floor_number).padStart(2, '0')}: ${boss.name} [${boss.element}]`];
@@ -164,7 +209,7 @@ export const battleBoss = async (req, res) => {
     let effectiveReqDef = boss.req_def;
 
     if (boss.mech_type === 'ELEMENT_SHIELD') {
-      const counters = ownedCards.filter((c) => c.element === boss.mech_element).length;
+      const counters = ownedCards.filter((c) => matchesElement(c.element, boss.mech_element)).length;
       if (counters >= 1) {
         effectiveTeamAtk = Math.round(rawTeamAtk * 1.15);
         battleLogs.push(`[MECH // BROKEN] Phá khiên bằng hệ ${boss.mech_element}! Tổng ATK tăng +15% -> ${effectiveTeamAtk}.`);
@@ -174,7 +219,7 @@ export const battleBoss = async (req, res) => {
         battleLogs.push(`[MECH // FAILED] Thiếu hệ ${boss.mech_element} phá khiên. ATK giảm 40% -> ${effectiveTeamAtk}.`);
       }
     } else if (boss.mech_type === 'DUAL_CORE_SHIELD') {
-      const counters = ownedCards.filter((c) => c.element === boss.mech_element).length;
+      const counters = ownedCards.filter((c) => matchesElement(c.element, boss.mech_element)).length;
       if (counters >= 2) {
         effectiveTeamAtk = Math.round(rawTeamAtk * 1.2);
         battleLogs.push(`[MECH // OVERDRIVE] Phá lõi kép bằng ${counters} thẻ hệ ${boss.mech_element}! ATK tăng +20% -> ${effectiveTeamAtk}.`);
@@ -212,7 +257,7 @@ export const battleBoss = async (req, res) => {
       );
       battleLogs.push(`[RESULT // VICTORY] Tiêu diệt thành công! Nhận +${gemsEarned} GEMS.`);
     } else {
-      battleLogs.push(`[RESULT // DEFEAT] Đội hình rút lui. Không tiêu hao tài nguyên.`);
+      battleLogs.push(`[RESULT // DEFEAT] Đội hình rút lui. Không nhận Gem thưởng.`);
     }
 
     await connection.commit();
@@ -228,7 +273,12 @@ export const battleBoss = async (req, res) => {
       },
       battleLogs,
       unitBreakdowns,
-      userState: { gems: updatedGems, highest_boss_floor: updatedHighestFloor }
+      userState: {
+        gems: updatedGems,
+        highest_boss_floor: updatedHighestFloor,
+        stamina: updatedStamina,
+        stamina_updated_at_ms: staminaState.stamina_updated_at_ms,
+      }
     });
 
   } catch (error) {

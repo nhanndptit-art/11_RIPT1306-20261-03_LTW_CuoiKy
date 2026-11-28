@@ -6,6 +6,9 @@ const ELEMENT_ADVANTAGE = {
   CYBER: 'SONIC', SONIC: 'THERMAL', PLASMA: 'AETHER', AETHER: 'PLASMA',
 };
 
+const matchesElement = (cardElement, requiredElement) =>
+  Boolean(requiredElement) && (cardElement === 'NAN' || cardElement === requiredElement);
+
 export const useSquadProjection = (selectedCards, activeBoss) => {
   // useMemo giúp thuật toán chỉ chạy lại khi bạn đổi thẻ hoặc đổi tầng Boss, tối ưu hiệu năng theo đúng yêu cầu đề bài
   return useMemo(() => {
@@ -21,13 +24,15 @@ export const useSquadProjection = (selectedCards, activeBoss) => {
       const starMult = 1 + ((card.star_level || 1) - 1) * 0.2;
       let elemMult = 1.0;
       
-      if (ELEMENT_ADVANTAGE[card.element] === activeBoss.element) elemMult = 1.5;
-      else if (ELEMENT_ADVANTAGE[activeBoss.element] === card.element) elemMult = 0.75;
+      if (card.element !== 'NAN' && activeBoss.element !== 'NAN') {
+        if (ELEMENT_ADVANTAGE[card.element] === activeBoss.element) elemMult = 1.5;
+        else if (ELEMENT_ADVANTAGE[activeBoss.element] === card.element) elemMult = 0.75;
+      }
 
       rawAtk += Math.round(card.base_atk * starMult * elemMult);
       totalDef += Math.round(card.base_def * starMult);
 
-      if (activeBoss.mech_element && card.element === activeBoss.mech_element) {
+      if (matchesElement(card.element, activeBoss.mech_element)) {
         counterCount++;
       }
     });
