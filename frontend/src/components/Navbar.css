@@ -154,6 +154,7 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1;
   padding: 8px 12px;
   background-color: var(--bg-surface);
   color: var(--text-primary);
@@ -164,11 +165,41 @@
 .cyber-logout-btn {
   border-color: var(--accent-secondary);
   color: var(--accent-secondary);
+  white-space: nowrap;
 }
 
 .cyber-logout-btn:hover {
   background-color: var(--accent-secondary);
   color: #ffffff;
+}
+
+.theme-toggle-btn {
+  width: 34px;
+  height: auto;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+}
+
+.theme-toggle-btn img {
+  width: 1em;
+  height: 1em;
+  display: block;
+  filter: invert(1);
+}
+
+[data-theme='light'] .theme-toggle-btn img {
+  filter: none;
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-cyber);
+  outline-offset: 2px;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent-cyber);
 }
 
 .admin-navbar .cyber-navbar-inner {

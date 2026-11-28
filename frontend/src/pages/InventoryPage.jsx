@@ -5,7 +5,7 @@ import { fetchInventoryThunk } from '../store/gachaSlice.js';
 import CardItem from '../components/CardItem.jsx';
 import './InventoryPage.css';
 
-const RARITY_FILTERS = ['ALL', 'Legendary', 'Epic', 'Rare', 'Common'];
+const RARITY_FILTERS = ['ALL', 'Secret', 'Legendary', 'Epic', 'Rare', 'Common'];
 
 const InventoryPage = () => {
   const dispatch = useDispatch();

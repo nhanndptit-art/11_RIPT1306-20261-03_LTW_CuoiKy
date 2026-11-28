@@ -4,6 +4,7 @@ import pool from '../config/db.js';
 import { cardUploadDirectory } from '../middleware/cardUpload.js';
 
 const rarities = new Set(['Common', 'Rare', 'Epic', 'Legendary']);
+const secretCardIds = new Set([15, 16, 17]);
 const cardFields = `id, name, title, rarity, element, weight, base_atk, base_def,
   image_url, is_active`;
 
@@ -15,7 +16,7 @@ const parseInteger = (value) => {
   return Number.isSafeInteger(parsed) ? parsed : Number.NaN;
 };
 
-const parseCardInput = (body) => {
+const parseCardInput = (body, cardId = null) => {
   const source = body || {};
   const name = typeof source.name === 'string' ? source.name.trim() : '';
   const title = typeof source.title === 'string' ? source.title.trim() : '';
@@ -31,7 +32,10 @@ const parseCardInput = (body) => {
   if (!title || title.length > 120) {
     return { error: 'Tiêu đề là bắt buộc và không được vượt quá 120 ký tự.' };
   }
-  if (!rarities.has(rarity)) {
+  const isReservedSecret = rarity === 'Secret'
+    && secretCardIds.has(cardId)
+    && element.toUpperCase() === 'NAN';
+  if (!rarities.has(rarity) && !isReservedSecret) {
     return { error: 'Độ hiếm thẻ không hợp lệ.' };
   }
   if (!element || element.length > 30) {
@@ -127,7 +131,7 @@ export const getAdminCards = async (_req, res) => {
     const [cards] = await pool.execute(
       `SELECT ${cardFields}
        FROM cards
-       ORDER BY FIELD(rarity, 'Legendary', 'Epic', 'Rare', 'Common'), name`
+       ORDER BY FIELD(rarity, 'Secret', 'Legendary', 'Epic', 'Rare', 'Common'), name`
     );
     return res.status(200).json({ cards });
   } catch (error) {
@@ -195,7 +199,7 @@ export const updateAdminCard = async (req, res) => {
   const connection = await pool.getConnection();
 
   try {
-    const parsed = parseCardInput(req.body);
+    const parsed = parseCardInput(req.body, cardId);
     if (parsed.error) return res.status(400).json({ message: parsed.error });
     if (req.file && !(await isValidImage(req.file))) {
       return res.status(400).json({ message: 'Nội dung tệp không khớp định dạng ảnh đã chọn.' });
@@ -217,7 +221,11 @@ export const updateAdminCard = async (req, res) => {
       return res.status(409).json({ message: 'Tên thẻ đã tồn tại. Vui lòng chọn tên khác.' });
     }
 
-    if (currentCard.is_active && currentCard.rarity !== parsed.value.rarity) {
+    if (
+      currentCard.is_active
+      && currentCard.rarity !== 'Secret'
+      && currentCard.rarity !== parsed.value.rarity
+    ) {
       const [remainingCards] = await connection.execute(
         `SELECT id FROM cards
          WHERE rarity = ? AND is_active = 1 AND id <> ?
@@ -303,7 +311,7 @@ export const updateAdminCardStatus = async (req, res) => {
       });
     }
 
-    if (!isActive) {
+    if (!isActive && card.rarity !== 'Secret') {
       const [activeCards] = await connection.execute(
         `SELECT id FROM cards WHERE rarity = ? AND is_active = 1 FOR UPDATE`,
         [card.rarity]

@@ -282,6 +282,13 @@
   color: var(--rarity-legendary);
 }
 
+.admin-card-rarity.rarity-secret {
+  border-color: #a855f7;
+  color: var(--rarity-secret);
+  background: linear-gradient(110deg, rgba(168, 85, 247, 0.18), rgba(34, 211, 238, 0.12));
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.22);
+}
+
 .admin-card-rarity.rarity-epic {
   border-color: var(--rarity-epic);
   color: var(--rarity-epic);

@@ -2,14 +2,13 @@ import React from 'react';
 import { NavLink, Link, Outlet } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logoutUser } from '../store/authSlice.js';
-import { useThemeContext } from '../context/ThemeContext.jsx';
 import OperatorName from '../components/OperatorName.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import '../components/Navbar.css';
 
 const AdminLayout = () => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
-  const { theme, toggleTheme } = useThemeContext();
 
   const handleLogout = () => {
     dispatch(logoutUser());
@@ -70,13 +69,7 @@ const AdminLayout = () => {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="cyber-icon-btn"
-            >
-              {theme === 'dark' ? 'MODE: NIGHT' : 'MODE: LAB'}
-            </button>
+            <ThemeToggle />
 
             <button
               type="button"

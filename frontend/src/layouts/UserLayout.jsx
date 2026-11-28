@@ -1,19 +1,33 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logoutUser } from '../store/authSlice.js';
 import { clearPullResults } from '../store/gachaSlice.js';
-import { useThemeContext } from '../context/ThemeContext.jsx';
 import { formatGems } from '../utils/formatGems.js';
 import OperatorName from '../components/OperatorName.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import '../components/Navbar.css';
 
 const UserLayout = () => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const { theme, toggleTheme } = useThemeContext();
   const isBossSection = pathname.startsWith('/bosses');
+  const [staminaClock, setStaminaClock] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setStaminaClock(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const staminaUpdatedAt = Number(user?.stamina_updated_at_ms);
+  const displayedStamina = user?.stamina_updated_at_ms == null || !Number.isFinite(staminaUpdatedAt)
+    ? Number(user?.stamina ?? 0)
+    : Math.min(
+      100,
+      Number(user.stamina ?? 0) +
+        Math.floor(Math.max(0, staminaClock - staminaUpdatedAt) / (5 * 60 * 1000))
+    );
 
   const handleLogout = () => {
     dispatch(clearPullResults());
@@ -61,7 +75,7 @@ const UserLayout = () => {
                 <div className="telemetry-chip">
                   <span className="telemetry-label">{isBossSection ? 'STA:' : 'PITY:'}</span>
                   <span className={isBossSection ? 'telemetry-value stamina-highlight' : 'telemetry-value pity-highlight'}>
-                    {isBossSection ? `${user.stamina ?? 0}/100` : `${user.pity_count ?? 0}/90`}
+                    {isBossSection ? `${displayedStamina}/100` : `${user.pity_count ?? 0}/90`}
                   </span>
                 </div>
                 <div className="telemetry-chip">
@@ -74,13 +88,7 @@ const UserLayout = () => {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="cyber-icon-btn"
-            >
-              {theme === 'dark' ? 'MODE: NIGHT' : 'MODE: LAB'}
-            </button>
+            <ThemeToggle />
 
             <button
               type="button"

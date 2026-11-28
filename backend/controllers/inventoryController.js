@@ -9,7 +9,7 @@ export const getUserInventory = async (req, res) => {
       FROM user_inventory ui
       INNER JOIN cards c ON ui.card_id = c.id
       WHERE ui.user_id = ?
-      ORDER BY FIELD(c.rarity, 'Legendary', 'Epic', 'Rare', 'Common'), ui.quantity DESC`,
+      ORDER BY FIELD(c.rarity, 'Secret', 'Legendary', 'Epic', 'Rare', 'Common'), ui.quantity DESC`,
       [userId]
     );
 

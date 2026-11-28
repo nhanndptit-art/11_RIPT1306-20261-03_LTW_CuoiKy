@@ -39,6 +39,27 @@
     inset 0 0 20px rgba(255, 184, 0, 0.22);
 }
 
+.cyber-card.rarity-secret {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+    linear-gradient(125deg, #f5d0fe 0%, #a855f7 34%, #67e8f9 68%, #f0abfc 100%) border-box;
+  box-shadow:
+    0 0 32px rgba(168, 85, 247, 0.38),
+    0 0 52px rgba(34, 211, 238, 0.16),
+    inset 0 0 24px rgba(124, 58, 237, 0.2);
+}
+
+.rarity-secret .cyber-card-header {
+  background: linear-gradient(
+    110deg,
+    rgba(91, 33, 182, 0.38),
+    var(--bg-surface) 52%,
+    rgba(8, 145, 178, 0.2)
+  );
+  border-bottom: 1px solid rgba(216, 180, 254, 0.35);
+}
+
 .cyber-card-header {
   display: flex;
   justify-content: space-between;
@@ -52,6 +73,10 @@
 
 .rarity-legendary .card-rarity-badge {
   color: var(--rarity-legendary);
+}
+.rarity-secret .card-rarity-badge {
+  color: var(--rarity-secret);
+  text-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
 }
 .rarity-epic .card-rarity-badge {
   color: var(--rarity-epic);

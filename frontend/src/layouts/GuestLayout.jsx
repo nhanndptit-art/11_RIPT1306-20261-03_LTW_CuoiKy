@@ -1,11 +1,9 @@
 import React from 'react';
 import { NavLink, Link, Outlet } from 'react-router-dom';
-import { useThemeContext } from '../context/ThemeContext.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import '../components/Navbar.css';
 
 const GuestLayout = () => {
-  const { theme, toggleTheme } = useThemeContext();
-
   return (
     <div className="cyber-app-shell">
       <header className="cyber-navbar">
@@ -38,13 +36,7 @@ const GuestLayout = () => {
           </nav>
 
           <div className="cyber-navbar-actions">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="cyber-icon-btn"
-            >
-              {theme === 'dark' ? 'MODE: NIGHT' : 'MODE: LAB'}
-            </button>
+            <ThemeToggle />
           </div>
         </div>
       </header>

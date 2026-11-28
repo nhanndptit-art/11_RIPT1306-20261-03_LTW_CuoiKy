@@ -3,38 +3,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useSquadProjection } from '../hooks/useSquadProjection';
 import { battleBossThunk } from '../store/bossSlice';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
-const SquadBuilder = ({ activeBoss }) => {
+const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }) => {
   const dispatch = useDispatch();
   const { user } = useSelector(state => state.auth);
   const { isBattling } = useSelector(state => state.boss);
-  
-  const [ownedCards, setOwnedCards] = useState([]);
   const [selectedCardIds, setSelectedCardIds] = useState([]);
-
-  // Fetch kho đồ của người dùng
-  useEffect(() => {
-    if (user?.id) {
-      fetch(`${API_BASE_URL}/inventory/${user.id}`)
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) {
-            setOwnedCards(data); // Trường hợp Backend trả thẳng Mảng
-          } else if (data && Array.isArray(data.inventory)) {
-            setOwnedCards(data.inventory); // Trường hợp trả Object { inventory: [...] }
-          } else if (data && Array.isArray(data.data)) {
-            setOwnedCards(data.data); // Trường hợp trả Object { data: [...] }
-          } else {
-            setOwnedCards([]); // Trả về mảng rỗng nếu dữ liệu bị lỗi
-          }
-        })
-        .catch(err => {
-          console.error("Lỗi tải kho đồ:", err);
-          setOwnedCards([]);
-        });
-    }
-  }, [user]);
 
   // Tự động xóa đội hình khi chuyển sang tầng Boss khác
   useEffect(() => {
@@ -97,7 +70,14 @@ const SquadBuilder = ({ activeBoss }) => {
 
       {/* Danh sách thẻ trong kho đồ */}
       <div className="roster-list">
-        {safeOwnedCards.map(card => {
+        {isLoadingCards && <p role="status">ĐANG TẢI KHO THẺ...</p>}
+        {!isLoadingCards && inventoryError && (
+          <p role="alert">Không thể tải kho thẻ: {inventoryError}</p>
+        )}
+        {!isLoadingCards && !inventoryError && safeOwnedCards.length === 0 && (
+          <p>Bạn chưa có thẻ nhân vật nào.</p>
+        )}
+        {!isLoadingCards && !inventoryError && safeOwnedCards.map(card => {
           const isSelected = selectedCardIds.includes(card.id);
           return (
             <div 
@@ -131,16 +111,21 @@ const SquadBuilder = ({ activeBoss }) => {
           </div>
         </div>
 
-        <button 
-          className="battle-btn"
-          disabled={selectedCardIds.length === 0 || isBattling}
-          onClick={handleBattle}
-        >
-          {isBattling 
-            ? 'ĐANG KẾT NỐI...' 
-            : (activeBoss.status === 'CLEARED' ? 'ĐÁNH LẠI' : 'KHIÊU CHIẾN')
-          }
-        </button>
+        <div className="battle-action">
+          <button
+            className="battle-btn"
+            disabled={selectedCardIds.length === 0 || isBattling}
+            onClick={handleBattle}
+          >
+            {isBattling
+              ? 'ĐANG KẾT NỐI...'
+              : (activeBoss.status === 'CLEARED' ? 'ĐÁNH LẠI' : 'KHIÊU CHIẾN')
+            }
+          </button>
+          <span className="stamina-cost-note">
+            TIÊU HAO: {activeBoss.stamina_cost} STA
+          </span>
+        </div>
       </div>
     </div>
   );

@@ -3,16 +3,15 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logoutUser } from '../store/authSlice.js';
 import { clearPullResults } from '../store/gachaSlice.js';
-import { useThemeContext } from '../context/ThemeContext.jsx';
 import { formatGems } from '../utils/formatGems.js';
 import OperatorName from './OperatorName.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 import './Navbar.css';
 
 const Navbar = () => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const { theme, toggleTheme } = useThemeContext();
   const isBossSection = pathname.startsWith('/bosses');
 
   const handleLogout = () => {
@@ -75,13 +74,7 @@ const Navbar = () => {
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="cyber-icon-btn"
-          >
-            {theme === 'dark' ? 'MODE: NIGHT' : 'MODE: LAB'}
-          </button>
+          <ThemeToggle />
 
           {user && (
             <button
