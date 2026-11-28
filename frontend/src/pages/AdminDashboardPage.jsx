@@ -2,28 +2,37 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { authFetch } from '../utils/apiClient.js';
+import './AdminDashboardPage.css';
 
 const AdminDashboardPage = () => {
   const { user } = useSelector((state) => state.auth);
   const { pathname } = useLocation();
   const [dashboard, setDashboard] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState('');
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(true);
+  const [usersError, setUsersError] = useState('');
+  const [filterDraft, setFilterDraft] = useState({ search: '', role: 'all', status: 'all' });
+  const [filters, setFilters] = useState({ search: '', role: 'all', status: 'all' });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 10, total: 0, totalPages: 1 });
 
   useEffect(() => {
     let isMounted = true;
 
     const loadDashboard = async () => {
-      setLoading(true);
-      setErrorMessage('');
+      setDashboardLoading(true);
+      setDashboardError('');
 
       try {
         const data = await authFetch('/admin/dashboard');
         if (isMounted) setDashboard(data);
       } catch (error) {
-        if (isMounted) setErrorMessage(error.message || 'Không thể tải dữ liệu quản trị.');
+        if (isMounted) setDashboardError(error.message || 'Không thể tải dữ liệu quản trị.');
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted) setDashboardLoading(false);
       }
     };
 
@@ -34,8 +43,57 @@ const AdminDashboardPage = () => {
     };
   }, []);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadUsers = async () => {
+      setUsersLoading(true);
+      setUsersError('');
+      const params = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+        search: filters.search,
+        role: filters.role,
+        status: filters.status,
+        lockState: 'all',
+      });
+
+      try {
+        const data = await authFetch(`/admin/users?${params.toString()}`);
+        if (!isMounted) return;
+        setUsers(data.users);
+        setPagination(data.pagination);
+        if (data.pagination.page !== page) setPage(data.pagination.page);
+      } catch (error) {
+        if (isMounted) setUsersError(error.message || 'Không thể tải danh sách tài khoản.');
+      } finally {
+        if (isMounted) setUsersLoading(false);
+      }
+    };
+
+    loadUsers();
+    return () => {
+      isMounted = false;
+    };
+  }, [filters, page, pageSize]);
+
+  const handleFilterChange = (event) => {
+    const { name, value } = event.target;
+    setFilterDraft((previous) => ({ ...previous, [name]: value }));
+  };
+
+  const handleFilterSubmit = (event) => {
+    event.preventDefault();
+    setPage(1);
+    setFilters({ ...filterDraft });
+  };
+
+  const handlePageSizeChange = (event) => {
+    setPageSize(Number(event.target.value));
+    setPage(1);
+  };
+
   const summary = dashboard?.summary;
-  const users = dashboard?.users || [];
 
   return (
     <section style={{ maxWidth: '1100px', margin: '0 auto', padding: '2rem 1rem' }}>
@@ -88,7 +146,7 @@ const AdminDashboardPage = () => {
             TỔNG TÀI KHOẢN
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--accent-cyber)' }}>
-            {loading ? '...' : Number(summary?.total_users || 0).toLocaleString()}
+            {dashboardLoading ? '...' : Number(summary?.total_users || 0).toLocaleString()}
           </div>
         </div>
         <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-dim)', padding: '1.25rem' }}>
@@ -96,7 +154,7 @@ const AdminDashboardPage = () => {
             TÀI KHOẢN ADMIN
           </div>
           <div style={{ fontSize: '1.3rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--accent-primary)', marginTop: '0.4rem' }}>
-            {loading ? '...' : Number(summary?.admin_count || 0).toLocaleString()}
+            {dashboardLoading ? '...' : Number(summary?.admin_count || 0).toLocaleString()}
           </div>
         </div>
         <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-dim)', padding: '1.25rem' }}>
@@ -104,7 +162,7 @@ const AdminDashboardPage = () => {
             TÀI KHOẢN ĐANG HOẠT ĐỘNG
           </div>
           <div style={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', marginTop: '0.5rem' }}>
-            {loading ? '...' : Number(summary?.active_users || 0).toLocaleString()}
+            {dashboardLoading ? '...' : Number(summary?.active_users || 0).toLocaleString()}
           </div>
         </div>
       </div>
@@ -114,9 +172,43 @@ const AdminDashboardPage = () => {
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--text-primary)', marginBottom: '1rem' }}>
           // DANH SÁCH TÀI KHOẢN & PHÂN QUYỀN
         </h2>
-        {errorMessage && (
+        {dashboardError && (
           <p role="alert" style={{ color: 'var(--accent-secondary)', marginBottom: '1rem' }}>
-            {errorMessage}
+            {dashboardError}
+          </p>
+        )}
+        <form className="admin-dashboard-filters" onSubmit={handleFilterSubmit}>
+          <label>
+            <span>Tìm tài khoản</span>
+            <input
+              type="search"
+              name="search"
+              value={filterDraft.search}
+              onChange={handleFilterChange}
+              placeholder="Username hoặc email"
+            />
+          </label>
+          <label>
+            <span>Role</span>
+            <select name="role" value={filterDraft.role} onChange={handleFilterChange}>
+              <option value="all">Tất cả</option>
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <label>
+            <span>Trạng thái</span>
+            <select name="status" value={filterDraft.status} onChange={handleFilterChange}>
+              <option value="all">Tất cả</option>
+              <option value="active">Hoạt động</option>
+              <option value="disabled">Vô hiệu hóa</option>
+            </select>
+          </label>
+          <button type="submit">LỌC TÀI KHOẢN</button>
+        </form>
+        {usersError && (
+          <p role="alert" style={{ color: 'var(--accent-secondary)', marginBottom: '1rem' }}>
+            {usersError}
           </p>
         )}
         <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-mono)', fontSize: '0.9rem' }}>
@@ -132,21 +224,21 @@ const AdminDashboardPage = () => {
             </tr>
           </thead>
           <tbody>
-            {loading && (
+            {usersLoading && (
               <tr>
                 <td colSpan="7" style={{ padding: '1rem', color: 'var(--text-secondary)' }}>
                   ĐANG TẢI DỮ LIỆU TÀI KHOẢN...
                 </td>
               </tr>
             )}
-            {!loading && !errorMessage && users.length === 0 && (
+            {!usersLoading && !usersError && users.length === 0 && (
               <tr>
                 <td colSpan="7" style={{ padding: '1rem', color: 'var(--text-secondary)' }}>
-                  CHƯA CÓ TÀI KHOẢN NÀO.
+                  KHÔNG TÌM THẤY TÀI KHOẢN PHÙ HỢP.
                 </td>
               </tr>
             )}
-            {!loading && users.map((u) => (
+            {!usersLoading && users.map((u) => (
               <tr key={u.id} style={{ borderBottom: '1px solid var(--border-dim)', color: 'var(--text-primary)' }}>
                 <td style={{ padding: '0.75rem' }}>#{u.id}</td>
                 <td style={{ padding: '0.75rem' }}>@{u.username}</td>
@@ -170,6 +262,35 @@ const AdminDashboardPage = () => {
             ))}
           </tbody>
         </table>
+        <footer className="admin-dashboard-pagination">
+          <label>
+            <span>Số dòng</span>
+            <select value={pageSize} onChange={handlePageSizeChange}>
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <span>
+            Trang {pagination.page} / {pagination.totalPages} · {pagination.total.toLocaleString('vi-VN')} tài khoản
+          </span>
+          <div>
+            <button
+              type="button"
+              disabled={usersLoading || page <= 1}
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+            >
+              TRƯỚC
+            </button>
+            <button
+              type="button"
+              disabled={usersLoading || page >= pagination.totalPages}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              TIẾP
+            </button>
+          </div>
+        </footer>
       </div>
     </section>
   );

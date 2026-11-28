@@ -10,8 +10,15 @@ const RARITY_FILTERS = ['ALL', 'Secret', 'Legendary', 'Epic', 'Rare', 'Common'];
 const InventoryPage = () => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
-  const { inventory } = useSelector((state) => state.gacha);
+  const { inventory: storedInventory, inventoryUserId } = useSelector((state) => state.gacha);
   const [selectedRarity, setSelectedRarity] = useState('ALL');
+  const inventory = user?.id && Number(inventoryUserId) === Number(user.id)
+    ? storedInventory
+    : [];
+
+  useEffect(() => {
+    setSelectedRarity('ALL');
+  }, [user?.id]);
 
   useEffect(() => {
     if (user?.id) {
@@ -19,10 +26,15 @@ const InventoryPage = () => {
     }
   }, [dispatch, user?.id]);
 
+  const hasSecretCards = inventory.some((item) => item.rarity === 'Secret');
+  const activeRarity = !hasSecretCards && selectedRarity === 'Secret' ? 'ALL' : selectedRarity;
+  const rarityFilters = hasSecretCards
+    ? RARITY_FILTERS
+    : RARITY_FILTERS.filter((rarity) => rarity !== 'Secret');
   const filteredCards =
-    selectedRarity === 'ALL'
+    activeRarity === 'ALL'
       ? inventory
-      : inventory.filter((item) => item.rarity === selectedRarity);
+      : inventory.filter((item) => item.rarity === activeRarity);
 
   const totalOwnedCopies = inventory.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -38,13 +50,13 @@ const InventoryPage = () => {
         </div>
 
         <div className="rarity-filter-group">
-          {RARITY_FILTERS.map((rarity) => (
+          {rarityFilters.map((rarity) => (
             <button
               key={rarity}
               type="button"
               onClick={() => setSelectedRarity(rarity)}
               className={
-                selectedRarity === rarity ? 'filter-btn active' : 'filter-btn'
+                activeRarity === rarity ? 'filter-btn active' : 'filter-btn'
               }
             >
               {rarity.toUpperCase()}

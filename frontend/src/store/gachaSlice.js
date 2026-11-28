@@ -49,6 +49,8 @@ const gachaSlice = createSlice({
   name: 'gacha',
   initialState: {
     inventory: [],
+    inventoryUserId: null,
+    inventoryRequestId: null,
     lastPullResults: [],
     history: [],
     historyPagination: { page: 1, pageSize: 10, total: 0, totalPages: 1 },
@@ -65,8 +67,22 @@ const gachaSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchInventoryThunk.pending, (state, action) => {
+        state.inventory = [];
+        state.inventoryUserId = null;
+        state.inventoryRequestId = action.meta.requestId;
+      })
       .addCase(fetchInventoryThunk.fulfilled, (state, action) => {
+        if (state.inventoryRequestId !== action.meta.requestId) return;
         state.inventory = action.payload;
+        state.inventoryUserId = action.meta.arg;
+        state.inventoryRequestId = null;
+      })
+      .addCase(fetchInventoryThunk.rejected, (state, action) => {
+        if (state.inventoryRequestId !== action.meta.requestId) return;
+        state.inventory = [];
+        state.inventoryUserId = null;
+        state.inventoryRequestId = null;
       })
       .addCase(fetchGachaHistoryThunk.pending, (state) => {
         state.isHistoryLoading = true;
@@ -89,6 +105,8 @@ const gachaSlice = createSlice({
         state.isRolling = false;
         state.lastPullResults = action.payload.results;
         state.inventory = action.payload.inventory;
+        state.inventoryUserId = action.meta.arg.userId;
+        state.inventoryRequestId = null;
       })
       .addCase(performGachaRollThunk.rejected, (state, action) => {
         state.isRolling = false;

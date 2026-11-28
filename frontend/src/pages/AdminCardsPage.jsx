@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { authFetch } from '../utils/apiClient.js';
 import { getCardImageUrl } from '../utils/cardImage.js';
+import useDialogFocus from '../hooks/useDialogFocus.js';
 import './AdminCardsPage.css';
 
 const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary'];
@@ -89,45 +90,7 @@ const AdminCardsPage = () => {
     setDialogError('');
   }, [saving]);
 
-  useEffect(() => {
-    if (!isDialogOpen) {
-      dialogTriggerRef.current?.focus();
-      return undefined;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialogRef.current?.querySelector('input')?.focus();
-
-    const handleDialogKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        closeDialog();
-        return;
-      }
-      if (event.key !== 'Tab' || !dialogRef.current) return;
-
-      const focusableElements = dialogRef.current.querySelectorAll(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])'
-      );
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-      if (!firstElement || !lastElement) return;
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleDialogKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleDialogKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isDialogOpen, closeDialog]);
+  useDialogFocus(isDialogOpen, dialogRef, dialogTriggerRef, closeDialog);
 
   const activeCount = cards.filter((card) => Number(card.is_active) === 1).length;
   const inactiveCount = cards.length - activeCount;
@@ -423,6 +386,7 @@ const AdminCardsPage = () => {
           <section
             ref={dialogRef}
             className="admin-card-dialog"
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-card-dialog-title"

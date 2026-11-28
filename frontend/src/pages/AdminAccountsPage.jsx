@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { authFetch } from '../utils/apiClient.js';
+import useDialogFocus from '../hooks/useDialogFocus.js';
 import './AdminAccountsPage.css';
 
 const initialFilters = { search: '', role: 'all', status: 'all', lockState: 'all' };
@@ -35,18 +36,19 @@ const AdminAccountsPage = () => {
   const [filterDraft, setFilterDraft] = useState(initialFilters);
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const [pageSize, setPageSize] = useState(10);
   const [refreshKey, setRefreshKey] = useState(0);
   const [users, setUsers] = useState([]);
-  const [pagination, setPagination] = useState({ page: 1, pageSize: 25, total: 0, totalPages: 1 });
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 10, total: 0, totalPages: 1 });
   const [auditLogs, setAuditLogs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [auditLoading, setAuditLoading] = useState(true);
+  const [auditLoading, setAuditLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [auditError, setAuditError] = useState('');
   const [notice, setNotice] = useState('');
   const [actionUserId, setActionUserId] = useState(null);
   const [expandedUserId, setExpandedUserId] = useState(null);
+  const [isAuditDialogOpen, setIsAuditDialogOpen] = useState(false);
   const [userDetails, setUserDetails] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState('');
@@ -55,6 +57,8 @@ const AdminAccountsPage = () => {
   const [detailsLockRemainingSeconds, setDetailsLockRemainingSeconds] = useState(0);
   const detailsDialogRef = useRef(null);
   const detailsTriggerRef = useRef(null);
+  const auditDialogRef = useRef(null);
+  const auditTriggerRef = useRef(null);
 
   useEffect(() => {
     const nextExpiry = users.reduce((nearest, account) => {
@@ -82,45 +86,9 @@ const AdminAccountsPage = () => {
     setResourceDraft({ gems: '', stamina: '' });
   }, []);
 
-  useEffect(() => {
-    if (expandedUserId === null) {
-      detailsTriggerRef.current?.focus();
-      return undefined;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    detailsDialogRef.current?.querySelector('button')?.focus();
-
-    const handleDialogKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        closeDetails();
-        return;
-      }
-      if (event.key !== 'Tab' || !detailsDialogRef.current) return;
-
-      const focusableElements = detailsDialogRef.current.querySelectorAll(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
-      );
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-      if (!firstElement || !lastElement) return;
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleDialogKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleDialogKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [expandedUserId, closeDetails]);
+  const closeAuditDialog = useCallback(() => setIsAuditDialogOpen(false), []);
+  useDialogFocus(expandedUserId !== null, detailsDialogRef, detailsTriggerRef, closeDetails);
+  useDialogFocus(isAuditDialogOpen, auditDialogRef, auditTriggerRef, closeAuditDialog);
 
   useEffect(() => {
     if (expandedUserId === null || detailsLockRemainingSeconds <= 0) return undefined;
@@ -161,6 +129,17 @@ const AdminAccountsPage = () => {
       }
     };
 
+    loadUsers();
+
+    return () => {
+      active = false;
+    };
+  }, [filters, page, pageSize, refreshKey]);
+
+  useEffect(() => {
+    if (!isAuditDialogOpen) return undefined;
+    let active = true;
+
     const loadAuditLogs = async () => {
       setAuditLoading(true);
       setAuditError('');
@@ -174,13 +153,11 @@ const AdminAccountsPage = () => {
       }
     };
 
-    loadUsers();
     loadAuditLogs();
-
     return () => {
       active = false;
     };
-  }, [filters, page, pageSize, refreshKey]);
+  }, [isAuditDialogOpen, refreshKey]);
 
   const handleFilterSubmit = (event) => {
     event.preventDefault();
@@ -475,6 +452,7 @@ const AdminAccountsPage = () => {
             ref={detailsDialogRef}
             id={`account-details-dialog-${expandedUserId}`}
             className="admin-account-dialog"
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-account-dialog-title"
@@ -603,37 +581,81 @@ const AdminAccountsPage = () => {
         <header>
           <div>
             <p className="admin-accounts-eyebrow">SECURITY // ACTIVITY</p>
-            <h2>NHẬT KÝ QUẢN TRỊ</h2>
+            <h2>LỊCH SỬ THAO TÁC</h2>
           </div>
-          <span>10 thao tác gần nhất</span>
+          <button
+            type="button"
+            className="admin-account-primary-btn"
+            onClick={(event) => {
+              auditTriggerRef.current = event.currentTarget;
+              setIsAuditDialogOpen(true);
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={isAuditDialogOpen}
+            aria-controls="admin-account-audit-dialog"
+          >
+            XEM NHẬT KÝ
+          </button>
         </header>
-        {auditError && <p className="admin-accounts-error" role="alert">{auditError}</p>}
-        {auditLoading && <p className="admin-account-empty">ĐANG TẢI NHẬT KÝ...</p>}
-        {!auditLoading && !auditError && auditLogs.length === 0 && (
-          <p className="admin-account-empty">CHƯA CÓ THAO TÁC QUẢN TRỊ.</p>
-        )}
-        {!auditLoading && auditLogs.length > 0 && (
-          <div className="admin-account-audit-list">
-            {auditLogs.map((log) => (
-              <article key={log.id} className="admin-account-audit-item">
-                <div>
-                  <strong>{auditActionLabel(log.action)}</strong>
-                  <p>
-                    @{log.actor_username || 'Tài khoản đã xóa'} đã thao tác với{' '}
-                    @{log.target_username || `ID ${log.target_user_id ?? 'không xác định'}`}
-                  </p>
-                  {log.details && (
-                    <small>
-                      {typeof log.details === 'string' ? log.details : JSON.stringify(log.details)}
-                    </small>
-                  )}
-                </div>
-                <time dateTime={log.created_at}>{formatDate(log.created_at)}</time>
-              </article>
-            ))}
-          </div>
-        )}
+        <p>Nhấn để xem 10 thao tác quản trị gần nhất trong cửa sổ riêng.</p>
       </section>
+
+      {isAuditDialogOpen && (
+        <div
+          className="admin-account-dialog-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeAuditDialog();
+          }}
+        >
+          <section
+            ref={auditDialogRef}
+            id="admin-account-audit-dialog"
+            className="admin-account-dialog admin-account-audit-dialog"
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-account-audit-dialog-title"
+          >
+            <header className="admin-account-dialog-header">
+              <h2 id="admin-account-audit-dialog-title">NHẬT KÝ QUẢN TRỊ</h2>
+              <button
+                type="button"
+                className="admin-account-secondary-btn"
+                onClick={closeAuditDialog}
+                aria-label="Đóng lịch sử thao tác"
+              >
+                ĐÓNG
+              </button>
+            </header>
+            {auditError && <p className="admin-accounts-error" role="alert">{auditError}</p>}
+            {auditLoading && <p className="admin-account-empty">ĐANG TẢI NHẬT KÝ...</p>}
+            {!auditLoading && !auditError && auditLogs.length === 0 && (
+              <p className="admin-account-empty">CHƯA CÓ THAO TÁC QUẢN TRỊ.</p>
+            )}
+            {!auditLoading && auditLogs.length > 0 && (
+              <div className="admin-account-audit-list">
+                {auditLogs.map((log) => (
+                  <article key={log.id} className="admin-account-audit-item">
+                    <div>
+                      <strong>{auditActionLabel(log.action)}</strong>
+                      <p>
+                        @{log.actor_username || 'Tài khoản đã xóa'} đã thao tác với{' '}
+                        @{log.target_username || `ID ${log.target_user_id ?? 'không xác định'}`}
+                      </p>
+                      {log.details && (
+                        <small>
+                          {typeof log.details === 'string' ? log.details : JSON.stringify(log.details)}
+                        </small>
+                      )}
+                    </div>
+                    <time dateTime={log.created_at}>{formatDate(log.created_at)}</time>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </section>
   );
 };
