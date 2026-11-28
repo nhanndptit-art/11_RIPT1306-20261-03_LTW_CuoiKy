@@ -10,16 +10,7 @@ export const getAdminDashboard = async (_req, res) => {
        FROM users`
     );
 
-    const [users] = await pool.execute(
-      `SELECT id, username, email, role, status, gems, pity_count
-       FROM users
-       ORDER BY id DESC`
-    );
-
-    return res.status(200).json({
-      summary: summaryRows[0],
-      users,
-    });
+    return res.status(200).json({ summary: summaryRows[0] });
   } catch (error) {
     console.error('Get Admin Dashboard Error:', error);
     return res.status(500).json({ message: 'Không thể tải dữ liệu quản trị.' });

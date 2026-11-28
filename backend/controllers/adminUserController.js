@@ -37,8 +37,8 @@ const writeAuditLog = async (connection, {
 
 export const getAdminUsers = async (req, res) => {
   const requestedPage = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-  const requestedPageSize = Number.parseInt(req.query.pageSize, 10) || 25;
-  const pageSize = PAGE_SIZE_OPTIONS.includes(requestedPageSize) ? requestedPageSize : 25;
+  const requestedPageSize = Number.parseInt(req.query.pageSize, 10) || 10;
+  const pageSize = PAGE_SIZE_OPTIONS.includes(requestedPageSize) ? requestedPageSize : 10;
   const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
   const role = req.query.role || 'all';
   const status = req.query.status || 'all';

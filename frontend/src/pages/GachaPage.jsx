@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchGachaHistoryThunk, performGachaRollThunk } from '../store/gachaSlice.js';
 import { useThemeContext } from '../context/ThemeContext.jsx';
 import CardItem from '../components/CardItem.jsx';
+import useDialogFocus from '../hooks/useDialogFocus.js';
 import './GachaPage.css';
 
 const GachaPage = () => {
@@ -19,17 +20,10 @@ const GachaPage = () => {
   } = useSelector((state) => state.gacha);
   const { bannerConfig } = useThemeContext();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-
-  useEffect(() => {
-    if (!isHistoryOpen) return undefined;
-
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') setIsHistoryOpen(false);
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isHistoryOpen]);
+  const historyDialogRef = useRef(null);
+  const historyTriggerRef = useRef(null);
+  const closeHistory = useCallback(() => setIsHistoryOpen(false), []);
+  useDialogFocus(isHistoryOpen, historyDialogRef, historyTriggerRef, closeHistory);
 
   const pityPercentage = Math.min(
     100,
@@ -42,10 +36,15 @@ const GachaPage = () => {
     dispatch(performGachaRollThunk({ userId: user.id, pullCount }));
   };
 
-  const toggleHistory = () => {
-    const shouldOpen = !isHistoryOpen;
-    setIsHistoryOpen(shouldOpen);
-    if (shouldOpen && user) {
+  const toggleHistory = (event) => {
+    if (isHistoryOpen) {
+      closeHistory();
+      return;
+    }
+
+    historyTriggerRef.current = event.currentTarget;
+    setIsHistoryOpen(true);
+    if (user) {
       dispatch(fetchGachaHistoryThunk({ userId: user.id, page: 1 }));
     }
   };
@@ -153,7 +152,9 @@ const GachaPage = () => {
         {isHistoryOpen && (
           <div className="gacha-history-overlay" onMouseDown={() => setIsHistoryOpen(false)}>
             <section
+              ref={historyDialogRef}
               className="gacha-history-panel"
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-labelledby="history-dialog-title"
@@ -164,7 +165,7 @@ const GachaPage = () => {
                 <button
                   type="button"
                   className="history-close-btn"
-                  onClick={() => setIsHistoryOpen(false)}
+                  onClick={closeHistory}
                   aria-label="Đóng lịch sử triệu hồi"
                 >
                   [ĐÓNG]

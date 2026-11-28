@@ -262,6 +262,15 @@
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
+.admin-account-audit-dialog {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.admin-account-audit-dialog::-webkit-scrollbar {
+  display: none;
+}
+
 .admin-account-dialog:focus {
   outline: none;
 }
@@ -381,6 +390,11 @@
   padding: 1.25rem;
   border: 1px solid var(--border-dim);
   background: var(--bg-secondary);
+}
+
+.admin-account-audit > p {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 .admin-account-audit > header {
