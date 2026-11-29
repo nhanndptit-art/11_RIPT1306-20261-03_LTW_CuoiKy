@@ -1,7 +1,14 @@
+// File: frontend/src/pages/BossPage.jsx
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchBossFloorsThunk, clearBattleResult } from '../store/bossSlice';
+import {
+  fetchBossFloorsThunk,
+  clearBattleResult,
+  cancelExpedition,
+  claimExpeditionPreview,
+  clearExpeditionNotice,
+} from '../store/bossSlice';
 import { authFetch } from '../utils/apiClient.js';
 import './BossPage.css';
 import BossFloorList from '../components/BossFloorList';
@@ -9,19 +16,115 @@ import BossIntelPanel from '../components/BossIntelPanel';
 import SquadBuilder from '../components/SquadBuilder';
 import BattleLogConsole from '../components/BattleLogConsole';
 
+const formatCountdown = (ms) => {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(seconds).padStart(2, '0');
+
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${mm}:${ss}`;
+  }
+  return `${mm}:${ss}`;
+};
+
+const ExpeditionStatusBar = ({ expedition, onClaim, onCancel }) => {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!expedition) return undefined;
+    setNow(Date.now());
+
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [expedition]);
+
+  if (!expedition) return null;
+
+  const endTime = expedition.startedAt + expedition.durationMs;
+  const remainingMs = Math.max(0, endTime - now);
+  const elapsedMs = Math.min(expedition.durationMs, Math.max(0, now - expedition.startedAt));
+  const progressPct = expedition.durationMs > 0 ? (elapsedMs / expedition.durationMs) * 100 : 100;
+  const isReady = remainingMs === 0;
+  const floorCode = String(expedition.floorNumber).padStart(2, '0');
+
+  return (
+    <div className={`expedition-status-bar ${isReady ? 'is-ready' : ''}`}>
+      <div className="expedition-bar-main">
+        <div className="expedition-bar-left">
+          <span className="expedition-pulse-dot" aria-hidden="true" />
+          <div className="expedition-bar-info">
+            <span className="expedition-bar-kicker">
+              {isReady ? '// VIỄN CHINH HOÀN TẤT' : '// ĐANG TREO ẢI VIỄN CHINH'}
+            </span>
+            <div className="expedition-bar-title-row">
+              <Link
+                to={`/bosses/${expedition.floorNumber}`}
+                className="expedition-bar-link"
+              >
+                TẦNG {floorCode} — {expedition.bossName}
+              </Link>
+              <span className="expedition-bar-meta">
+                {expedition.squadCardIds?.length || 0} THẺ • DỰ KIẾN +{expedition.estimatedGems} GEMS
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="expedition-bar-right">
+          <div className="expedition-timer">
+            {isReady ? 'SẴN SÀNG THU HOẠCH' : formatCountdown(remainingMs)}
+          </div>
+          <div className="expedition-bar-actions">
+            {isReady ? (
+              <button
+                type="button"
+                className="expedition-claim-btn"
+                onClick={onClaim}
+              >
+                NHẬN THƯỞNG
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="expedition-cancel-btn"
+                onClick={onCancel}
+              >
+                HỦY TREO
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="expedition-progress-track" aria-hidden="true">
+        <div
+          className="expedition-progress-fill"
+          style={{ width: `${progressPct.toFixed(1)}%` }}
+        />
+      </div>
+    </div>
+  );
+};
+
 const BossPage = () => {
   const { floorNumber } = useParams();
-  const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // Lấy state từ Redux
   const { user } = useSelector((state) => state.auth);
-  const { bosses, isLoading, isBattling, error } = useSelector((state) => state.boss);
+  const { bosses, isLoading, error, expedition, expeditionNotice } = useSelector(
+    (state) => state.boss
+  );
   const [ownedCards, setOwnedCards] = useState([]);
   const [isLoadingCards, setIsLoadingCards] = useState(true);
   const [inventoryError, setInventoryError] = useState(null);
 
-  // Tải danh sách tầng và kho thẻ song song để tránh chờ tuần tự hai API.
   useEffect(() => {
     if (user?.id) {
       dispatch(fetchBossFloorsThunk(user.id));
@@ -72,33 +175,69 @@ const BossPage = () => {
     dispatch(clearBattleResult());
   }, [floorNumber, dispatch]);
 
-  // Tìm thông tin của tầng hiện tại đang được chọn trên URL
   const activeBoss = bosses.find((b) => b.floor_number === Number(floorNumber));
+  const activeUserExpedition =
+    expedition && (!expedition.userId || expedition.userId === user?.id)
+      ? expedition
+      : null;
 
   if (isLoading) {
-    return <main className="boss-page-container"><h2 style={{textAlign: 'center', color: '#00f0ff'}}>ĐANG TẢI DỮ LIỆU THÁP BOSS...</h2></main>;
+    return (
+      <main className="boss-page-container">
+        <h2 style={{ textAlign: 'center', color: '#00f0ff' }}>
+          ĐANG TẢI DỮ LIỆU THÁP BOSS...
+        </h2>
+      </main>
+    );
   }
 
   return (
     <main className="boss-page-container">
       <header className="boss-header">
-        <h1>THÁP BOSS {activeBoss ? `// TẦNG ${activeBoss.floor_number}` : ''}</h1>
+        <h1>
+          THÁP BOSS{' '}
+          {activeBoss ? `// TẦNG ${String(activeBoss.floor_number).padStart(2, '0')}` : ''}
+        </h1>
       </header>
 
-      {error && <p role="alert" style={{ color: '#ff003c' }}>LỖI: {error}</p>}
+      {error && (
+        <p role="alert" className="boss-global-error">
+          LỖI: {error}
+        </p>
+      )}
 
       <div className="boss-layout">
-        {/* CỘT TRÁI: Danh sách tầng */}
+        {/* CỘT TRÁI: Danh sách 10 tầng sát lề, đồng bộ kích thước */}
         <aside className="boss-sidebar">
-           <BossFloorList />
+          <BossFloorList />
         </aside>
 
-        {/* CỘT PHẢI: Thông tin Boss & Xếp đội hình */}
+        {/* CỘT PHẢI: Banner Hồ sơ Boss, Thanh Viễn chinh, Đội hình 3:4 & Nhật ký trận đấu */}
         <section className="boss-main-area">
           {activeBoss ? (
             <>
               <BossIntelPanel boss={activeBoss} />
-              
+
+              <ExpeditionStatusBar
+                expedition={activeUserExpedition}
+                onClaim={() => dispatch(claimExpeditionPreview())}
+                onCancel={() => dispatch(cancelExpedition())}
+              />
+
+              {expeditionNotice && (
+                <div className="expedition-notice-banner" role="status">
+                  <span>{expeditionNotice}</span>
+                  <button
+                    type="button"
+                    className="expedition-notice-close"
+                    onClick={() => dispatch(clearExpeditionNotice())}
+                    aria-label="Đóng thông báo"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+
               <SquadBuilder
                 activeBoss={activeBoss}
                 ownedCards={ownedCards}
@@ -109,9 +248,18 @@ const BossPage = () => {
               <BattleLogConsole />
             </>
           ) : (
-            <div className="cyber-panel" style={{ textAlign: 'center', marginTop: '50px' }}>
-              <h2 style={{ color: '#aaa' }}>HÃY CHỌN MỘT TẦNG BÊN TRÁI ĐỂ XEM THÔNG TIN</h2>
-            </div>
+            <>
+              <ExpeditionStatusBar
+                expedition={activeUserExpedition}
+                onClaim={() => dispatch(claimExpeditionPreview())}
+                onCancel={() => dispatch(cancelExpedition())}
+              />
+              <div className="cyber-panel" style={{ textAlign: 'center', marginTop: '24px' }}>
+                <h2 style={{ color: '#aaa' }}>
+                  HÃY CHỌN MỘT TẦNG BÊN TRÁI ĐỂ XEM THÔNG TIN
+                </h2>
+              </div>
+            </>
           )}
         </section>
       </div>
