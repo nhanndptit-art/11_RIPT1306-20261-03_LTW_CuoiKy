@@ -1,12 +1,12 @@
 /* frontend/src/pages/BossPage.css */
 .boss-page-container {
-  padding: 76px 16px 40px;
+  padding: 18px 16px 40px; /* Đã giảm từ 76px xuống 18px */
   min-height: 100vh;
   background-color: var(--bg-primary, #0a0a12);
   color: #fff;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   box-sizing: border-box;
 }
 
@@ -14,7 +14,7 @@
   text-align: center;
   border-bottom: 2px solid var(--accent-cyber, #00f0ff);
   padding-bottom: 10px;
-  max-width: 1680px;
+  max-width: 1840px;
   width: 100%;
   margin: 0 auto;
 }
@@ -44,9 +44,9 @@
 /* Bố cục 2 cột rộng rãi — đẩy cột tầng sát lề trái */
 .boss-layout {
   display: grid;
-  grid-template-columns: 336px minmax(0, 1fr);
-  gap: 24px;
-  max-width: 1680px;
+  grid-template-columns: 318px minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1840px;
   margin: 0 auto;
   width: 100%;
   align-items: start;
@@ -353,7 +353,7 @@
    ============================================================================ */
 .boss-intel-banner {
   padding: 0;
-  min-height: 295px;
+  min-height: 375px; 
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -469,8 +469,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(8, 10, 20, 0.72) 0%, rgba(8, 10, 20, 0.22) 44%, rgba(8, 10, 20, 0.92) 100%),
-    linear-gradient(90deg, rgba(8, 10, 20, 0.78) 0%, rgba(8, 10, 20, 0.15) 60%, rgba(8, 10, 20, 0.35) 100%);
+    linear-gradient(180deg, rgba(8, 10, 20, 0.76) 0%, rgba(8, 10, 20, 0.06) 46%, rgba(8, 10, 20, 0.92) 100%),
+    linear-gradient(90deg, rgba(8, 10, 20, 0.72) 0%, rgba(8, 10, 20, 0.08) 58%, rgba(8, 10, 20, 0.25) 100%);
 }
 
 .boss-banner-hud {
@@ -480,8 +480,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 22px;
-  gap: 28px;
+  padding: 22px 24px;
+  gap: 68px;
 }
 
 .boss-hud-header {
@@ -1656,10 +1656,9 @@
 /* ============================================================================
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
-@media (max-width: 1180px) {
-  .boss-layout {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 18px;
+@media (max-width: 640px) {
+  .boss-page-container {
+    padding: 14px 12px 32px; 
   }
 
   .squad-slots {
