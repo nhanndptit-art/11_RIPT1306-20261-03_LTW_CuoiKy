@@ -2300,3 +2300,35 @@
   color: #ff6b96;
   font-weight: 700;
 }
+/* ============================================================================
+   AUTO-SQUAD HEADER ACTIONS
+   ============================================================================ */
+.squad-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.auto-squad-btn {
+  padding: 6px 12px;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.55);
+  color: #00f0ff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.auto-squad-btn:hover:not(:disabled) {
+  background: rgba(0, 240, 255, 0.22);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+}
+
+.auto-squad-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

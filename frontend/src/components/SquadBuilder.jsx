@@ -9,6 +9,11 @@ import {
   showExpeditionToast,
 } from '../store/bossSlice';
 import { getCardImageUrl } from '../utils/cardImage';
+import {
+  findBestSquad,
+  loadSavedSquad,
+  saveFloorSquad,
+} from '../utils/squadOptimizer';
 import CardPickerModal from './CardPickerModal';
 import ExpeditionModal from './ExpeditionModal';
 
@@ -134,7 +139,9 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     serverTimeOffsetMs,
   } = useSelector((state) => state.boss);
 
-  const [squadSlots, setSquadSlots] = useState([null, null, null, null]);
+  const [squadSlots, setSquadSlots] = useState(() =>
+    loadSavedSquad(user?.id, activeBoss?.floor_number)
+  );
   const [activeSlotIndex, setActiveSlotIndex] = useState(null);
   const [isExpeditionModalOpen, setIsExpeditionModalOpen] = useState(false);
   const [liveStamina, setLiveStamina] = useState(() =>
@@ -154,12 +161,12 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     return () => window.clearInterval(timer);
   }, [user?.stamina, user?.stamina_updated_at_ms, serverTimeOffsetMs]);
 
-  // Chỉ reset đội hình và đóng modal khi chuyển sang tầng Boss khác
+  // Khôi phục đội hình gần nhất của tầng khi đổi tầng hoặc đổi tài khoản
   useEffect(() => {
-    setSquadSlots([null, null, null, null]);
+    setSquadSlots(loadSavedSquad(user?.id, activeBoss?.floor_number));
     setActiveSlotIndex(null);
     setIsExpeditionModalOpen(false);
-  }, [activeBoss?.floor_number]);
+  }, [user?.id, activeBoss?.floor_number]);
 
   const safeOwnedCards = Array.isArray(ownedCards) ? ownedCards : [];
 
@@ -196,26 +203,77 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     Boolean(activeUserExpedition) &&
     activeUserExpedition.floorNumber === activeBoss.floor_number;
 
+  const updateAndPersistSlots = (nextSlots) => {
+    setSquadSlots(nextSlots);
+    saveFloorSquad(user?.id, activeBoss?.floor_number, nextSlots);
+  };
+
   const handleSelectCard = (slotIdx, cardId) => {
-    setSquadSlots((prev) => {
-      const next = [...prev];
-      next[slotIdx] = cardId;
-      return next;
-    });
+    const next = [...squadSlots];
+    next[slotIdx] = cardId;
+    updateAndPersistSlots(next);
     setActiveSlotIndex(null);
   };
 
   const handleClearSlot = (slotIdx) => {
-    setSquadSlots((prev) => {
-      const next = [...prev];
-      next[slotIdx] = null;
-      return next;
-    });
+    const next = [...squadSlots];
+    next[slotIdx] = null;
+    updateAndPersistSlots(next);
     setActiveSlotIndex(null);
   };
 
   const handleClearAll = () => {
-    setSquadSlots([null, null, null, null]);
+    updateAndPersistSlots([null, null, null, null]);
+  };
+
+  const handleAutoSquad = () => {
+    if (isLoadingCards) return;
+
+    if (safeOwnedCards.length === 0) {
+      dispatch(
+        showExpeditionToast({
+          type: 'ERROR',
+          title: 'KHÔNG CÓ THẺ BÀI',
+          message: 'Kho thẻ hiện đang trống. Hãy triệu hồi thẻ trước khi xếp đội hình.',
+        })
+      );
+      return;
+    }
+
+    const result = findBestSquad(safeOwnedCards, activeBoss);
+    if (!result) return;
+
+    updateAndPersistSlots(result.squadSlots);
+
+    const { evaluation, selectedCount } = result;
+    if (evaluation.isVictory) {
+      dispatch(
+        showExpeditionToast({
+          type: 'SUCCESS',
+          title: 'ĐÃ TỐI ƯU ĐỘI HÌNH',
+          message: `Chọn ${selectedCount} thẻ mạnh nhất cho Tầng ${floorCode} — Đủ chỉ số vượt ải (ATK ${evaluation.projectedAtk}/${evaluation.reqAtk} • DEF ${evaluation.projectedDef}/${evaluation.reqDef}).`,
+        })
+      );
+    } else {
+      const missingParts = [];
+      if (!evaluation.isAtkPassed) {
+        missingParts.push(`thiếu ${evaluation.reqAtk - evaluation.projectedAtk} ATK`);
+      }
+      if (!evaluation.isDefPassed) {
+        missingParts.push(`thiếu ${evaluation.reqDef - evaluation.projectedDef} DEF`);
+      }
+      if (!evaluation.mechBroken && activeBoss.mech_element) {
+        missingParts.push(`chưa đủ thẻ hệ ${activeBoss.mech_element} phá khiên`);
+      }
+
+      dispatch(
+        showExpeditionToast({
+          type: 'SUCCESS',
+          title: 'ĐÃ XẾP ĐỘI HÌNH MẠNH NHẤT',
+          message: `Tầng ${floorCode}: đã chọn ${selectedCount} thẻ tối ưu hiện có nhưng vẫn ${missingParts.join(', ')}.`,
+        })
+      );
+    }
   };
 
   const notifyInsufficientStamina = (actionLabel) => {
@@ -316,11 +374,21 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     <div className="squad-builder-container">
       <div className="squad-section-header">
         <h3 className="panel-title">// THIẾT LẬP ĐỘI HÌNH ({selectedCardIds.length}/4)</h3>
-        {selectedCardIds.length > 0 && (
-          <button type="button" className="clear-squad-btn" onClick={handleClearAll}>
-            XÓA ĐỘI HÌNH
+        <div className="squad-header-actions">
+          <button
+            type="button"
+            className="auto-squad-btn"
+            disabled={isLoadingCards || isBattling || safeOwnedCards.length === 0}
+            onClick={handleAutoSquad}
+          >
+            {isLoadingCards ? 'ĐANG TẢI KHO...' : 'TỰ ĐỘNG XẾP'}
           </button>
-        )}
+          {selectedCardIds.length > 0 && (
+            <button type="button" className="clear-squad-btn" onClick={handleClearAll}>
+              XÓA ĐỘI HÌNH
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 4 Ô Đội Hình tỷ lệ 3:4 — bấm để mở Cửa sổ Chọn Thẻ */}
