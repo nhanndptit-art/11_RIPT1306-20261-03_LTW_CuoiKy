@@ -5,9 +5,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   fetchBossFloorsThunk,
   clearBattleResult,
-  cancelExpedition,
-  claimExpeditionPreview,
+  claimExpeditionThunk,
+  cancelExpeditionThunk,
   clearExpeditionNotice,
+  clearExpeditionError,
 } from '../store/bossSlice';
 import { authFetch } from '../utils/apiClient.js';
 import './BossPage.css';
@@ -31,7 +32,13 @@ const formatCountdown = (ms) => {
   return `${mm}:${ss}`;
 };
 
-const ExpeditionStatusBar = ({ expedition, onClaim, onCancel }) => {
+const ExpeditionStatusBar = ({
+  expedition,
+  serverTimeOffsetMs = 0,
+  isBusy = false,
+  onClaim,
+  onCancel,
+}) => {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -47,11 +54,23 @@ const ExpeditionStatusBar = ({ expedition, onClaim, onCancel }) => {
 
   if (!expedition) return null;
 
-  const endTime = expedition.startedAt + expedition.durationMs;
-  const remainingMs = Math.max(0, endTime - now);
-  const elapsedMs = Math.min(expedition.durationMs, Math.max(0, now - expedition.startedAt));
-  const progressPct = expedition.durationMs > 0 ? (elapsedMs / expedition.durationMs) * 100 : 100;
+  const syncedNow = now + serverTimeOffsetMs;
+  const endTime = expedition.endsAt ?? expedition.startedAt + expedition.durationMs;
+  const durationMs = Math.max(1, expedition.durationMs || endTime - expedition.startedAt);
+  const remainingMs = Math.max(0, endTime - syncedNow);
+  const elapsedMs = Math.min(durationMs, Math.max(0, syncedNow - expedition.startedAt));
+  const progressPct = (elapsedMs / durationMs) * 100;
   const isReady = remainingMs === 0;
+
+  const totalRuns = Math.max(1, Number(expedition.runsCount) || 1);
+  const secondsPerRun = Math.max(1, Number(expedition.secondsPerRun) || 60);
+  const completedRuns = isReady
+    ? totalRuns
+    : Math.min(totalRuns, Math.floor(elapsedMs / (secondsPerRun * 1000)));
+  const remainingRuns = Math.max(0, totalRuns - completedRuns);
+
+  const earnedGemsSoFar = completedRuns * (Number(expedition.gemsPerRun) || 0);
+  const refundStaminaIfStop = remainingRuns * (Number(expedition.staminaPerRun) || 0);
   const floorCode = String(expedition.floorNumber).padStart(2, '0');
 
   return (
@@ -71,9 +90,14 @@ const ExpeditionStatusBar = ({ expedition, onClaim, onCancel }) => {
                 TẦNG {floorCode} — {expedition.bossName}
               </Link>
               <span className="expedition-bar-meta">
-                {expedition.squadCardIds?.length || 0} THẺ • DỰ KIẾN +{expedition.estimatedGems} GEMS
+                XONG {completedRuns}/{totalRuns} LƯỢT • TỔNG +{expedition.estimatedGems} GEMS
               </span>
             </div>
+            {!isReady && (
+              <span className="expedition-bar-submeta">
+                Nếu dừng ngay: nhận +{earnedGemsSoFar} GEMS &amp; hoàn +{refundStaminaIfStop} STA
+              </span>
+            )}
           </div>
         </div>
 
@@ -86,17 +110,19 @@ const ExpeditionStatusBar = ({ expedition, onClaim, onCancel }) => {
               <button
                 type="button"
                 className="expedition-claim-btn"
+                disabled={isBusy}
                 onClick={onClaim}
               >
-                NHẬN THƯỞNG
+                {isBusy ? 'ĐANG NHẬN...' : 'NHẬN THƯỞNG'}
               </button>
             ) : (
               <button
                 type="button"
                 className="expedition-cancel-btn"
+                disabled={isBusy}
                 onClick={onCancel}
               >
-                HỦY TREO
+                {isBusy ? 'ĐANG XỬ LÝ...' : 'DỪNG & THU HOẠCH SỚM'}
               </button>
             )}
           </div>
@@ -118,9 +144,17 @@ const BossPage = () => {
   const dispatch = useDispatch();
 
   const { user } = useSelector((state) => state.auth);
-  const { bosses, isLoading, error, expedition, expeditionNotice } = useSelector(
-    (state) => state.boss
-  );
+  const {
+    bosses,
+    isLoading,
+    error,
+    expedition,
+    expeditionNotice,
+    expeditionError,
+    isExpeditionLoading,
+    serverTimeOffsetMs,
+  } = useSelector((state) => state.boss);
+
   const [ownedCards, setOwnedCards] = useState([]);
   const [isLoadingCards, setIsLoadingCards] = useState(true);
   const [inventoryError, setInventoryError] = useState(null);
@@ -181,6 +215,16 @@ const BossPage = () => {
       ? expedition
       : null;
 
+  const handleClaimExpedition = () => {
+    if (!user?.id || isExpeditionLoading) return;
+    dispatch(claimExpeditionThunk(user.id));
+  };
+
+  const handleCancelExpedition = () => {
+    if (!user?.id || isExpeditionLoading) return;
+    dispatch(cancelExpeditionThunk(user.id));
+  };
+
   if (isLoading) {
     return (
       <main className="boss-page-container">
@@ -190,6 +234,38 @@ const BossPage = () => {
       </main>
     );
   }
+
+  const expeditionBanners = (
+    <>
+      {expeditionNotice && (
+        <div className="expedition-notice-banner" role="status">
+          <span>{expeditionNotice}</span>
+          <button
+            type="button"
+            className="expedition-notice-close"
+            onClick={() => dispatch(clearExpeditionNotice())}
+            aria-label="Đóng thông báo"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {expeditionError && (
+        <div className="expedition-error-banner" role="alert">
+          <span>LỖI VIỄN CHINH: {expeditionError}</span>
+          <button
+            type="button"
+            className="expedition-notice-close"
+            onClick={() => dispatch(clearExpeditionError())}
+            aria-label="Đóng thông báo lỗi"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <main className="boss-page-container">
@@ -220,23 +296,13 @@ const BossPage = () => {
 
               <ExpeditionStatusBar
                 expedition={activeUserExpedition}
-                onClaim={() => dispatch(claimExpeditionPreview())}
-                onCancel={() => dispatch(cancelExpedition())}
+                serverTimeOffsetMs={serverTimeOffsetMs}
+                isBusy={isExpeditionLoading}
+                onClaim={handleClaimExpedition}
+                onCancel={handleCancelExpedition}
               />
 
-              {expeditionNotice && (
-                <div className="expedition-notice-banner" role="status">
-                  <span>{expeditionNotice}</span>
-                  <button
-                    type="button"
-                    className="expedition-notice-close"
-                    onClick={() => dispatch(clearExpeditionNotice())}
-                    aria-label="Đóng thông báo"
-                  >
-                    ✕
-                  </button>
-                </div>
-              )}
+              {expeditionBanners}
 
               <SquadBuilder
                 activeBoss={activeBoss}
@@ -251,9 +317,14 @@ const BossPage = () => {
             <>
               <ExpeditionStatusBar
                 expedition={activeUserExpedition}
-                onClaim={() => dispatch(claimExpeditionPreview())}
-                onCancel={() => dispatch(cancelExpedition())}
+                serverTimeOffsetMs={serverTimeOffsetMs}
+                isBusy={isExpeditionLoading}
+                onClaim={handleClaimExpedition}
+                onCancel={handleCancelExpedition}
               />
+
+              {expeditionBanners}
+
               <div className="cyber-panel" style={{ textAlign: 'center', marginTop: '24px' }}>
                 <h2 style={{ color: '#aaa' }}>
                   HÃY CHỌN MỘT TẦNG BÊN TRÁI ĐỂ XEM THÔNG TIN

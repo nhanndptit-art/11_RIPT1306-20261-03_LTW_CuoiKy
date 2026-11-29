@@ -2,9 +2,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSquadProjection } from '../hooks/useSquadProjection';
-import { battleBossThunk, startExpedition } from '../store/bossSlice';
+import {
+  battleBossThunk,
+  startExpeditionThunk,
+  clearExpeditionError,
+} from '../store/bossSlice';
 import { getCardImageUrl } from '../utils/cardImage';
 import CardPickerModal from './CardPickerModal';
+import ExpeditionModal from './ExpeditionModal';
 
 const SquadSlotCard = ({ slotIndex, card, onOpenPicker, onQuickRemove }) => {
   const imgUrl = getCardImageUrl(card?.image_url);
@@ -106,15 +111,23 @@ const SquadSlotCard = ({ slotIndex, card, onOpenPicker, onQuickRemove }) => {
 const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
-  const { isBattling, expedition } = useSelector((state) => state.boss);
+  const {
+    isBattling,
+    expedition,
+    expeditionSecondsPerRun,
+    isExpeditionLoading,
+    expeditionError,
+  } = useSelector((state) => state.boss);
 
   const [squadSlots, setSquadSlots] = useState([null, null, null, null]);
   const [activeSlotIndex, setActiveSlotIndex] = useState(null);
+  const [isExpeditionModalOpen, setIsExpeditionModalOpen] = useState(false);
 
-  // Chỉ reset đội hình khi chuyển sang tầng Boss khác
+  // Chỉ reset đội hình và đóng modal khi chuyển sang tầng Boss khác
   useEffect(() => {
     setSquadSlots([null, null, null, null]);
     setActiveSlotIndex(null);
+    setIsExpeditionModalOpen(false);
   }, [activeBoss?.floor_number]);
 
   const safeOwnedCards = Array.isArray(ownedCards) ? ownedCards : [];
@@ -181,38 +194,44 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     );
   };
 
-  const handleStartExpedition = () => {
+  const handleOpenExpeditionModal = () => {
     if (
       activeBoss.status !== 'CLEARED' ||
-      selectedCardIds.length === 0 ||
-      Boolean(activeUserExpedition)
+      Boolean(activeUserExpedition) ||
+      isBattling ||
+      isExpeditionLoading
     ) {
       return;
     }
+    dispatch(clearExpeditionError());
+    setIsExpeditionModalOpen(true);
+  };
 
-    dispatch(
-      startExpedition({
-        userId: user.id,
-        floorNumber: activeBoss.floor_number,
-        bossName: activeBoss.name,
-        bossElement: activeBoss.element,
-        squadCardIds: selectedCardIds,
-        durationMs: 30 * 60 * 1000,
-        estimatedGems: activeBoss.repeat_gems,
-      })
-    );
+  const handleConfirmExpedition = async (runsCount) => {
+    try {
+      await dispatch(
+        startExpeditionThunk({
+          userId: user.id,
+          floorNumber: activeBoss.floor_number,
+          runsCount,
+        })
+      ).unwrap();
+      setIsExpeditionModalOpen(false);
+    } catch {
+      // Lỗi đã được lưu trong state.boss.expeditionError để hiển thị ngay trong Modal
+    }
   };
 
   if (activeBoss.status === 'LOCKED') return null;
 
   const canStartExpedition =
     activeBoss.status === 'CLEARED' &&
-    selectedCardIds.length > 0 &&
     !activeUserExpedition &&
-    !isBattling;
+    !isBattling &&
+    !isExpeditionLoading;
 
   let expeditionBtnLabel = 'TREO VIỄN CHINH';
-  let expeditionSubNote = `TỐI ĐA 1 TẦNG • +${activeBoss.repeat_gems} GEMS`;
+  let expeditionSubNote = `KHÔNG CẦN CHỌN THẺ • ${activeBoss.stamina_cost} STA/LƯỢT`;
 
   if (activeBoss.status !== 'CLEARED') {
     expeditionSubNote = 'VƯỢT TẦNG ĐỂ MỞ KHÓA';
@@ -298,7 +317,7 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
               type="button"
               className="expedition-btn"
               disabled={!canStartExpedition}
-              onClick={handleStartExpedition}
+              onClick={handleOpenExpeditionModal}
             >
               {expeditionBtnLabel}
             </button>
@@ -332,12 +351,27 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
         activeBoss={activeBoss}
         ownedCards={safeOwnedCards}
         squadSlots={squadSlots}
-        expeditionCardIds={activeUserExpedition?.squadCardIds || []}
+        expeditionCardIds={[]}
         isLoadingCards={isLoadingCards}
         inventoryError={inventoryError}
         onSelectCard={handleSelectCard}
         onClearSlot={handleClearSlot}
         onClose={() => setActiveSlotIndex(null)}
+      />
+
+      {/* Cửa sổ Thiết lập số lượt Viễn chinh theo STA */}
+      <ExpeditionModal
+        isOpen={isExpeditionModalOpen}
+        activeBoss={activeBoss}
+        currentStamina={user?.stamina ?? 0}
+        secondsPerRun={expeditionSecondsPerRun}
+        isSubmitting={isExpeditionLoading}
+        error={expeditionError}
+        onConfirm={handleConfirmExpedition}
+        onClose={() => {
+          dispatch(clearExpeditionError());
+          setIsExpeditionModalOpen(false);
+        }}
       />
     </div>
   );
