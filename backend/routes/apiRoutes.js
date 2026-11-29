@@ -1,6 +1,10 @@
 import express from 'express';
 import { getLoginLockStatus, loginUser, registerUser } from '../controllers/authController.js';
-import { getGachaHistory, rollGacha } from '../controllers/gachaController.js';
+import {
+  getGachaHistory,
+  getRecentLegendaryRolls,
+  rollGacha,
+} from '../controllers/gachaController.js';
 import { getUserInventory } from '../controllers/inventoryController.js';
 import { battleBoss, getBossFloors } from '../controllers/bossController.js';
 import { getAdminDashboard } from '../controllers/adminController.js';
@@ -32,6 +36,7 @@ router.get('/auth/login-lock-status', getLoginLockStatus);
 
 // 2. Player Routes (Bắt buộc đăng nhập & đúng chủ tài khoản)
 router.post('/gacha/roll', verifyToken, verifySelfOrAdmin, rollGacha);
+router.get('/gacha/legendary-feed', verifyToken, getRecentLegendaryRolls);
 router.get('/gacha/history/:userId', verifyToken, verifySelfOrAdmin, getGachaHistory);
 router.get('/inventory/:userId', verifyToken, verifySelfOrAdmin, getUserInventory);
 router.get('/bosses/:userId', verifyToken, verifySelfOrAdmin, getBossFloors);

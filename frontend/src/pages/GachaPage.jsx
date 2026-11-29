@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { fetchGachaHistoryThunk, performGachaRollThunk } from '../store/gachaSlice.js';
 import { useThemeContext } from '../context/ThemeContext.jsx';
 import CardItem from '../components/CardItem.jsx';
+import GachaLiveFeed from '../components/GachaLiveFeed.jsx';
 import useDialogFocus from '../hooks/useDialogFocus.js';
 import './GachaPage.css';
 
@@ -62,6 +63,8 @@ const GachaPage = () => {
 
   return (
     <div className="gacha-page-layout">
+      <GachaLiveFeed />
+
       {/* KHU VỰC BANNER & BỘ ĐẾM BẢO HIỂM PITY */}
       <section className="gacha-hero-grid">
         <div className="banner-showcase">

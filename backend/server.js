@@ -1,16 +1,40 @@
 // File: backend/server.js
 import express from 'express';
 import cors from 'cors';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { Server } from 'socket.io';
 import apiRoutes from './routes/apiRoutes.js';
 import { startGachaLogCleanupJob } from './jobs/gachaLogCleanup.js';
+import { authenticateSocketToken } from './middleware/authMiddleware.js';
 
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 5000;
+const frontendOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
+const io = new Server(httpServer, {
+  cors: {
+    origin: frontendOrigin,
+    methods: ['GET', 'POST'],
+    credentials: true,
+  },
+});
+
+io.use(async (socket, next) => {
+  try {
+    const user = await authenticateSocketToken(socket.handshake.auth?.token);
+    socket.data.user = user;
+    next();
+  } catch {
+    next(new Error('Authentication failed.'));
+  }
+});
+
+app.set('io', io);
 
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: frontendOrigin,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true,
   })
@@ -35,6 +59,6 @@ app.use('/api', apiRoutes);
 
 startGachaLogCleanupJob();
 
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
   console.log(`[NEURAL SERVER] Đang chạy tại http://localhost:${PORT}`);
 });
