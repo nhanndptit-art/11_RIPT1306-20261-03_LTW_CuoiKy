@@ -6,10 +6,24 @@ import {
   battleBossThunk,
   startExpeditionThunk,
   clearExpeditionError,
+  showExpeditionToast,
 } from '../store/bossSlice';
 import { getCardImageUrl } from '../utils/cardImage';
 import CardPickerModal from './CardPickerModal';
 import ExpeditionModal from './ExpeditionModal';
+
+const STAMINA_CAP = 100;
+const RECOVERY_INTERVAL_MS = 5 * 60 * 1000;
+
+const calcLiveStamina = (stamina, updatedAtMs, offsetMs = 0) => {
+  const base = Number(stamina);
+  if (!Number.isFinite(base)) return 0;
+  if (base >= STAMINA_CAP || !Number.isFinite(Number(updatedAtMs))) return base;
+  const syncedNow = Date.now() + offsetMs;
+  const elapsed = Math.max(0, syncedNow - Number(updatedAtMs));
+  const recovered = Math.floor(elapsed / RECOVERY_INTERVAL_MS);
+  return Math.min(STAMINA_CAP, base + recovered);
+};
 
 const SquadSlotCard = ({ slotIndex, card, onOpenPicker, onQuickRemove }) => {
   const imgUrl = getCardImageUrl(card?.image_url);
@@ -117,11 +131,28 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     expeditionSecondsPerRun,
     isExpeditionLoading,
     expeditionError,
+    serverTimeOffsetMs,
   } = useSelector((state) => state.boss);
 
   const [squadSlots, setSquadSlots] = useState([null, null, null, null]);
   const [activeSlotIndex, setActiveSlotIndex] = useState(null);
   const [isExpeditionModalOpen, setIsExpeditionModalOpen] = useState(false);
+  const [liveStamina, setLiveStamina] = useState(() =>
+    calcLiveStamina(user?.stamina, user?.stamina_updated_at_ms, serverTimeOffsetMs)
+  );
+
+  // Đồng bộ thể lực thực tế (kể cả khi tự hồi 1 STA / 5 phút)
+  useEffect(() => {
+    const syncStamina = () => {
+      setLiveStamina(
+        calcLiveStamina(user?.stamina, user?.stamina_updated_at_ms, serverTimeOffsetMs)
+      );
+    };
+
+    syncStamina();
+    const timer = window.setInterval(syncStamina, 5000);
+    return () => window.clearInterval(timer);
+  }, [user?.stamina, user?.stamina_updated_at_ms, serverTimeOffsetMs]);
 
   // Chỉ reset đội hình và đóng modal khi chuyển sang tầng Boss khác
   useEffect(() => {
@@ -151,6 +182,10 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
   const projection = useSquadProjection(selectedCards, activeBoss);
   const displayReqAtk = projection.reqAtk ?? activeBoss.req_atk;
   const displayReqDef = projection.reqDef ?? activeBoss.req_def;
+
+  const staminaCost = Math.max(0, Number(activeBoss.stamina_cost) || 0);
+  const hasEnoughStamina = liveStamina >= staminaCost;
+  const floorCode = String(activeBoss.floor_number).padStart(2, '0');
 
   const activeUserExpedition =
     expedition && (!expedition.userId || expedition.userId === user?.id)
@@ -183,8 +218,23 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     setSquadSlots([null, null, null, null]);
   };
 
+  const notifyInsufficientStamina = (actionLabel) => {
+    dispatch(
+      showExpeditionToast({
+        type: 'ERROR',
+        title: 'HẾT THỂ LỰC',
+        message: `Không đủ thể lực để ${actionLabel} Tầng ${floorCode}. Cần ${staminaCost} STA (hiện có ${liveStamina} STA).`,
+      })
+    );
+  };
+
   const handleBattle = () => {
-    if (selectedCardIds.length === 0) return;
+    if (selectedCardIds.length === 0 || isBattling) return;
+    if (!hasEnoughStamina) {
+      notifyInsufficientStamina('khiêu chiến');
+      return;
+    }
+
     dispatch(
       battleBossThunk({
         userId: user.id,
@@ -203,6 +253,12 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     ) {
       return;
     }
+
+    if (!hasEnoughStamina) {
+      notifyInsufficientStamina('treo viễn chinh');
+      return;
+    }
+
     dispatch(clearExpeditionError());
     setIsExpeditionModalOpen(true);
   };
@@ -224,14 +280,16 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
 
   if (activeBoss.status === 'LOCKED') return null;
 
-  const canStartExpedition =
+  const canInteractExpedition =
     activeBoss.status === 'CLEARED' &&
     !activeUserExpedition &&
     !isBattling &&
     !isExpeditionLoading;
 
+  const isExpeditionOutOfStamina = canInteractExpedition && !hasEnoughStamina;
+
   let expeditionBtnLabel = 'TREO VIỄN CHINH';
-  let expeditionSubNote = `KHÔNG CẦN CHỌN THẺ • ${activeBoss.stamina_cost} STA/LƯỢT`;
+  let expeditionSubNote = `KHÔNG CẦN CHỌN THẺ • ${staminaCost} STA/LƯỢT`;
 
   if (activeBoss.status !== 'CLEARED') {
     expeditionSubNote = 'VƯỢT TẦNG ĐỂ MỞ KHÓA';
@@ -241,7 +299,18 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
   } else if (activeUserExpedition) {
     expeditionBtnLabel = `ĐANG TREO TẦNG ${String(activeUserExpedition.floorNumber).padStart(2, '0')}`;
     expeditionSubNote = 'CHỈ TREO TỐI ĐA 1 TẦNG';
+  } else if (!hasEnoughStamina) {
+    expeditionSubNote = `KHÔNG ĐỦ STA (${liveStamina}/${staminaCost})`;
   }
+
+  const isBattleOutOfStamina = !hasEnoughStamina && !isBattling;
+  const battleBtnLabel = isBattling
+    ? 'ĐANG KẾT NỐI...'
+    : isBattleOutOfStamina
+    ? 'KHÔNG ĐỦ THỂ LỰC'
+    : activeBoss.status === 'CLEARED'
+    ? 'ĐÁNH LẠI'
+    : 'KHIÊU CHIẾN';
 
   return (
     <div className="squad-builder-container">
@@ -299,6 +368,12 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
             <span className="projection-req">/ {displayReqDef}</span>
           </div>
 
+          {!hasEnoughStamina && (
+            <span className="projection-stamina-alert" role="status">
+              HẾT THỂ LỰC: Tầng {floorCode} cần {staminaCost} STA (hiện có {liveStamina} STA)
+            </span>
+          )}
+
           {projection.mechStatus === 'FAILED' && (
             <span className="projection-mech-alert">
               CẢNH BÁO: Thiếu thẻ phá khiên ({activeBoss.mech_element}) — ATK bị giảm 40%
@@ -315,30 +390,44 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
           <div className="battle-action">
             <button
               type="button"
-              className="expedition-btn"
-              disabled={!canStartExpedition}
+              className={`expedition-btn ${
+                isExpeditionOutOfStamina ? 'is-insufficient-stamina' : ''
+              }`}
+              disabled={!canInteractExpedition}
+              aria-disabled={!canInteractExpedition || isExpeditionOutOfStamina}
               onClick={handleOpenExpeditionModal}
             >
               {expeditionBtnLabel}
             </button>
-            <span className="stamina-cost-note">{expeditionSubNote}</span>
+            <span
+              className={`stamina-cost-note ${
+                isExpeditionOutOfStamina ? 'is-insufficient' : ''
+              }`}
+            >
+              {expeditionSubNote}
+            </span>
           </div>
 
           <div className="battle-action">
             <button
               type="button"
-              className="battle-btn"
+              className={`battle-btn ${
+                isBattleOutOfStamina ? 'is-insufficient-stamina' : ''
+              }`}
               disabled={selectedCardIds.length === 0 || isBattling}
+              aria-disabled={selectedCardIds.length === 0 || isBattling || isBattleOutOfStamina}
               onClick={handleBattle}
             >
-              {isBattling
-                ? 'ĐANG KẾT NỐI...'
-                : activeBoss.status === 'CLEARED'
-                ? 'ĐÁNH LẠI'
-                : 'KHIÊU CHIẾN'}
+              {battleBtnLabel}
             </button>
-            <span className="stamina-cost-note">
-              TIÊU HAO: {activeBoss.stamina_cost} STA
+            <span
+              className={`stamina-cost-note ${
+                isBattleOutOfStamina ? 'is-insufficient' : ''
+              }`}
+            >
+              {isBattleOutOfStamina
+                ? `KHÔNG ĐỦ STA (${liveStamina}/${staminaCost})`
+                : `TIÊU HAO: ${staminaCost} STA`}
             </span>
           </div>
         </div>
@@ -363,7 +452,7 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
       <ExpeditionModal
         isOpen={isExpeditionModalOpen}
         activeBoss={activeBoss}
-        currentStamina={user?.stamina ?? 0}
+        currentStamina={liveStamina}
         secondsPerRun={expeditionSecondsPerRun}
         isSubmitting={isExpeditionLoading}
         error={expeditionError}

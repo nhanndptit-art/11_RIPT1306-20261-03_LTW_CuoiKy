@@ -2005,3 +2005,298 @@
   letter-spacing: 0.5px;
   cursor: pointer;
 }
+/* ============================================================================
+   EXPEDITION FLOATING TOAST & REWARD POPUP MODAL
+   ============================================================================ */
+@keyframes expToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes expRewardPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.expedition-toast {
+  position: fixed;
+  top: 82px;
+  right: 22px;
+  z-index: 1300;
+  width: min(400px, calc(100vw - 32px));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(10, 14, 28, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0, 240, 255, 0.55);
+  border-left: 4px solid #00f0ff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 240, 255, 0.16);
+  animation: expToastSlideIn 0.22s ease-out;
+}
+
+.expedition-toast.is-error {
+  border-color: rgba(255, 42, 109, 0.65);
+  border-left-color: #ff2a6d;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 42, 109, 0.2);
+}
+
+.expedition-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.expedition-toast-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #00f0ff;
+}
+
+.expedition-toast.is-error .expedition-toast-title {
+  color: #ff6b96;
+}
+
+.expedition-toast-msg {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #e6eefc;
+}
+
+.expedition-toast-close {
+  background: transparent;
+  border: none;
+  color: #8f9bb3;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.expedition-toast-close:hover {
+  color: #fff;
+}
+
+.expedition-reward-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: rgba(4, 6, 14, 0.84);
+  backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.expedition-reward-card {
+  width: 100%;
+  max-width: 470px;
+  background: linear-gradient(165deg, #11162b 0%, #080b16 100%);
+  border: 1px solid rgba(0, 255, 157, 0.55);
+  box-shadow: 0 0 42px rgba(0, 255, 157, 0.18), 0 18px 40px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  animation: expRewardPopIn 0.22s ease-out;
+}
+
+.expedition-reward-card.is-stopped {
+  border-color: rgba(255, 215, 0, 0.55);
+  box-shadow: 0 0 42px rgba(255, 215, 0, 0.16), 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+.expedition-reward-top {
+  text-align: center;
+  padding: 24px 22px 18px;
+  background: radial-gradient(circle at top, rgba(0, 255, 157, 0.14) 0%, transparent 72%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.expedition-reward-card.is-stopped .expedition-reward-top {
+  background: radial-gradient(circle at top, rgba(255, 215, 0, 0.14) 0%, transparent 72%);
+}
+
+.expedition-reward-kicker {
+  display: block;
+  font-size: 0.74rem;
+  letter-spacing: 1.5px;
+  color: #00ff9d;
+  margin-bottom: 6px;
+}
+
+.expedition-reward-card.is-stopped .expedition-reward-kicker {
+  color: #ffd700;
+}
+
+.expedition-reward-title {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.8px;
+}
+
+.expedition-reward-target {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 0.84rem;
+  color: #b7c3d9;
+}
+
+.expedition-reward-pill {
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #00f0ff;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+}
+
+.expedition-reward-grid {
+  padding: 20px 22px;
+  display: grid;
+  gap: 12px;
+}
+
+.expedition-reward-grid.has-one {
+  grid-template-columns: 1fr;
+}
+
+.expedition-reward-grid.has-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.reward-loot-box {
+  padding: 16px 14px;
+  text-align: center;
+  background: rgba(6, 10, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reward-loot-box.is-gems {
+  border-color: rgba(0, 255, 157, 0.4);
+  background: linear-gradient(180deg, rgba(0, 255, 157, 0.08) 0%, rgba(6, 10, 22, 0.9) 100%);
+}
+
+.reward-loot-box.is-gems.is-muted {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.reward-loot-box.is-sta {
+  border-color: rgba(255, 215, 0, 0.42);
+  background: linear-gradient(180deg, rgba(255, 215, 0, 0.08) 0%, rgba(6, 10, 22, 0.9) 100%);
+}
+
+.reward-loot-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.9px;
+  color: #9aa8c4;
+}
+
+.reward-loot-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.reward-loot-box.is-gems .reward-loot-value {
+  color: #00ff9d;
+}
+
+.reward-loot-box.is-gems.is-muted .reward-loot-value {
+  color: #8f9bb3;
+}
+
+.reward-loot-box.is-sta .reward-loot-value {
+  color: #ffd700;
+}
+
+.reward-loot-sub {
+  font-size: 0.75rem;
+  color: #9aa8c4;
+}
+
+.expedition-reward-footer {
+  padding: 0 22px 22px;
+}
+
+.expedition-reward-confirm {
+  width: 100%;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
+  border: none;
+  color: #050814;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: filter 0.18s ease;
+}
+
+.expedition-reward-confirm:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 520px) {
+  .expedition-reward-grid.has-two {
+    grid-template-columns: 1fr;
+  }
+}
+/* ============================================================================
+   INSUFFICIENT STAMINA LOCK & WARNING
+   ============================================================================ */
+.projection-stamina-alert {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ff6b96;
+  letter-spacing: 0.3px;
+}
+
+.battle-btn.is-insufficient-stamina,
+.expedition-btn.is-insufficient-stamina {
+  background: rgba(255, 42, 109, 0.14);
+  border: 1px solid rgba(255, 42, 109, 0.55);
+  color: #ff8fb0;
+  box-shadow: none;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: not-allowed;
+}
+
+.battle-btn.is-insufficient-stamina:hover,
+.expedition-btn.is-insufficient-stamina:hover {
+  background: rgba(255, 42, 109, 0.2);
+  transform: none;
+  filter: none;
+}
+
+.stamina-cost-note.is-insufficient {
+  color: #ff6b96;
+  font-weight: 700;
+}
