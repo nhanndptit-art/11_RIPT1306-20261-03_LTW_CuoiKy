@@ -46,7 +46,7 @@
 .gacha-live-track {
   display: flex;
   width: max-content;
-  animation: gacha-live-scroll 42s linear infinite;
+  animation: gacha-live-scroll 50s linear infinite;
 }
 
 .gacha-live-feed:hover .gacha-live-track,
@@ -79,6 +79,11 @@
 
 .gacha-live-message .gacha-live-card-name {
   color: var(--rarity-legendary);
+}
+
+.gacha-live-pity,
+.gacha-live-time {
+  color: var(--text-secondary);
 }
 
 .gacha-live-static {

@@ -4,17 +4,29 @@ import { authFetch, SOCKET_BASE_URL } from '../utils/apiClient.js';
 import './GachaLiveFeed.css';
 
 const MAX_NOTICES = 10;
+const rollTimeFormatter = new Intl.DateTimeFormat('vi-VN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
 
 const isValidNotice = (notice) =>
   notice
   && typeof notice.id === 'string'
   && typeof notice.username === 'string'
-  && typeof notice.cardName === 'string'
-  && typeof notice.rolledAt === 'string';
+  && Array.isArray(notice.legendaryCards)
+  && notice.legendaryCards.length > 0
+  && notice.legendaryCards.every((card) =>
+    typeof card.cardName === 'string'
+    && (card.pityAtPull === null
+      || (typeof card.pityAtPull === 'number' && Number.isFinite(card.pityAtPull))))
+  && typeof notice.rolledAt === 'string'
+  && Number.isFinite(Date.parse(notice.rolledAt));
 
 const mergeNotices = (current, incoming) => {
   const noticesById = new Map();
-  [...incoming, ...current].forEach((notice) => {
+  [...current, ...incoming].forEach((notice) => {
     if (isValidNotice(notice) && !noticesById.has(notice.id)) {
       noticesById.set(notice.id, notice);
     }
@@ -22,18 +34,22 @@ const mergeNotices = (current, incoming) => {
 
   return [...noticesById.values()]
     .sort((first, second) => {
-      const timeDifference = Date.parse(second.rolledAt) - Date.parse(first.rolledAt);
+      const timeDifference = Date.parse(first.rolledAt) - Date.parse(second.rolledAt);
       if (timeDifference !== 0) return timeDifference;
-
-      const [firstBatch, firstIndex] = first.id.split(':').map(Number);
-      const [secondBatch, secondIndex] = second.id.split(':').map(Number);
-      return secondBatch - firstBatch || secondIndex - firstIndex;
+      return first.id.localeCompare(second.id, undefined, { numeric: true });
     })
-    .slice(0, MAX_NOTICES);
+    .slice(-MAX_NOTICES);
 };
 
-const formatNotice = ({ username, cardName }) =>
-  `${username}: đã roll ra thẻ legend: ${cardName}`;
+const formatRollTime = (rolledAt) => rollTimeFormatter.format(new Date(rolledAt));
+const formatPity = (pityAtPull) => Number.isFinite(pityAtPull) ? pityAtPull : '—';
+
+const formatNotice = ({ username, legendaryCards, rolledAt }) => {
+  const cards = legendaryCards
+    .map(({ cardName, pityAtPull }) => `${cardName} (pity ${formatPity(pityAtPull)})`)
+    .join(', ');
+  return `${username}: đã roll ra thẻ legend: ${cards} • ${formatRollTime(rolledAt)}`;
+};
 
 const getConnectionLabel = (connectionState) => {
   if (connectionState === 'connected') return 'LIVE LEGENDARY';
@@ -67,9 +83,9 @@ const GachaLiveFeed = () => {
       });
 
     const socket = io(SOCKET_BASE_URL, { auth: { token } });
-    const handleNewNotice = (notice) => {
+    const handleNewBatch = (notice) => {
       if (!isValidNotice(notice)) {
-        console.error('Received an invalid Legendary roll notification:', notice);
+        console.error('Received an invalid Legendary batch notification:', notice);
         return;
       }
       setNotices((current) => mergeNotices(current, [notice]));
@@ -78,7 +94,7 @@ const GachaLiveFeed = () => {
     socket.on('connect', () => setConnectionState('connected'));
     socket.on('disconnect', () => setConnectionState('reconnecting'));
     socket.on('connect_error', () => setConnectionState('error'));
-    socket.on('gacha:legendary-roll', handleNewNotice);
+    socket.on('gacha:legendary-batch', handleNewBatch);
 
     return () => {
       controller.abort();
@@ -86,17 +102,24 @@ const GachaLiveFeed = () => {
     };
   }, []);
 
-  const latestNotice = notices[0];
+  const latestNotice = notices[notices.length - 1];
   const visibleNotices = notices.length > 0
     ? notices
-    : [{ id: 'empty', username: '', cardName: '', rolledAt: '' }];
+    : [{ id: 'empty', username: '', legendaryCards: [], rolledAt: '' }];
   const renderNoticeGroup = (groupName) => visibleNotices.map((notice) => (
     <span className="gacha-live-message" key={`${groupName}-${notice.id}`}>
       {latestNotice
         ? (
           <>
             <strong>{notice.username}</strong>: đã roll ra thẻ legend:{' '}
-            <strong className="gacha-live-card-name">{notice.cardName}</strong>
+            {notice.legendaryCards.map((card, index) => (
+              <React.Fragment key={`${notice.id}-${index}`}>
+                {index > 0 ? ', ' : ''}
+                <strong className="gacha-live-card-name">{card.cardName}</strong>{' '}
+                <span className="gacha-live-pity">(pity {formatPity(card.pityAtPull)})</span>
+              </React.Fragment>
+            ))}{' '}
+            <span className="gacha-live-time">• {formatRollTime(notice.rolledAt)}</span>
           </>
         )
         : loadError || 'Đang chờ lượt quay Legendary mới...'}
