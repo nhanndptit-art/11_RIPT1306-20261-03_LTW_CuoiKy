@@ -1,14 +1,17 @@
 // File: frontend/src/pages/BossPage.jsx
-import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   fetchBossFloorsThunk,
+  battleBossThunk,
   clearBattleResult,
+  closeBattleModal,
   claimExpeditionThunk,
   cancelExpeditionThunk,
-  clearExpeditionNotice,
-  clearExpeditionError,
+  clearExpeditionPopup,
+  clearExpeditionToast,
+  showExpeditionToast,
 } from '../store/bossSlice';
 import { authFetch } from '../utils/apiClient.js';
 import './BossPage.css';
@@ -16,6 +19,8 @@ import BossFloorList from '../components/BossFloorList';
 import BossIntelPanel from '../components/BossIntelPanel';
 import SquadBuilder from '../components/SquadBuilder';
 import BattleLogConsole from '../components/BattleLogConsole';
+import BattleResultModal from '../components/BattleResultModal';
+import { ExpeditionRewardModal, ExpeditionToast } from '../components/ExpeditionPopup';
 
 const formatCountdown = (ms) => {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
@@ -141,16 +146,22 @@ const ExpeditionStatusBar = ({
 
 const BossPage = () => {
   const { floorNumber } = useParams();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
+  const battleLogRef = useRef(null);
 
   const { user } = useSelector((state) => state.auth);
   const {
     bosses,
     isLoading,
+    isBattling,
     error,
+    lastBattleResult,
+    lastBattleMeta,
+    isBattleModalOpen,
     expedition,
-    expeditionNotice,
-    expeditionError,
+    expeditionPopup,
+    expeditionToast,
     isExpeditionLoading,
     serverTimeOffsetMs,
   } = useSelector((state) => state.boss);
@@ -210,6 +221,13 @@ const BossPage = () => {
   }, [floorNumber, dispatch]);
 
   const activeBoss = bosses.find((b) => b.floor_number === Number(floorNumber));
+  const battledBoss = lastBattleMeta?.floorNumber
+    ? bosses.find((b) => b.floor_number === Number(lastBattleMeta.floorNumber)) || activeBoss
+    : activeBoss;
+  const nextBoss = battledBoss
+    ? bosses.find((b) => b.floor_number === battledBoss.floor_number + 1) || null
+    : null;
+
   const activeUserExpedition =
     expedition && (!expedition.userId || expedition.userId === user?.id)
       ? expedition
@@ -225,6 +243,40 @@ const BossPage = () => {
     dispatch(cancelExpeditionThunk(user.id));
   };
 
+  const handleBattleRematch = () => {
+    if (!user?.id || !lastBattleMeta?.floorNumber || !lastBattleMeta?.cardIds?.length) return;
+    dispatch(
+      battleBossThunk({
+        userId: user.id,
+        floorNumber: lastBattleMeta.floorNumber,
+        cardIds: lastBattleMeta.cardIds,
+      })
+    );
+  };
+
+  const handleGoNextFloor = () => {
+    if (!nextBoss) return;
+    dispatch(clearBattleResult());
+    navigate(`/bosses/${nextBoss.floor_number}`);
+  };
+
+  const handleViewBattleLogs = () => {
+    dispatch(closeBattleModal());
+    window.setTimeout(() => {
+      battleLogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const handleInsufficientStamina = (floorCode, staminaCost, currentSta) => {
+    dispatch(
+      showExpeditionToast({
+        type: 'ERROR',
+        title: 'HẾT THỂ LỰC',
+        message: `Không đủ thể lực để đánh lại Tầng ${floorCode}. Cần ${staminaCost} STA (hiện có ${currentSta} STA).`,
+      })
+    );
+  };
+
   if (isLoading) {
     return (
       <main className="boss-page-container">
@@ -234,38 +286,6 @@ const BossPage = () => {
       </main>
     );
   }
-
-  const expeditionBanners = (
-    <>
-      {expeditionNotice && (
-        <div className="expedition-notice-banner" role="status">
-          <span>{expeditionNotice}</span>
-          <button
-            type="button"
-            className="expedition-notice-close"
-            onClick={() => dispatch(clearExpeditionNotice())}
-            aria-label="Đóng thông báo"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      {expeditionError && (
-        <div className="expedition-error-banner" role="alert">
-          <span>LỖI VIỄN CHINH: {expeditionError}</span>
-          <button
-            type="button"
-            className="expedition-notice-close"
-            onClick={() => dispatch(clearExpeditionError())}
-            aria-label="Đóng thông báo lỗi"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-    </>
-  );
 
   return (
     <main className="boss-page-container">
@@ -283,12 +303,10 @@ const BossPage = () => {
       )}
 
       <div className="boss-layout">
-        {/* CỘT TRÁI: Danh sách 10 tầng sát lề, đồng bộ kích thước */}
         <aside className="boss-sidebar">
           <BossFloorList />
         </aside>
 
-        {/* CỘT PHẢI: Banner Hồ sơ Boss, Thanh Viễn chinh, Đội hình 3:4 & Nhật ký trận đấu */}
         <section className="boss-main-area">
           {activeBoss ? (
             <>
@@ -302,8 +320,6 @@ const BossPage = () => {
                 onCancel={handleCancelExpedition}
               />
 
-              {expeditionBanners}
-
               <SquadBuilder
                 activeBoss={activeBoss}
                 ownedCards={ownedCards}
@@ -311,7 +327,9 @@ const BossPage = () => {
                 inventoryError={inventoryError}
               />
 
-              <BattleLogConsole />
+              <div ref={battleLogRef}>
+                <BattleLogConsole />
+              </div>
             </>
           ) : (
             <>
@@ -323,8 +341,6 @@ const BossPage = () => {
                 onCancel={handleCancelExpedition}
               />
 
-              {expeditionBanners}
-
               <div className="cyber-panel" style={{ textAlign: 'center', marginTop: '24px' }}>
                 <h2 style={{ color: '#aaa' }}>
                   HÃY CHỌN MỘT TẦNG BÊN TRÁI ĐỂ XEM THÔNG TIN
@@ -334,6 +350,35 @@ const BossPage = () => {
           )}
         </section>
       </div>
+
+      {/* Pop-up nổi góc trên phải khi bắt đầu treo / lỗi hết thể lực */}
+      <ExpeditionToast
+        toast={expeditionToast}
+        onClose={() => dispatch(clearExpeditionToast())}
+      />
+
+      {/* Pop-up tổng kết phần thưởng Viễn chinh */}
+      <ExpeditionRewardModal
+        popup={expeditionPopup}
+        onClose={() => dispatch(clearExpeditionPopup())}
+      />
+
+      {/* Pop-up kết quả trận đánh Boss */}
+      <BattleResultModal
+        isOpen={isBattleModalOpen}
+        result={lastBattleResult}
+        battleMeta={lastBattleMeta}
+        boss={battledBoss}
+        nextBoss={nextBoss}
+        user={user}
+        serverTimeOffsetMs={serverTimeOffsetMs}
+        isBattling={isBattling}
+        onRematch={handleBattleRematch}
+        onNextFloor={handleGoNextFloor}
+        onViewLogs={handleViewBattleLogs}
+        onClose={() => dispatch(closeBattleModal())}
+        onInsufficientStamina={handleInsufficientStamina}
+      />
     </main>
   );
 };

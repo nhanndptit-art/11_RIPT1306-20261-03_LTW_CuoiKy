@@ -119,6 +119,8 @@ const bossSlice = createSlice({
     isBattling: false,
     error: null,
     lastBattleResult: null,
+    lastBattleMeta: null,
+    isBattleModalOpen: false,
     expedition: null,
     expeditionSecondsPerRun: 60,
     serverTimeOffsetMs: 0,
@@ -130,6 +132,11 @@ const bossSlice = createSlice({
   reducers: {
     clearBattleResult: (state) => {
       state.lastBattleResult = null;
+      state.lastBattleMeta = null;
+      state.isBattleModalOpen = false;
+    },
+    closeBattleModal: (state) => {
+      state.isBattleModalOpen = false;
     },
     clearExpeditionError: (state) => {
       state.expeditionError = null;
@@ -171,10 +178,16 @@ const bossSlice = createSlice({
       .addCase(battleBossThunk.pending, (state) => {
         state.isBattling = true;
         state.error = null;
+        state.isBattleModalOpen = false;
       })
       .addCase(battleBossThunk.fulfilled, (state, action) => {
         state.isBattling = false;
         state.lastBattleResult = action.payload;
+        state.lastBattleMeta = {
+          floorNumber: action.meta.arg?.floorNumber ?? null,
+          cardIds: Array.isArray(action.meta.arg?.cardIds) ? action.meta.arg.cardIds : [],
+        };
+        state.isBattleModalOpen = true;
         state.highestFloor = action.payload.userState.highest_boss_floor;
 
         state.bosses = state.bosses.map((b) => {
@@ -191,6 +204,8 @@ const bossSlice = createSlice({
         state.isBattling = false;
         state.error = action.payload;
         state.lastBattleResult = null;
+        state.lastBattleMeta = null;
+        state.isBattleModalOpen = false;
         state.expeditionToast = {
           id: Date.now(),
           type: 'ERROR',
@@ -283,6 +298,7 @@ const bossSlice = createSlice({
 
 export const {
   clearBattleResult,
+  closeBattleModal,
   clearExpeditionError,
   clearExpeditionPopup,
   clearExpeditionToast,
