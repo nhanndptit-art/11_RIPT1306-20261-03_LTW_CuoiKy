@@ -171,8 +171,11 @@ export const rollGacha = async (req, res) => {
     await connection.commit();
 
     const legendaryCards = pulledCards
-      .map((pulled, index) => ({ pulled, index }))
-      .filter(({ pulled }) => pulled.rarity === 'Legendary');
+      .filter((pulled) => pulled.rarity === 'Legendary')
+      .map((pulled) => ({
+        cardName: pulled.name,
+        pityAtPull: pulled.pity_at_pull,
+      }));
     if (legendaryCards.length > 0) {
       try {
         const io = req.app.get('io');
@@ -181,13 +184,11 @@ export const rollGacha = async (req, res) => {
         }
 
         const rolledAt = new Date().toISOString();
-        legendaryCards.forEach(({ pulled, index }) => {
-          io.emit('gacha:legendary-roll', {
-            id: `${gachaLog.insertId}:${index}`,
-            username: user.username,
-            cardName: pulled.name,
-            rolledAt,
-          });
+        io.emit('gacha:legendary-batch', {
+          id: String(gachaLog.insertId),
+          username: user.username,
+          legendaryCards,
+          rolledAt,
         });
       } catch (broadcastError) {
         console.error('Gacha Legendary Socket Broadcast Error:', broadcastError);
@@ -250,25 +251,29 @@ export const getRecentLegendaryRolls = async (req, res) => {
         : row.roll_results;
       const pulledCards = Array.isArray(results) ? results : [];
 
-      for (let index = pulledCards.length - 1; index >= 0; index -= 1) {
-        const pulled = pulledCards[index];
-        if (pulled.rarity !== 'Legendary') continue;
-
-        events.push({
-          id: `${row.id}:${index}`,
-          username: row.username,
+      const legendaryCards = pulledCards
+        .filter((pulled) => pulled.rarity === 'Legendary')
+        .map((pulled) => ({
           cardId: pulled.item_id,
-          rolledAt: row.rolled_at,
-        });
+          pityAtPull: pulled.pity_at_pull ?? null,
+        }));
 
-        if (events.length === 10) break;
-      }
+      if (legendaryCards.length === 0) continue;
+
+      events.push({
+        id: String(row.id),
+        username: row.username,
+        rolledAt: row.rolled_at,
+        legendaryCards,
+      });
 
       if (events.length === 10) break;
     }
 
     if (events.length > 0) {
-      const cardIds = [...new Set(events.map((event) => event.cardId))];
+      const cardIds = [...new Set(
+        events.flatMap((event) => event.legendaryCards.map((card) => card.cardId))
+      )];
       const placeholders = cardIds.map(() => '?').join(', ');
       const [cards] = await pool.execute(
         `SELECT id, name FROM cards WHERE id IN (${placeholders})`,
@@ -277,12 +282,14 @@ export const getRecentLegendaryRolls = async (req, res) => {
       const cardNamesById = new Map(cards.map((card) => [card.id, card.name]));
 
       events.forEach((event) => {
-        event.cardName = cardNamesById.get(event.cardId) || `CARD #${event.cardId}`;
-        delete event.cardId;
+        event.legendaryCards = event.legendaryCards.map((card) => ({
+          cardName: cardNamesById.get(card.cardId) || `CARD #${card.cardId}`,
+          pityAtPull: card.pityAtPull,
+        }));
       });
     }
 
-    return res.status(200).json({ events });
+    return res.status(200).json({ events: events.reverse() });
   } catch (error) {
     console.error('Get Recent Legendary Rolls Error:', error);
     return res.status(500).json({ message: 'Lỗi khi tải thông báo Legendary gần đây.' });
