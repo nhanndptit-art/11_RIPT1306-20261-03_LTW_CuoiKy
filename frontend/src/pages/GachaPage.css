@@ -417,3 +417,574 @@
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 18px;
 }
+/* ============================================================================
+   MULTI-BANNER SELECTOR, SHOWCASE ART, POOL MODAL & PER-BANNER HISTORY
+   ============================================================================ */
+.gacha-loading-panel {
+  padding: 48px 24px;
+  text-align: center;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-secondary);
+  color: var(--accent-cyber);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+}
+
+.banner-selector-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.banner-tab-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--border-dim);
+  color: var(--text-primary);
+  font-family: 'Chakra Petch', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
+}
+
+.banner-tab-card:hover:not(:disabled) {
+  border-color: var(--tab-accent, var(--accent-cyber));
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.banner-tab-card.is-active {
+  border-color: var(--tab-accent, var(--accent-primary));
+  border-left-width: 4px;
+  background: linear-gradient(120deg, rgba(0, 240, 255, 0.1), var(--bg-secondary) 72%);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+}
+
+.banner-tab-card.is-closed {
+  opacity: 0.62;
+}
+
+.banner-tab-thumb {
+  width: 48px;
+  height: 60px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-primary);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.banner-tab-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner-tab-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.banner-tab-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.banner-type-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  letter-spacing: 0.5px;
+}
+
+.banner-type-tag.is-beginner {
+  background: rgba(0, 255, 157, 0.16);
+  border: 1px solid rgba(0, 255, 157, 0.5);
+  color: #00ff9d;
+}
+
+.banner-type-tag.is-limited {
+  background: rgba(255, 0, 85, 0.16);
+  border: 1px solid rgba(255, 0, 85, 0.5);
+  color: #ff6b96;
+}
+
+.banner-tab-limit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: #ffd700;
+}
+
+.banner-tab-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner-tab-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Showcase nâng cấp với ảnh nhân vật chủ chốt */
+.banner-showcase {
+  position: relative;
+  overflow: hidden;
+  border-left-color: var(--banner-accent, var(--accent-primary));
+}
+
+.banner-showcase-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  height: 100%;
+  max-width: 72%;
+}
+
+.banner-featured-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.banner-featured-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0.85;
+}
+
+.banner-art-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 18, 26, 1) 0%,
+    rgba(16, 18, 26, 0.72) 38%,
+    rgba(16, 18, 26, 0.18) 100%
+  );
+}
+
+.banner-meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pool-detail-btn {
+  border: 1px solid var(--accent-cyber);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--accent-cyber);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.pool-detail-btn:hover {
+  background: var(--accent-cyber);
+  color: var(--bg-primary);
+}
+
+.banner-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.banner-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.banner-featured-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.banner-element-chip,
+.banner-stat-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid var(--border-dim);
+  background: rgba(8, 9, 12, 0.72);
+  color: var(--accent-cyber);
+}
+
+.banner-stat-chip {
+  color: var(--text-secondary);
+}
+
+/* Trạng thái Pity nâng cao */
+.pity-telemetry-box.is-soft-pity {
+  border-color: rgba(255, 184, 0, 0.65);
+  box-shadow: 0 0 18px rgba(255, 184, 0, 0.12);
+}
+
+.pity-status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pity-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border: 1px solid var(--border-dim);
+}
+
+.pity-badge.is-guaranteed {
+  background: rgba(0, 255, 157, 0.15);
+  border-color: rgba(0, 255, 157, 0.6);
+  color: #00ff9d;
+}
+
+.pity-badge.is-fifty {
+  background: rgba(0, 240, 255, 0.1);
+  border-color: rgba(0, 240, 255, 0.45);
+  color: var(--accent-cyber);
+}
+
+.pity-badge.is-soft {
+  background: rgba(255, 184, 0, 0.18);
+  border-color: rgba(255, 184, 0, 0.65);
+  color: #ffb800;
+}
+
+.pity-badge.is-epic {
+  background: rgba(192, 132, 252, 0.14);
+  border-color: rgba(192, 132, 252, 0.5);
+  color: #d8b4fe;
+}
+
+.roll-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+/* Nhãn trên thẻ vừa quay */
+.pulled-card-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pulled-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pulled-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  letter-spacing: 0.5px;
+}
+
+.pulled-badge.is-guaranteed {
+  background: #00ff9d;
+  color: #050814;
+}
+
+.pulled-badge.is-rateup {
+  background: #ffb800;
+  color: #050814;
+}
+
+.pulled-badge.is-offrate {
+  background: rgba(255, 0, 85, 0.2);
+  border: 1px solid #ff0055;
+  color: #ff8fb0;
+}
+
+.pulled-badge.is-hard,
+.pulled-badge.is-soft {
+  background: rgba(0, 240, 255, 0.16);
+  border: 1px solid #00f0ff;
+  color: #00f0ff;
+}
+
+/* Tab lịch sử theo từng Banner */
+.history-banner-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.history-banner-tab {
+  border: 1px solid var(--border-dim);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.history-banner-tab.is-active,
+.history-banner-tab:hover {
+  border-color: var(--accent-cyber);
+  color: var(--accent-cyber);
+  background: rgba(0, 240, 255, 0.1);
+}
+
+.history-entry-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-batch-banner {
+  color: var(--accent-cyber);
+  font-size: 0.68rem;
+}
+
+.history-flags-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.history-pity-flag.is-guaranteed {
+  color: #00ff9d;
+}
+
+.history-pity-flag.is-rateup {
+  color: #ffb800;
+}
+
+.history-pity-flag.is-offrate {
+  color: #ff6b96;
+}
+
+.history-pity-flag.is-soft {
+  color: #00f0ff;
+}
+
+/* Pop-up chi tiết Pool */
+.banner-pool-modal {
+  width: min(820px, calc(100vw - 32px));
+  max-height: min(800px, calc(100vh - 48px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--accent-cyber);
+  padding: 18px;
+}
+
+.pool-modal-body {
+  overflow-y: auto;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 4px;
+}
+
+.pool-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pool-rule-box {
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pool-rule-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+}
+
+.pool-rule-value {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pool-rates-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pool-rate-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-dim);
+  border-left-width: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+}
+
+.pool-rate-pill.rarity-legendary { border-left-color: var(--rarity-legendary); }
+.pool-rate-pill.rarity-epic { border-left-color: var(--rarity-epic); }
+.pool-rate-pill.rarity-rare { border-left-color: var(--rarity-rare); }
+.pool-rate-pill.rarity-common { border-left-color: #94a3b8; }
+
+.pool-rarity-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pool-group-title {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.8px;
+}
+
+.pool-group-title.rarity-legendary { color: var(--rarity-legendary); }
+.pool-group-title.rarity-epic { color: var(--rarity-epic); }
+.pool-group-title.rarity-rare { color: var(--rarity-rare); }
+.pool-group-title.rarity-common { color: var(--text-secondary); }
+
+.pool-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.pool-card-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-left-width: 3px;
+}
+
+.pool-card-item.rarity-legendary { border-left-color: var(--rarity-legendary); }
+.pool-card-item.rarity-epic { border-left-color: var(--rarity-epic); }
+.pool-card-item.rarity-rare { border-left-color: var(--rarity-rare); }
+
+.pool-card-item.is-rate-up {
+  border-color: rgba(255, 184, 0, 0.6);
+  background: linear-gradient(90deg, rgba(255, 184, 0, 0.12), var(--bg-surface) 70%);
+}
+
+.pool-card-thumb {
+  width: 40px;
+  height: 50px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.pool-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pool-card-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pool-card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.pool-rateup-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  background: #ffb800;
+  color: #050814;
+}
+
+.pool-card-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .banner-showcase-content {
+    max-width: 100%;
+  }
+
+  .banner-featured-art {
+    width: 100%;
+    opacity: 0.25;
+  }
+
+  .pool-rules-grid,
+  .pool-rates-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
