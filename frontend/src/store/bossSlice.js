@@ -3,42 +3,29 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { updateUserTelemetry } from './authSlice.js';
 import { authFetch } from '../utils/apiClient.js';
 
-const EXPEDITION_STORAGE_KEY = 'cyber_boss_expedition_v1';
+// Dọn dữ liệu nháp localStorage của bản cũ (nếu còn sót)
+try {
+  localStorage.removeItem('cyber_boss_expedition_v1');
+} catch {
+  // Bỏ qua nếu trình duyệt chặn truy cập localStorage
+}
 
-const loadSavedExpedition = () => {
-  try {
-    const raw = localStorage.getItem(EXPEDITION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !parsed.floorNumber || !parsed.startedAt || !parsed.durationMs) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-};
+const calcServerOffset = (serverNowMs) =>
+  typeof serverNowMs === 'number' && Number.isFinite(serverNowMs)
+    ? serverNowMs - Date.now()
+    : 0;
 
-const saveExpedition = (expedition) => {
-  try {
-    if (!expedition) {
-      localStorage.removeItem(EXPEDITION_STORAGE_KEY);
-    } else {
-      localStorage.setItem(EXPEDITION_STORAGE_KEY, JSON.stringify(expedition));
-    }
-  } catch {
-    // Bỏ qua nếu trình duyệt chặn lưu localStorage
-  }
-};
-
-// Gọi API lấy danh sách tầng
+// Gọi API lấy danh sách tầng & phiên Viễn chinh đang chạy (nếu có)
 export const fetchBossFloorsThunk = createAsyncThunk(
   'boss/fetchFloors',
   async (userId, { dispatch, rejectWithValue }) => {
     try {
       const data = await authFetch(`/bosses/${userId}`);
       dispatch(updateUserTelemetry(data));
-      return data;
+      return {
+        ...data,
+        serverTimeOffsetMs: calcServerOffset(data.server_now_ms),
+      };
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -64,6 +51,72 @@ export const battleBossThunk = createAsyncThunk(
   }
 );
 
+// Gọi API bắt đầu Treo ải Viễn chinh theo số lượt
+export const startExpeditionThunk = createAsyncThunk(
+  'boss/startExpedition',
+  async ({ userId, floorNumber, runsCount }, { dispatch, rejectWithValue }) => {
+    try {
+      const data = await authFetch(`/bosses/${floorNumber}/expedition/start`, {
+        method: 'POST',
+        body: JSON.stringify({ userId, runsCount }),
+      });
+
+      if (data.userState) {
+        dispatch(updateUserTelemetry(data.userState));
+      }
+
+      return {
+        ...data,
+        serverTimeOffsetMs: calcServerOffset(data.server_now_ms),
+      };
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+// Gọi API nhận thưởng khi Viễn chinh hoàn tất đủ giờ
+export const claimExpeditionThunk = createAsyncThunk(
+  'boss/claimExpedition',
+  async (userId, { dispatch, rejectWithValue }) => {
+    try {
+      const data = await authFetch('/bosses/expedition/claim', {
+        method: 'POST',
+        body: JSON.stringify({ userId }),
+      });
+
+      if (data.userState) {
+        dispatch(updateUserTelemetry(data.userState));
+      }
+
+      return data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+// Gọi API Dừng & Thu hoạch sớm (nhận Gems lượt đã xong + hoàn STA lượt còn lại)
+export const cancelExpeditionThunk = createAsyncThunk(
+  'boss/cancelExpedition',
+  async (userId, { dispatch, rejectWithValue }) => {
+    try {
+      const data = await authFetch('/bosses/expedition/cancel', {
+        method: 'POST',
+        body: JSON.stringify({ userId }),
+      });
+
+      if (data.userState) {
+        dispatch(updateUserTelemetry(data.userState));
+      }
+
+      return data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 const bossSlice = createSlice({
   name: 'boss',
   initialState: {
@@ -73,57 +126,27 @@ const bossSlice = createSlice({
     isBattling: false,
     error: null,
     lastBattleResult: null,
-    // Nền tảng state dọn đường cho tính năng Treo ải viễn chinh (chưa đụng DB Cloud)
-    expedition: loadSavedExpedition(),
+    expedition: null,
+    expeditionSecondsPerRun: 60,
+    serverTimeOffsetMs: 0,
+    isExpeditionLoading: false,
+    expeditionError: null,
     expeditionNotice: null,
   },
   reducers: {
     clearBattleResult: (state) => {
       state.lastBattleResult = null;
     },
-    // Bắt đầu treo viễn chinh (sau này sẽ thay bằng createAsyncThunk gọi API Backend)
-    startExpedition: (state, action) => {
-      const {
-        userId,
-        floorNumber,
-        bossName,
-        bossElement,
-        squadCardIds = [],
-        durationMs = 30 * 60 * 1000, // Mặc định 30 phút
-        estimatedGems = 0,
-      } = action.payload;
-
-      const nextExpedition = {
-        userId,
-        floorNumber,
-        bossName,
-        bossElement,
-        squadCardIds,
-        startedAt: Date.now(),
-        durationMs,
-        estimatedGems,
-      };
-
-      state.expedition = nextExpedition;
-      state.expeditionNotice = null;
-      saveExpedition(nextExpedition);
-    },
-    cancelExpedition: (state) => {
-      state.expedition = null;
-      state.expeditionNotice = 'Đã hủy phiên treo ải viễn chinh hiện tại.';
-      saveExpedition(null);
-    },
-    // Placeholder thu hoạch viễn chinh (chờ nối API cộng Gems thật lên Aiven sau)
-    claimExpeditionPreview: (state) => {
-      if (!state.expedition) return;
-      const finished = state.expedition;
-      state.expedition = null;
-      state.expeditionNotice = `Hoàn tất viễn chinh Tầng ${String(finished.floorNumber).padStart(2, '0')} (${finished.bossName}). Chờ đồng bộ API thưởng +${finished.estimatedGems} GEMS.`;
-      saveExpedition(null);
-    },
     clearExpeditionNotice: (state) => {
       state.expeditionNotice = null;
     },
+    clearExpeditionError: (state) => {
+      state.expeditionError = null;
+    },
+    // Giữ tạm 3 action cũ để không lỗi import ở SquadBuilder/BossPage trước Bước 4
+    startExpedition: () => {},
+    cancelExpedition: () => {},
+    claimExpeditionPreview: () => {},
   },
   extraReducers: (builder) => {
     builder
@@ -135,6 +158,9 @@ const bossSlice = createSlice({
         state.isLoading = false;
         state.bosses = action.payload.bosses;
         state.highestFloor = action.payload.highest_boss_floor;
+        state.expedition = action.payload.activeExpedition || null;
+        state.expeditionSecondsPerRun = action.payload.expedition_seconds_per_run || 60;
+        state.serverTimeOffsetMs = action.payload.serverTimeOffsetMs ?? 0;
       })
       .addCase(fetchBossFloorsThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -163,16 +189,59 @@ const bossSlice = createSlice({
       .addCase(battleBossThunk.rejected, (state, action) => {
         state.isBattling = false;
         state.error = action.payload;
+      })
+      .addCase(startExpeditionThunk.pending, (state) => {
+        state.isExpeditionLoading = true;
+        state.expeditionError = null;
+      })
+      .addCase(startExpeditionThunk.fulfilled, (state, action) => {
+        state.isExpeditionLoading = false;
+        state.expedition = action.payload.activeExpedition || null;
+        if (typeof action.payload.serverTimeOffsetMs === 'number') {
+          state.serverTimeOffsetMs = action.payload.serverTimeOffsetMs;
+        }
+        state.expeditionNotice = action.payload.message || null;
+      })
+      .addCase(startExpeditionThunk.rejected, (state, action) => {
+        state.isExpeditionLoading = false;
+        state.expeditionError = action.payload;
+      })
+      .addCase(claimExpeditionThunk.pending, (state) => {
+        state.isExpeditionLoading = true;
+        state.expeditionError = null;
+      })
+      .addCase(claimExpeditionThunk.fulfilled, (state, action) => {
+        state.isExpeditionLoading = false;
+        state.expedition = null;
+        state.expeditionNotice = action.payload.message || null;
+      })
+      .addCase(claimExpeditionThunk.rejected, (state, action) => {
+        state.isExpeditionLoading = false;
+        state.expeditionError = action.payload;
+      })
+      .addCase(cancelExpeditionThunk.pending, (state) => {
+        state.isExpeditionLoading = true;
+        state.expeditionError = null;
+      })
+      .addCase(cancelExpeditionThunk.fulfilled, (state, action) => {
+        state.isExpeditionLoading = false;
+        state.expedition = null;
+        state.expeditionNotice = action.payload.message || null;
+      })
+      .addCase(cancelExpeditionThunk.rejected, (state, action) => {
+        state.isExpeditionLoading = false;
+        state.expeditionError = action.payload;
       });
   },
 });
 
 export const {
   clearBattleResult,
+  clearExpeditionNotice,
+  clearExpeditionError,
   startExpedition,
   cancelExpedition,
   claimExpeditionPreview,
-  clearExpeditionNotice,
 } = bossSlice.actions;
 
 export default bossSlice.reducer;
