@@ -11,10 +11,15 @@ import { authenticateSocketToken } from './middleware/authMiddleware.js';
 const app = express();
 const httpServer = createServer(app);
 const PORT = process.env.PORT || 5000;
-const frontendOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+const defaultFrontendOrigins = ['https://btl-ltw-ck-frontend.onrender.com'];
+if (process.env.NODE_ENV !== 'production') {
+  defaultFrontendOrigins.push('http://localhost:5173');
+}
+const configuredFrontendOrigins = (process.env.FRONTEND_URL || '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
+const frontendOrigins = [...new Set([...defaultFrontendOrigins, ...configuredFrontendOrigins])];
 const io = new Server(httpServer, {
   cors: {
     origin: frontendOrigins,

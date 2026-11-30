@@ -79,9 +79,10 @@ cp backend/.env.example backend/.env
 
 Điền thông tin MySQL thật vào `backend/.env`. Không đưa file này lên Git.
 
-Đặt `FRONTEND_URL` thành origin chính xác của frontend đã deploy. Có thể cho phép nhiều origin,
-phân cách bằng dấu phẩy; ví dụ `https://your-site.example,http://localhost:5173`. CORS được áp dụng
-cho cả Express API và Socket.IO.
+Đặt `FRONTEND_URL` thành origin chính xác của frontend đã deploy (không có dấu `/` cuối), ví dụ
+`https://btl-ltw-ck-frontend.onrender.com`. Có thể cho phép nhiều origin, phân cách bằng dấu phẩy.
+CORS được áp dụng cho cả Express API và Socket.IO; origin Render production này cũng được bật mặc
+định trong backend.
 
 Để lưu ảnh upload bền vững, tạo tài khoản Cloudinary rồi điền cả ba giá trị
 `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` và `CLOUDINARY_API_SECRET` vào `backend/.env`.
