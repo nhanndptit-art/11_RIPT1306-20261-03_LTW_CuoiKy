@@ -1,47 +1,114 @@
-import React from 'react';
+// File: frontend/src/components/BossFloorList.jsx
+import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
+import { getBossImageUrl } from '../utils/bossImage';
+
+const BossFloorRow = ({ boss, isActive, isExpeditionActive }) => {
+  const bossImgUrl = getBossImageUrl(boss);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [bossImgUrl]);
+
+  let statusClass = 'floor-locked';
+  let statusText = 'ĐÃ KHÓA';
+
+  if (boss.status === 'CLEARED') {
+    statusClass = 'floor-cleared';
+    statusText = 'ĐÃ QUA';
+  } else if (boss.status === 'AVAILABLE') {
+    statusClass = 'floor-available';
+    statusText = 'SẴN SÀNG';
+  }
+
+  const floorCode = String(boss.floor_number).padStart(2, '0');
+  const hasImage = Boolean(bossImgUrl) && !imgError;
+
+  return (
+    <Link
+      to={boss.status !== 'LOCKED' ? `/bosses/${boss.floor_number}` : '#'}
+      className={`floor-item ${statusClass} ${isActive ? 'active' : ''} ${
+        isExpeditionActive ? 'has-expedition' : ''
+      }`}
+      onClick={(e) => boss.status === 'LOCKED' && e.preventDefault()}
+    >
+      {/* Lớp ảnh Boss ẩn phía sau mỗi ô tầng */}
+      <div className="floor-bg-layer" aria-hidden="true">
+        {hasImage ? (
+          <img
+            src={bossImgUrl}
+            alt=""
+            className="floor-bg-img"
+            loading="lazy"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div className="floor-bg-placeholder">
+            <span className="floor-bg-code">F-{floorCode}</span>
+          </div>
+        )}
+        <div className="floor-bg-scrim" />
+      </div>
+
+      {/* Lớp thông tin chính nổi phía trên */}
+      <div className="floor-content">
+        <div className="floor-index">
+          <span className="floor-index-label">TẦNG</span>
+          <span className="floor-index-num">{floorCode}</span>
+        </div>
+
+        <div className="floor-details">
+          <span className="floor-name" title={boss.name}>
+            {boss.name}
+          </span>
+          <div className="floor-meta">
+            <span className="floor-reward">{boss.next_reward_gems} GEMS</span>
+            <span className="floor-element-tag">{boss.element}</span>
+          </div>
+        </div>
+
+        <div className="floor-badges">
+          {isExpeditionActive && (
+            <span className="floor-expedition-badge">VIỄN CHINH</span>
+          )}
+          <span className={`floor-status-badge badge-${boss.status.toLowerCase()}`}>
+            {statusText}
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+};
 
 const BossFloorList = () => {
-  const { bosses } = useSelector(state => state.boss);
+  const { user } = useSelector((state) => state.auth);
+  const { bosses, expedition } = useSelector((state) => state.boss);
   const { floorNumber } = useParams();
   const currentFloor = Number(floorNumber);
 
   return (
     <div className="boss-floor-list">
       <h3 className="panel-title">// CHỌN MỤC TIÊU</h3>
-      
-      {bosses.map((boss) => {
-        const isActive = currentFloor === boss.floor_number;
-        let statusClass = 'floor-locked';
-        let statusText = 'ĐÃ KHÓA';
-        
-        if (boss.status === 'CLEARED') {
-          statusClass = 'floor-cleared'; statusText = 'ĐÃ QUA';
-        } else if (boss.status === 'AVAILABLE') {
-          statusClass = 'floor-available'; statusText = 'SẴN SÀNG';
-        }
 
-        return (
-          <Link 
-            key={boss.id} 
-            to={boss.status !== 'LOCKED' ? `/bosses/${boss.floor_number}` : '#'}
-            className={`floor-item ${statusClass} ${isActive ? 'active' : ''}`}
-            onClick={(e) => boss.status === 'LOCKED' && e.preventDefault()}
-          >
-            <div style={{ fontFamily: 'Chakra Petch', fontSize: '1.2rem', fontWeight: 'bold' }}>
-              TẦNG {boss.floor_number < 10 ? `0${boss.floor_number}` : boss.floor_number}
-            </div>
-            <div className="floor-details">
-              <span className="floor-name" style={{ display: 'block' }}>{boss.name}</span>
-              <span className="floor-reward" style={{ display: 'block' }}>Thưởng: {boss.next_reward_gems} GEMS</span>
-            </div>
-            <div className="floor-status-badge" style={{ color: statusClass === 'floor-available' ? '#ffea00' : '#fff' }}>
-              {statusText}
-            </div>
-          </Link>
-        );
-      })}
+      <div className="floor-items-stack">
+        {bosses.map((boss) => {
+          const isExpeditionActive =
+            Boolean(expedition) &&
+            expedition.floorNumber === boss.floor_number &&
+            (!expedition.userId || expedition.userId === user?.id);
+
+          return (
+            <BossFloorRow
+              key={boss.id}
+              boss={boss}
+              isActive={currentFloor === boss.floor_number}
+              isExpeditionActive={isExpeditionActive}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 };

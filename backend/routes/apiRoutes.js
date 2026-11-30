@@ -6,7 +6,13 @@ import {
   rollGacha,
 } from '../controllers/gachaController.js';
 import { getUserInventory } from '../controllers/inventoryController.js';
-import { battleBoss, getBossFloors } from '../controllers/bossController.js';
+import {
+  battleBoss,
+  cancelBossExpedition,
+  claimBossExpedition,
+  getBossFloors,
+  startBossExpedition,
+} from '../controllers/bossController.js';
 import { getAdminDashboard } from '../controllers/adminController.js';
 import {
   createAdminCard,
@@ -40,6 +46,9 @@ router.get('/gacha/legendary-feed', verifyToken, getRecentLegendaryRolls);
 router.get('/gacha/history/:userId', verifyToken, verifySelfOrAdmin, getGachaHistory);
 router.get('/inventory/:userId', verifyToken, verifySelfOrAdmin, getUserInventory);
 router.get('/bosses/:userId', verifyToken, verifySelfOrAdmin, getBossFloors);
+router.post('/bosses/expedition/claim', verifyToken, verifySelfOrAdmin, claimBossExpedition);
+router.post('/bosses/expedition/cancel', verifyToken, verifySelfOrAdmin, cancelBossExpedition);
+router.post('/bosses/:floorNumber/expedition/start', verifyToken, verifySelfOrAdmin, startBossExpedition);
 router.post('/bosses/:floorNumber/battle', verifyToken, verifySelfOrAdmin, battleBoss);
 
 // 3. Admin Routes
