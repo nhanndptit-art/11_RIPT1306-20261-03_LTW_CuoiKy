@@ -54,8 +54,8 @@ Hai nhóm timeline giống nhau được đặt nối tiếp để animation d�
 
 ## Cấu hình và chạy
 
-- Backend cần `FRONTEND_URL` trỏ tới origin của frontend (mặc định `http://localhost:5173`).
-- Frontend dùng `VITE_API_BASE_URL` hiện có; URL Socket.IO được suy ra bằng cách bỏ hậu tố `/api` (mặc định API là `http://localhost:5000/api`).
+- Backend cần `FRONTEND_URL` trỏ tới origin của frontend; có thể khai báo nhiều origin cách nhau bằng dấu phẩy. Cấu hình này áp dụng cho cả Express và Socket.IO.
+- Frontend dùng `VITE_API_BASE_URL`; URL Socket.IO được suy ra bằng cách bỏ hậu tố `/api`. Mặc định khi build production là `https://btl-ltw-ck-backend.onrender.com/api`; khi chạy Vite dev sẽ là `http://localhost:5000/api`. Có thể override bằng biến môi trường.
 - Cài dependency trong từng thư mục: `npm install` tại `backend` và `frontend`.
 - Chạy server bằng `npm run dev` trong `backend`, sau đó chạy `npm run dev` trong `frontend`.
 

@@ -11,10 +11,13 @@ import { authenticateSocketToken } from './middleware/authMiddleware.js';
 const app = express();
 const httpServer = createServer(app);
 const PORT = process.env.PORT || 5000;
-const frontendOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
+const frontendOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 const io = new Server(httpServer, {
   cors: {
-    origin: frontendOrigin,
+    origin: frontendOrigins,
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -34,7 +37,7 @@ app.set('io', io);
 
 app.use(
   cors({
-    origin: frontendOrigin,
+    origin: frontendOrigins,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true,
   })
@@ -60,5 +63,5 @@ app.use('/api', apiRoutes);
 startGachaLogCleanupJob();
 
 httpServer.listen(PORT, () => {
-  console.log(`[NEURAL SERVER] Đang chạy tại http://localhost:${PORT}`);
+  console.log(`[NEURAL SERVER] Đang lắng nghe trên cổng ${PORT}`);
 });

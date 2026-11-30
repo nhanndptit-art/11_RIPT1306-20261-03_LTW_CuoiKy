@@ -58,8 +58,10 @@ Sau khi cập nhật schema, chạy migration để giữ trạng thái phát h�
 Get-Content .\database-migration-admin-cards.sql | mysql -u root -p
 ```
 
-Ảnh thẻ tải lên được lưu trong `backend/uploads/cards` và được phục vụ qua backend.
-Thư mục upload không được commit lên Git.
+Ảnh thẻ tải lên ở môi trường local được lưu trong `backend/uploads/cards` và được phục vụ qua
+backend. Trên production, cấu hình Cloudinary để ảnh không mất khi Render khởi động lại hoặc deploy
+bản mới; nếu chưa cấu hình Cloudinary, API sẽ từ chối upload ảnh thay vì lưu tạm rồi làm mất ảnh.
+Các ảnh tĩnh đã commit trong Git vẫn có thể tiếp tục dùng từ `frontend/src/assets`.
 
 ## 3. Cấu hình backend
 
@@ -76,6 +78,16 @@ cp backend/.env.example backend/.env
 ```
 
 Điền thông tin MySQL thật vào `backend/.env`. Không đưa file này lên Git.
+
+Đặt `FRONTEND_URL` thành origin chính xác của frontend đã deploy. Có thể cho phép nhiều origin,
+phân cách bằng dấu phẩy; ví dụ `https://your-site.example,http://localhost:5173`. CORS được áp dụng
+cho cả Express API và Socket.IO.
+
+Để lưu ảnh upload bền vững, tạo tài khoản Cloudinary rồi điền cả ba giá trị
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` và `CLOUDINARY_API_SECRET` vào `backend/.env`.
+Không commit các giá trị này. Khi đủ cấu hình, ảnh mới sẽ được upload lên Cloudinary và URL HTTPS
+được lưu vào database. Nếu không cấu hình, local dùng `backend/uploads/cards`; production sẽ báo
+lỗi rõ ràng khi admin upload.
 
 Cài thư viện và chạy backend:
 
@@ -107,6 +119,10 @@ Trong macOS/Linux, dùng:
 cp frontend/.env.example frontend/.env
 ```
 
+Khi chạy frontend local với backend local, đặt `VITE_API_BASE_URL=http://localhost:5000/api`
+trong `frontend/.env`. Khi deploy frontend, đặt biến này thành
+`https://btl-ltw-ck-backend.onrender.com/api` trong cấu hình build của hosting.
+
 Cài thư viện và chạy frontend:
 
 ```bash
@@ -116,6 +132,17 @@ npm run dev
 ```
 
 Mở địa chỉ Vite hiển thị trong terminal, thường là `http://localhost:5173`.
+
+## Cấu hình khi deploy
+
+- Backend Render: đặt các biến kết nối database, `FRONTEND_URL` (origin frontend, không có path),
+  và ba biến Cloudinary. Không đặt `PORT` thủ công nếu Render đã cấp biến này.
+- Frontend hosting: đặt `VITE_API_BASE_URL=https://btl-ltw-ck-backend.onrender.com/api` trước khi
+  build. URL API này cũng được dùng để hiển thị ảnh cũ có đường dẫn `/uploads/...` và xác định
+  địa chỉ Socket.IO.
+- Nếu database đang lưu đường dẫn `/uploads/cards/...` của các ảnh upload trước đó, các file cũ
+  cần được đưa lên Cloudinary và cập nhật URL trong database; bật storage Cloudinary chỉ bảo toàn
+  các ảnh upload mới sau khi cấu hình.
 
 ## Lệnh build production
 
