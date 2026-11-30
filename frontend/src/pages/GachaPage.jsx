@@ -10,6 +10,7 @@ import {
 import { getCardImageUrl } from '../utils/cardImage.js';
 import CardItem from '../components/CardItem.jsx';
 import BannerPoolModal from '../components/BannerPoolModal.jsx';
+import GachaLiveFeed from '../components/GachaLiveFeed.jsx';
 import useDialogFocus from '../hooks/useDialogFocus.js';
 import './GachaPage.css';
 
@@ -222,6 +223,8 @@ const GachaPage = () => {
 
   return (
     <div className="gacha-page-layout">
+      <GachaLiveFeed />
+
       {/* THANH CHỌN CỔNG TRIỆU HỒI */}
       <nav className="banner-selector-strip" aria-label="Danh sách cổng triệu hồi">
         {banners.map((banner) => {

@@ -36,6 +36,37 @@ export const verifyToken = async (req, res, next) => {
   }
 };
 
+export const authenticateSocketToken = async (token) => {
+  let decoded;
+  try {
+    decoded = jwt.verify(token, JWT_SECRET);
+  } catch {
+    throw new Error('INVALID_SOCKET_TOKEN');
+  }
+
+  if (!decoded || typeof decoded !== 'object' || !decoded.id) {
+    throw new Error('INVALID_SOCKET_TOKEN');
+  }
+
+  try {
+    const [rows] = await pool.execute(
+      'SELECT id, username, status FROM users WHERE id = ?',
+      [decoded.id]
+    );
+
+    if (rows.length === 0 || rows[0].status !== 'active') {
+      throw new Error('INACTIVE_SOCKET_ACCOUNT');
+    }
+
+    return { id: rows[0].id, username: rows[0].username };
+  } catch (error) {
+    if (error.message !== 'INACTIVE_SOCKET_ACCOUNT') {
+      console.error('Socket Token Account Error:', error);
+    }
+    throw error;
+  }
+};
+
 // Kiểm tra quyền hạn (player, vip, admin)
 export const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
