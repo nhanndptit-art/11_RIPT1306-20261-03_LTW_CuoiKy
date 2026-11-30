@@ -7,9 +7,9 @@ import './AuthPage.css';
 
 const AuthPage = () => {
   const [isLoginMode, setIsLoginMode] = useState(true);
-  const [username, setUsername] = useState('cyber_runner');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('123456');
+  const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [showForgotPasswordHelp, setShowForgotPasswordHelp] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -132,10 +132,6 @@ const AuthPage = () => {
         <h1 className="auth-heading">
           {isLoginMode ? 'ĐĂNG NHẬP HỆ THỐNG' : 'KHỞI TẠO ĐỊNH DANH MỚI'}
         </h1>
-        <p className="auth-subtext">
-          Tài khoản mẫu có sẵn Pity 85/90: <strong>cyber_runner</strong> / MK: <strong>123456</strong>
-        </p>
-
         {errorMsg && <div className="auth-alert">{errorMsg}</div>}
         {lockRemainingSeconds !== null && lockRemainingSeconds > 0 && (
           <p className="auth-lock-countdown" role="timer" aria-live="off">
