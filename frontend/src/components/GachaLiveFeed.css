@@ -1,0 +1,172 @@
+.gacha-live-feed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 8px 0 14px;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--rarity-legendary);
+}
+
+.gacha-live-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rarity-legendary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gacha-live-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.gacha-live-indicator.is-connected {
+  background: #35d07f;
+  box-shadow: 0 0 8px rgba(53, 208, 127, 0.65);
+}
+
+.gacha-live-indicator.is-error {
+  background: var(--accent-secondary);
+}
+
+.gacha-live-window {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gacha-live-track {
+  display: flex;
+  width: max-content;
+  animation: gacha-live-scroll 50s linear infinite;
+}
+
+.gacha-live-feed:hover .gacha-live-track,
+.gacha-live-feed:focus-within .gacha-live-track,
+.gacha-live-feed.is-paused .gacha-live-track {
+  animation-play-state: paused;
+}
+
+.gacha-live-feed.is-empty .gacha-live-track {
+  animation: none;
+}
+
+.gacha-live-group {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 24px;
+  padding-right: 24px;
+}
+
+.gacha-live-message {
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.gacha-live-message strong {
+  color: var(--text-primary);
+}
+
+.gacha-live-message .gacha-live-card-name {
+  color: var(--rarity-legendary);
+}
+
+.gacha-live-pity,
+.gacha-live-time {
+  color: var(--text-secondary);
+}
+
+.gacha-live-static {
+  display: none;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gacha-live-pause {
+  min-width: 84px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--border-dim);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.gacha-live-pause:hover:not(:disabled),
+.gacha-live-pause:focus-visible {
+  border-color: var(--rarity-legendary);
+  color: var(--rarity-legendary);
+}
+
+.gacha-live-pause:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.gacha-live-pause:focus-visible {
+  outline: 2px solid var(--accent-cyber);
+  outline-offset: 2px;
+}
+
+.gacha-live-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes gacha-live-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gacha-live-track {
+    display: none;
+    animation: none;
+  }
+
+  .gacha-live-static {
+    display: block;
+  }
+}
+
+@media (max-width: 560px) {
+  .gacha-live-feed {
+    gap: 8px;
+    padding-left: 10px;
+  }
+
+  .gacha-live-label {
+    font-size: 0.65rem;
+  }
+
+  .gacha-live-pause {
+    min-width: 72px;
+    padding: 0 4px;
+    font-size: 0.6rem;
+  }
+}

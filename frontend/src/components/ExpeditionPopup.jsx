@@ -1,12 +1,10 @@
-// File: frontend/src/components/ExpeditionPopup.jsx
 import React, { useEffect } from 'react';
 
-export const ExpeditionToast = ({ toast, onClose }) => {
+const ExpeditionToast = ({ toast, onClose }) => {
   useEffect(() => {
     if (!toast) return undefined;
-    const timer = window.setTimeout(() => {
-      onClose();
-    }, 4500);
+
+    const timer = window.setTimeout(onClose, 6000);
     return () => window.clearTimeout(timer);
   }, [toast, onClose]);
 
@@ -18,6 +16,7 @@ export const ExpeditionToast = ({ toast, onClose }) => {
     <div
       className={`expedition-toast ${isError ? 'is-error' : 'is-success'}`}
       role={isError ? 'alert' : 'status'}
+      aria-live={isError ? 'assertive' : 'polite'}
     >
       <div className="expedition-toast-body">
         <span className="expedition-toast-title">// {toast.title}</span>
@@ -35,7 +34,7 @@ export const ExpeditionToast = ({ toast, onClose }) => {
   );
 };
 
-export const ExpeditionRewardModal = ({ popup, onClose }) => {
+const ExpeditionRewardModal = ({ popup, onClose }) => {
   useEffect(() => {
     if (!popup) return undefined;
 
@@ -53,6 +52,10 @@ export const ExpeditionRewardModal = ({ popup, onClose }) => {
   if (!popup) return null;
 
   const isFullClaim = popup.type === 'CLAIMED';
+  const gemsAwarded = popup.gemsAwarded || 0;
+  const completedRuns = popup.completedRuns || 0;
+  const totalRuns = popup.totalRuns || 0;
+  const remainingRuns = popup.remainingRuns || 0;
   const hasRefund = Number(popup.staminaRefunded) > 0;
   const floorLabel = popup.floorNumber
     ? `TẦNG ${String(popup.floorNumber).padStart(2, '0')}${popup.bossName ? ` — ${popup.bossName}` : ''}`
@@ -64,35 +67,35 @@ export const ExpeditionRewardModal = ({ popup, onClose }) => {
       role="presentation"
       onClick={onClose}
     >
-      <div
+      <section
         className={`expedition-reward-card ${isFullClaim ? 'is-claimed' : 'is-stopped'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="expedition-reward-title"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
-        <div className="expedition-reward-top">
+        <header className="expedition-reward-top">
           <span className="expedition-reward-kicker">
             {isFullClaim ? '// VIỄN CHINH HOÀN TẤT' : '// DỪNG & THU HOẠCH SỚM'}
           </span>
-          <h3 id="expedition-reward-title" className="expedition-reward-title">
+          <h2 id="expedition-reward-title" className="expedition-reward-title">
             {isFullClaim ? 'NHẬN THƯỞNG THÀNH CÔNG' : 'TỔNG KẾT VIỄN CHINH'}
-          </h3>
+          </h2>
           <div className="expedition-reward-target">
             <span>{floorLabel}</span>
             <span className="expedition-reward-pill">
-              {popup.completedRuns}/{popup.totalRuns} LƯỢT
+              {completedRuns}/{totalRuns} LƯỢT
             </span>
           </div>
-        </div>
+        </header>
 
         <div className={`expedition-reward-grid ${hasRefund ? 'has-two' : 'has-one'}`}>
-          <div className={`reward-loot-box is-gems ${popup.gemsAwarded === 0 ? 'is-muted' : ''}`}>
+          <div className={`reward-loot-box is-gems ${gemsAwarded === 0 ? 'is-muted' : ''}`}>
             <span className="reward-loot-label">PHẦN THƯỞNG GEMS</span>
-            <strong className="reward-loot-value">+{popup.gemsAwarded} GEMS</strong>
+            <strong className="reward-loot-value">+{gemsAwarded} GEMS</strong>
             <span className="reward-loot-sub">
-              {popup.completedRuns > 0
-                ? `Từ ${popup.completedRuns} lượt hoàn thành`
+              {completedRuns > 0
+                ? `Từ ${completedRuns} lượt hoàn thành`
                 : 'Chưa hoàn thành lượt tròn phút'}
             </span>
           </div>
@@ -102,13 +105,13 @@ export const ExpeditionRewardModal = ({ popup, onClose }) => {
               <span className="reward-loot-label">THỂ LỰC HOÀN LẠI</span>
               <strong className="reward-loot-value">+{popup.staminaRefunded} STA</strong>
               <span className="reward-loot-sub">
-                Hoàn từ {popup.remainingRuns} lượt chưa chạy
+                Hoàn từ {remainingRuns} lượt chưa chạy
               </span>
             </div>
           )}
         </div>
 
-        <div className="expedition-reward-footer">
+        <footer className="expedition-reward-footer">
           <button
             type="button"
             className="expedition-reward-confirm"
@@ -116,8 +119,10 @@ export const ExpeditionRewardModal = ({ popup, onClose }) => {
           >
             XÁC NHẬN
           </button>
-        </div>
-      </div>
+        </footer>
+      </section>
     </div>
   );
 };
+
+export { ExpeditionRewardModal, ExpeditionToast };
