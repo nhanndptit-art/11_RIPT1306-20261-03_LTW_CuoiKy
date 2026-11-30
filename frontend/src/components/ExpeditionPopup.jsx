@@ -14,12 +14,12 @@ const ExpeditionToast = ({ toast, onClose }) => {
 
   return (
     <div
-      className={`expedition-toast ${isError ? 'is-error' : ''}`}
+      className={`expedition-toast ${isError ? 'is-error' : 'is-success'}`}
       role={isError ? 'alert' : 'status'}
       aria-live={isError ? 'assertive' : 'polite'}
     >
       <div className="expedition-toast-body">
-        <strong className="expedition-toast-title">{toast.title}</strong>
+        <span className="expedition-toast-title">// {toast.title}</span>
         <p className="expedition-toast-msg">{toast.message}</p>
       </div>
       <button
@@ -39,7 +39,10 @@ const ExpeditionRewardModal = ({ popup, onClose }) => {
     if (!popup) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape' || event.key === 'Enter') {
+        event.preventDefault();
+        onClose();
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -48,10 +51,15 @@ const ExpeditionRewardModal = ({ popup, onClose }) => {
 
   if (!popup) return null;
 
-  const isStopped = popup.type === 'CANCELLED';
-  const floorCode = popup.floorNumber
-    ? String(popup.floorNumber).padStart(2, '0')
-    : '--';
+  const isFullClaim = popup.type === 'CLAIMED';
+  const gemsAwarded = popup.gemsAwarded || 0;
+  const completedRuns = popup.completedRuns || 0;
+  const totalRuns = popup.totalRuns || 0;
+  const remainingRuns = popup.remainingRuns || 0;
+  const hasRefund = Number(popup.staminaRefunded) > 0;
+  const floorLabel = popup.floorNumber
+    ? `TẦNG ${String(popup.floorNumber).padStart(2, '0')}${popup.bossName ? ` — ${popup.bossName}` : ''}`
+    : popup.bossName || 'THÁP BOSS';
 
   return (
     <div
@@ -60,7 +68,7 @@ const ExpeditionRewardModal = ({ popup, onClose }) => {
       onClick={onClose}
     >
       <section
-        className={`expedition-reward-card ${isStopped ? 'is-stopped' : ''}`}
+        className={`expedition-reward-card ${isFullClaim ? 'is-claimed' : 'is-stopped'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="expedition-reward-title"
@@ -68,34 +76,39 @@ const ExpeditionRewardModal = ({ popup, onClose }) => {
       >
         <header className="expedition-reward-top">
           <span className="expedition-reward-kicker">
-            {isStopped ? '// VIỄN CHINH ĐÃ DỪNG' : '// VIỄN CHINH HOÀN TẤT'}
+            {isFullClaim ? '// VIỄN CHINH HOÀN TẤT' : '// DỪNG & THU HOẠCH SỚM'}
           </span>
           <h2 id="expedition-reward-title" className="expedition-reward-title">
-            {isStopped ? 'ĐÃ THU HOẠCH SỚM' : 'ĐÃ NHẬN THƯỞNG'}
+            {isFullClaim ? 'NHẬN THƯỞNG THÀNH CÔNG' : 'TỔNG KẾT VIỄN CHINH'}
           </h2>
           <div className="expedition-reward-target">
-            <span>TẦNG {floorCode} — {popup.bossName || 'BOSS'}</span>
+            <span>{floorLabel}</span>
             <span className="expedition-reward-pill">
-              {popup.completedRuns || 0}/{popup.totalRuns || 0} LƯỢT
+              {completedRuns}/{totalRuns} LƯỢT
             </span>
           </div>
         </header>
 
-        <div className="expedition-reward-grid has-two">
-          <div className="reward-loot-box is-gems">
-            <span className="reward-loot-label">GEMS ĐÃ NHẬN</span>
-            <strong className="reward-loot-value">+{popup.gemsAwarded || 0}</strong>
+        <div className={`expedition-reward-grid ${hasRefund ? 'has-two' : 'has-one'}`}>
+          <div className={`reward-loot-box is-gems ${gemsAwarded === 0 ? 'is-muted' : ''}`}>
+            <span className="reward-loot-label">PHẦN THƯỞNG GEMS</span>
+            <strong className="reward-loot-value">+{gemsAwarded} GEMS</strong>
             <span className="reward-loot-sub">
-              {popup.remainingRuns > 0
-                ? `Còn ${popup.remainingRuns} lượt chưa hoàn tất`
-                : 'Phần thưởng viễn chinh'}
+              {completedRuns > 0
+                ? `Từ ${completedRuns} lượt hoàn thành`
+                : 'Chưa hoàn thành lượt tròn phút'}
             </span>
           </div>
-          <div className="reward-loot-box is-sta">
-            <span className="reward-loot-label">THỂ LỰC HOÀN LẠI</span>
-            <strong className="reward-loot-value">+{popup.staminaRefunded || 0} STA</strong>
-            <span className="reward-loot-sub">Từ các lượt chưa hoàn tất</span>
-          </div>
+
+          {hasRefund && (
+            <div className="reward-loot-box is-sta">
+              <span className="reward-loot-label">THỂ LỰC HOÀN LẠI</span>
+              <strong className="reward-loot-value">+{popup.staminaRefunded} STA</strong>
+              <span className="reward-loot-sub">
+                Hoàn từ {remainingRuns} lượt chưa chạy
+              </span>
+            </div>
+          )}
         </div>
 
         <footer className="expedition-reward-footer">
@@ -104,7 +117,7 @@ const ExpeditionRewardModal = ({ popup, onClose }) => {
             className="expedition-reward-confirm"
             onClick={onClose}
           >
-            ĐÓNG
+            XÁC NHẬN
           </button>
         </footer>
       </section>
