@@ -1,7 +1,5 @@
-import { readFile, unlink } from 'node:fs/promises';
-import path from 'node:path';
 import pool from '../config/db.js';
-import { cardUploadDirectory } from '../middleware/cardUpload.js';
+import { removeCardImage, storeCardImage } from '../middleware/cardUpload.js';
 
 const rarities = new Set(['Common', 'Rare', 'Epic', 'Legendary']);
 const secretCardIds = new Set([15, 16, 17]);
@@ -63,8 +61,8 @@ const parseCardInput = (body, cardId = null) => {
   };
 };
 
-const getImageMimeType = async (file) => {
-  const contents = await readFile(file.path);
+const getImageMimeType = (file) => {
+  const contents = file.buffer;
 
   if (
     contents.length >= 8
@@ -86,34 +84,7 @@ const getImageMimeType = async (file) => {
   return '';
 };
 
-const isValidImage = async (file) => (await getImageMimeType(file)) === file.mimetype;
-
-const removeUploadedFile = async (file) => {
-  if (!file) return;
-  try {
-    await unlink(file.path);
-  } catch (error) {
-    if (error.code !== 'ENOENT') {
-      console.error('Remove Uploaded Card Image Error:', error);
-    }
-  }
-};
-
-const removeManagedImage = async (imageUrl) => {
-  const prefix = '/uploads/cards/';
-  if (typeof imageUrl !== 'string' || !imageUrl.startsWith(prefix)) return;
-
-  const fileName = imageUrl.slice(prefix.length);
-  if (!fileName || path.basename(fileName) !== fileName) return;
-
-  try {
-    await unlink(path.join(cardUploadDirectory, fileName));
-  } catch (error) {
-    if (error.code !== 'ENOENT') {
-      console.error('Remove Replaced Card Image Error:', error);
-    }
-  }
-};
+const isValidImage = (file) => getImageMimeType(file) === file.mimetype;
 
 const isDuplicateName = async (executor, name, excludedId = null) => {
   const query = excludedId
@@ -142,6 +113,7 @@ export const getAdminCards = async (_req, res) => {
 
 export const createAdminCard = async (req, res) => {
   let savedUpload = false;
+  let uploadedImageUrl = null;
 
   try {
     const parsed = parseCardInput(req.body);
@@ -149,14 +121,14 @@ export const createAdminCard = async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ message: 'Vui lòng chọn ảnh cho thẻ bài.' });
     }
-    if (!(await isValidImage(req.file))) {
+    if (!isValidImage(req.file)) {
       return res.status(400).json({ message: 'Nội dung tệp không khớp định dạng ảnh đã chọn.' });
     }
     if (await isDuplicateName(pool, parsed.value.name)) {
       return res.status(409).json({ message: 'Tên thẻ đã tồn tại. Vui lòng chọn tên khác.' });
     }
 
-    const imageUrl = `/uploads/cards/${req.file.filename}`;
+    uploadedImageUrl = await storeCardImage(req.file);
     const [result] = await pool.execute(
       `INSERT INTO cards
        (name, title, rarity, element, weight, base_atk, base_def, image_url, is_active)
@@ -169,7 +141,7 @@ export const createAdminCard = async (req, res) => {
         parsed.value.weight,
         parsed.value.base_atk,
         parsed.value.base_def,
-        imageUrl,
+        uploadedImageUrl,
       ]
     );
 
@@ -177,31 +149,34 @@ export const createAdminCard = async (req, res) => {
     const [rows] = await pool.execute(`SELECT ${cardFields} FROM cards WHERE id = ?`, [result.insertId]);
     return res.status(201).json({ message: 'Đã thêm thẻ bài.', card: rows[0] });
   } catch (error) {
+    if (error.code === 'CARD_IMAGE_STORAGE_NOT_CONFIGURED') {
+      return res.status(503).json({ message: error.message });
+    }
     if (isDuplicateKeyError(error)) {
       return res.status(409).json({ message: 'Tên thẻ đã tồn tại. Vui lòng chọn tên khác.' });
     }
     console.error('Create Admin Card Error:', error);
     return res.status(500).json({ message: 'Không thể thêm thẻ bài.' });
   } finally {
-    if (!savedUpload) await removeUploadedFile(req.file);
+    if (!savedUpload) await removeCardImage(uploadedImageUrl);
   }
 };
 
 export const updateAdminCard = async (req, res) => {
   const cardId = Number(req.params.cardId);
   if (!Number.isSafeInteger(cardId) || cardId < 1) {
-    await removeUploadedFile(req.file);
     return res.status(400).json({ message: 'Mã thẻ bài không hợp lệ.' });
   }
 
   let savedUpload = false;
+  let uploadedImageUrl = null;
   let replacedImageUrl = null;
   const connection = await pool.getConnection();
 
   try {
     const parsed = parseCardInput(req.body, cardId);
     if (parsed.error) return res.status(400).json({ message: parsed.error });
-    if (req.file && !(await isValidImage(req.file))) {
+    if (req.file && !isValidImage(req.file)) {
       return res.status(400).json({ message: 'Nội dung tệp không khớp định dạng ảnh đã chọn.' });
     }
 
@@ -241,8 +216,9 @@ export const updateAdminCard = async (req, res) => {
     }
 
     const imageUrl = req.file
-      ? `/uploads/cards/${req.file.filename}`
+      ? await storeCardImage(req.file)
       : currentCard.image_url;
+    uploadedImageUrl = req.file ? imageUrl : null;
     await connection.execute(
       `UPDATE cards
        SET name = ?, title = ?, rarity = ?, element = ?, weight = ?,
@@ -265,10 +241,13 @@ export const updateAdminCard = async (req, res) => {
     if (req.file) replacedImageUrl = currentCard.image_url;
 
     const [rows] = await pool.execute(`SELECT ${cardFields} FROM cards WHERE id = ?`, [cardId]);
-    await removeManagedImage(replacedImageUrl);
+    await removeCardImage(replacedImageUrl);
     return res.status(200).json({ message: 'Đã cập nhật thẻ bài.', card: rows[0] });
   } catch (error) {
     await connection.rollback();
+    if (error.code === 'CARD_IMAGE_STORAGE_NOT_CONFIGURED') {
+      return res.status(503).json({ message: error.message });
+    }
     if (isDuplicateKeyError(error)) {
       return res.status(409).json({ message: 'Tên thẻ đã tồn tại. Vui lòng chọn tên khác.' });
     }
@@ -276,7 +255,7 @@ export const updateAdminCard = async (req, res) => {
     return res.status(500).json({ message: 'Không thể cập nhật thẻ bài.' });
   } finally {
     connection.release();
-    if (!savedUpload) await removeUploadedFile(req.file);
+    if (!savedUpload) await removeCardImage(uploadedImageUrl);
   }
 };
 
