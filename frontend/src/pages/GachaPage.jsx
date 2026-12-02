@@ -10,6 +10,7 @@ import {
 import { getCardImageUrl } from '../utils/cardImage.js';
 import CardItem from '../components/CardItem.jsx';
 import BannerPoolModal from '../components/BannerPoolModal.jsx';
+import GachaAnimationOverlay from '../components/GachaAnimationOverlay.jsx';
 import GachaLiveFeed from '../components/GachaLiveFeed.jsx';
 import useDialogFocus from '../hooks/useDialogFocus.js';
 import './GachaPage.css';
@@ -37,6 +38,23 @@ const formatPercent = (value) => `${(Number(value || 0) * 100).toFixed(1)}%`;
 const formatNumber = (value) =>
   new Intl.NumberFormat('en-US').format(Number(value) || 0);
 
+const getHighestRarity = (cards) => {
+  const rarityLevels = {
+    Common: 0,
+    Rare: 1,
+    Epic: 2,
+    Legendary: 3,
+    Secret: 4,
+  };
+  const rarityLabels = ['R', 'SR', 'SSR', 'UR', 'UR'];
+  const highestLevel = (Array.isArray(cards) ? cards : []).reduce(
+    (highest, card) => Math.max(highest, rarityLevels[card?.rarity] ?? -1),
+    -1
+  );
+
+  return rarityLabels[Math.max(0, highestLevel)];
+};
+
 const GachaPage = () => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
@@ -58,11 +76,33 @@ const GachaPage = () => {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [historyBannerId, setHistoryBannerId] = useState(null);
   const [isPoolOpen, setIsPoolOpen] = useState(false);
+  const [animationPhase, setAnimationPhase] = useState('idle');
+  const [highestRarity, setHighestRarity] = useState('R');
+  const [isResultsModalOpen, setIsResultsModalOpen] = useState(false);
 
   const historyDialogRef = useRef(null);
   const historyTriggerRef = useRef(null);
+  const resultsDialogRef = useRef(null);
+  const resultsTriggerRef = useRef(null);
   const closeHistory = useCallback(() => setIsHistoryOpen(false), []);
+  const closeResultsModal = useCallback(() => setIsResultsModalOpen(false), []);
   useDialogFocus(isHistoryOpen, historyDialogRef, historyTriggerRef, closeHistory);
+  useDialogFocus(
+    isResultsModalOpen,
+    resultsDialogRef,
+    resultsTriggerRef,
+    closeResultsModal
+  );
+
+  useEffect(() => {
+    if (
+      animationPhase === 'idle'
+      && !isResultsModalOpen
+      && resultsTriggerRef.current?.isConnected
+    ) {
+      resultsTriggerRef.current.focus();
+    }
+  }, [animationPhase, isResultsModalOpen]);
 
   useEffect(() => {
     if (user?.id) {
@@ -80,7 +120,7 @@ const GachaPage = () => {
     dispatch(setSelectedBannerId(bannerId));
   };
 
-  const handleRoll = (pullCount) => {
+  const handleRoll = async (pullCount, event) => {
     if (!user?.id || !activeBanner || isRolling) return;
     if (activeBanner.progress?.is_closed) return;
     if (
@@ -90,13 +130,24 @@ const GachaPage = () => {
       return;
     }
 
-    dispatch(
+    resultsTriggerRef.current = event.currentTarget;
+    setIsResultsModalOpen(false);
+    setHighestRarity('R');
+    setAnimationPhase('charging');
+    const result = await dispatch(
       performGachaRollThunk({
         userId: user.id,
         pullCount,
         bannerId: activeBanner.id,
       })
     );
+
+    if (performGachaRollThunk.fulfilled.match(result)) {
+      setHighestRarity(getHighestRarity(result.payload.results));
+      setAnimationPhase('reveal');
+    } else {
+      setAnimationPhase('idle');
+    }
   };
 
   const toggleHistory = (event) => {
@@ -156,6 +207,32 @@ const GachaPage = () => {
       dateStyle: 'short',
       timeStyle: 'short',
     }).format(new Date(value));
+
+  const renderPulledCards = () => lastPullResults.map((card, idx) => {
+    const badges = [];
+    if (card.was_guaranteed) badges.push({ label: 'BẢO HIỂM 100%', cls: 'is-guaranteed' });
+    else if (card.is_rate_up_hit) badges.push({ label: 'RATE UP', cls: 'is-rateup' });
+    if (card.lost_fifty_fifty) badges.push({ label: 'LỆCH RATE', cls: 'is-offrate' });
+    if (card.is_pity_triggered) badges.push({ label: 'HARD PITY', cls: 'is-hard' });
+    else if (card.is_soft_pity_triggered) {
+      badges.push({ label: 'SOFT PITY', cls: 'is-soft' });
+    }
+
+    return (
+      <div key={`${card.id}-${idx}`} className="pulled-card-slot">
+        {badges.length > 0 && (
+          <div className="pulled-card-badges">
+            {badges.map((badge) => (
+              <span key={badge.label} className={`pulled-badge ${badge.cls}`}>
+                {badge.label}
+              </span>
+            ))}
+          </div>
+        )}
+        <CardItem card={card} />
+      </div>
+    );
+  });
 
   if (isBannersLoading && banners.length === 0) {
     return (
@@ -421,7 +498,7 @@ const GachaPage = () => {
               type="button"
               className="roll-btn roll-single"
               disabled={!canRollOne}
-              onClick={() => handleRoll(1)}
+              onClick={(event) => handleRoll(1, event)}
             >
               <span className="roll-title">
                 {isClosed ? 'CỔNG ĐÃ ĐÓNG' : isRolling ? 'ĐANG TRIỆU HỒI...' : 'TRIỆU HỒI x1'}
@@ -439,7 +516,7 @@ const GachaPage = () => {
               type="button"
               className="roll-btn roll-multi"
               disabled={!canRollTen}
-              onClick={() => handleRoll(10)}
+              onClick={(event) => handleRoll(10, event)}
             >
               <span className="roll-title">
                 {isClosed
@@ -625,31 +702,7 @@ const GachaPage = () => {
           </div>
         ) : (
           <div className="pulled-cards-grid">
-            {lastPullResults.map((card, idx) => {
-              const badges = [];
-              if (card.was_guaranteed) badges.push({ label: 'BẢO HIỂM 100%', cls: 'is-guaranteed' });
-              else if (card.is_rate_up_hit) badges.push({ label: 'RATE UP', cls: 'is-rateup' });
-              if (card.lost_fifty_fifty) badges.push({ label: 'LỆCH RATE', cls: 'is-offrate' });
-              if (card.is_pity_triggered) badges.push({ label: 'HARD PITY', cls: 'is-hard' });
-              else if (card.is_soft_pity_triggered) {
-                badges.push({ label: 'SOFT PITY', cls: 'is-soft' });
-              }
-
-              return (
-                <div key={`${card.id}-${idx}`} className="pulled-card-slot">
-                  {badges.length > 0 && (
-                    <div className="pulled-card-badges">
-                      {badges.map((b) => (
-                        <span key={b.label} className={`pulled-badge ${b.cls}`}>
-                          {b.label}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <CardItem card={card} />
-                </div>
-              );
-            })}
+            {renderPulledCards()}
           </div>
         )}
       </section>
@@ -660,6 +713,48 @@ const GachaPage = () => {
         banner={activeBanner}
         onClose={() => setIsPoolOpen(false)}
       />
+      <GachaAnimationOverlay
+        isOpen={animationPhase !== 'idle'}
+        phase={animationPhase}
+        highestRarity={highestRarity}
+        onComplete={() => {
+          setAnimationPhase('idle');
+          setIsResultsModalOpen(lastPullResults.length > 0);
+        }}
+      />
+      {isResultsModalOpen && lastPullResults.length > 0 && (
+        <div
+          className="gacha-results-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeResultsModal();
+          }}
+        >
+          <section
+            ref={resultsDialogRef}
+            className="gacha-results-modal"
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gacha-results-modal-title"
+          >
+            <header className="gacha-results-modal-header">
+              <div>
+                <h2 id="gacha-results-modal-title">KẾT QUẢ TRIỆU HỒI</h2>
+                <p>{lastPullResults.length} THẺ BÀI ĐÃ ĐƯỢC GIẢI MÃ</p>
+              </div>
+              <button
+                type="button"
+                className="gacha-results-modal-close"
+                onClick={closeResultsModal}
+                aria-label="Đóng kết quả triệu hồi"
+              >
+                ĐÓNG
+              </button>
+            </header>
+            <div className="pulled-cards-grid">{renderPulledCards()}</div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };
