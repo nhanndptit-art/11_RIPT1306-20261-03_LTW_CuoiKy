@@ -14,6 +14,7 @@ import {
   getBossFloors,
   startBossExpedition,
 } from '../controllers/bossController.js';
+import { getTutorialState, updateTutorialState } from '../controllers/tutorialController.js';
 import { getAdminDashboard } from '../controllers/adminController.js';
 import {
   createAdminCard,
@@ -42,6 +43,8 @@ router.post('/auth/login', loginUser);
 router.get('/auth/login-lock-status', getLoginLockStatus);
 
 // 2. Player Routes (Bắt buộc đăng nhập & đúng chủ tài khoản)
+router.get('/tutorial/:userId', verifyToken, verifySelfOrAdmin, getTutorialState);
+router.patch('/tutorial/:userId', verifyToken, verifySelfOrAdmin, updateTutorialState);
 router.get('/gacha/banners/:userId', verifyToken, verifySelfOrAdmin, getGachaBanners);
 router.post('/gacha/roll', verifyToken, verifySelfOrAdmin, rollGacha);
 router.get('/gacha/legendary-feed', verifyToken, getRecentLegendaryRolls);

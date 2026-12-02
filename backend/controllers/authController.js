@@ -68,13 +68,19 @@ export const registerUser = async (req, res) => {
       [cleanUsername, cleanEmail || null, passwordHash, initialGems, defaultRole]
     );
 
+    await pool.execute(
+      `INSERT IGNORE INTO user_tutorials (user_id, status, current_step)
+       VALUES (?, 'IN_PROGRESS', 0)`,
+      [result.insertId]
+    );
+
     const newUser = {
       id: result.insertId,
       username: cleanUsername,
       email: cleanEmail || null,
       gems: initialGems,
       pity_count: 0,
-      highest_boss_floor: 1,
+      highest_boss_floor: 0,
       stamina: 100,
       stamina_updated_at_ms: Date.now(),
       role: defaultRole,
