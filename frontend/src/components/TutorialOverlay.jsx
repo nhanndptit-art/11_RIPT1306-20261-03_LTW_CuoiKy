@@ -15,7 +15,59 @@ import './TutorialOverlay.css';
 
 const SPOTLIGHT_PADDING = 8;
 const VIEWPORT_MARGIN = 12;
-const POPOVER_GAP = 14;
+const POPOVER_GAP = 16;
+
+const computePopoverStyle = (rect, size) => {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const popW = Math.min(size.width || 400, vw - VIEWPORT_MARGIN * 2);
+  const popH = size.height || 240;
+
+  const spaceBelow = vh - rect.bottom;
+  const spaceAbove = rect.top;
+  const spaceRight = vw - rect.right;
+  const spaceLeft = rect.left;
+
+  const fitsBelow = spaceBelow >= popH + POPOVER_GAP + VIEWPORT_MARGIN;
+  const fitsAbove = spaceAbove >= popH + POPOVER_GAP + VIEWPORT_MARGIN;
+  const fitsRight = spaceRight >= popW + POPOVER_GAP + VIEWPORT_MARGIN;
+  const fitsLeft = spaceLeft >= popW + POPOVER_GAP + VIEWPORT_MARGIN;
+
+  const clampLeft = (val) =>
+    Math.max(VIEWPORT_MARGIN, Math.min(vw - popW - VIEWPORT_MARGIN, val));
+  const clampTop = (val) =>
+    Math.max(VIEWPORT_MARGIN, Math.min(vh - popH - VIEWPORT_MARGIN, val));
+
+  const centeredLeft = clampLeft(rect.left + rect.width / 2 - popW / 2);
+  const centeredTop = clampTop(rect.top + rect.height / 2 - popH / 2);
+
+  // Phần tử cao (như thẻ 3:4 Ô 01 hoặc thẻ trong kho): ưu tiên đặt bên phải/trái để không bao giờ che thẻ
+  const isTallTarget = rect.height > 180;
+  const sideOrder = isTallTarget
+    ? ['right', 'left', 'below', 'above']
+    : ['below', 'above', 'right', 'left'];
+
+  for (const side of sideOrder) {
+    if (side === 'right' && fitsRight) {
+      return { top: `${centeredTop}px`, left: `${rect.right + POPOVER_GAP}px` };
+    }
+    if (side === 'left' && fitsLeft) {
+      return { top: `${centeredTop}px`, left: `${rect.left - popW - POPOVER_GAP}px` };
+    }
+    if (side === 'below' && fitsBelow) {
+      return { top: `${rect.bottom + POPOVER_GAP}px`, left: `${centeredLeft}px` };
+    }
+    if (side === 'above' && fitsAbove) {
+      return { top: `${rect.top - popH - POPOVER_GAP}px`, left: `${centeredLeft}px` };
+    }
+  }
+
+  // Fallback màn hình nhỏ: ghim về phía trống nhiều nhất thay vì đè giữa mục tiêu
+  if (spaceBelow >= spaceAbove) {
+    return { top: `${clampTop(vh - popH - VIEWPORT_MARGIN)}px`, left: `${centeredLeft}px` };
+  }
+  return { top: `${VIEWPORT_MARGIN}px`, left: `${centeredLeft}px` };
+};
 
 const TutorialOverlay = () => {
   const dispatch = useDispatch();
@@ -33,18 +85,18 @@ const TutorialOverlay = () => {
   const { isBattling, isBattleModalOpen } = useSelector((state) => state.boss);
 
   const [targetRect, setTargetRect] = useState(null);
-  const [popoverSize, setPopoverSize] = useState({ width: 400, height: 220 });
+  const [popoverSize, setPopoverSize] = useState({ width: 400, height: 240 });
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
 
   const popoverRef = useRef(null);
   const wasRollingRef = useRef(false);
   const wasBattlingRef = useRef(false);
   const lastScrolledStepRef = useRef(-1);
+  const autoAdvancedStepRef = useRef(null);
 
   const isInteractiveMode = mode === 'interactive';
   const stepConfig = TUTORIAL_STEPS[currentStep] || null;
 
-  // Các bước hiển thị cho chế độ Replay (bỏ qua bước nằm bên trong modal chọn thẻ)
   const replaySteps = useMemo(
     () => TUTORIAL_STEPS.filter((item) => !item.skipInReplay),
     []
@@ -104,7 +156,6 @@ const TutorialOverlay = () => {
       return;
     }
 
-    // Chế độ Replay: chuyển sang bước hợp lệ tiếp theo & tự điều hướng route nếu cần
     const currentReplayIdx = replaySteps.findIndex((item) => item.step === currentStep);
     const nextItem = replaySteps[currentReplayIdx + 1];
     if (!nextItem) {
@@ -138,12 +189,12 @@ const TutorialOverlay = () => {
     dispatch(setTutorialStepLocal(prevItem.step));
   }, [isInteractiveMode, replaySteps, currentStep, location.pathname, navigate, dispatch]);
 
-  // Đặt lại hộp xác nhận bỏ qua mỗi khi sang bước mới
   useEffect(() => {
     setShowSkipConfirm(false);
+    autoAdvancedStepRef.current = null;
   }, [currentStep, isActive]);
 
-  // 1. Theo dõi điều hướng tự động ở các bước chuyển trang & khóa lệch route ở chế độ Interactive
+  // 1. Điều hướng tự động ở các bước chuyển trang & khóa lệch route ở chế độ Interactive
   useEffect(() => {
     if (!isActive || !stepConfig) return;
     if (waitingForBattleModalClose || isBattleModalOpen) return;
@@ -151,27 +202,22 @@ const TutorialOverlay = () => {
     const path = location.pathname;
 
     if (isInteractiveMode) {
-      // Đang ở bước bấm sang Kho Thẻ Bài -> người chơi đã sang /inventory
       if (currentStep === 4 && path === '/inventory') {
         goToStep(5, true);
         return;
       }
-      // Đang ở bước bấm sang Tháp Boss -> người chơi đã sang /bosses
       if (currentStep === 6 && path.startsWith('/bosses')) {
         goToStep(7, true);
         return;
       }
-      // Đang ở bước chọn Tầng 01 -> người chơi đã vào /bosses/1
       if (currentStep === 7 && path === '/bosses/1') {
         goToStep(8, true);
         return;
       }
-      // Nếu người chơi tự đổi URL / bấm Back lệch trang -> kéo về đúng trang của bước hiện tại
       if (stepConfig.route && path !== stepConfig.route) {
         navigate(stepConfig.route, { replace: true });
       }
     } else if (stepConfig.route && path !== stepConfig.route) {
-      // Chế độ Replay: tự đưa sang đúng trang tương ứng với bước đang xem
       navigate(stepConfig.route);
     }
   }, [
@@ -199,7 +245,7 @@ const TutorialOverlay = () => {
     wasRollingRef.current = isRolling;
   }, [isActive, isInteractiveMode, currentStep, isRolling, gachaError, lastPullResults, goToStep]);
 
-  // 3. Bước 11 (Interactive): Khi trận đánh Boss Tầng 1 hoàn tất -> lưu Bước 12 & tạm ẩn đợi đóng BattleResultModal
+  // 3. Bước 11 (Interactive): Khi trận đánh Boss Tầng 1 hoàn tất -> lưu Bước 12 & đợi đóng BattleResultModal
   useEffect(() => {
     if (!isActive || !isInteractiveMode) {
       wasBattlingRef.current = isBattling;
@@ -215,28 +261,28 @@ const TutorialOverlay = () => {
     wasBattlingRef.current = isBattling;
   }, [isActive, isInteractiveMode, currentStep, isBattling, isBattleModalOpen, dispatch, user?.id]);
 
-  // 4. Khi người chơi đóng BattleResultModal (hoặc bấm sang Tầng 02) -> hiện bước Hoàn tất
+  // 4. Khi người chơi đóng BattleResultModal -> hiện bước Hoàn tất
   useEffect(() => {
     if (isActive && waitingForBattleModalClose && !isBattleModalOpen) {
       dispatch(resumeAfterBattleModal());
     }
   }, [isActive, waitingForBattleModalClose, isBattleModalOpen, dispatch]);
 
-  // 5. An toàn chống kẹt: nếu ở Bước 9 (trong modal chọn thẻ) mà modal không mở -> lùi về Bước 8
+  // 5. Chống kẹt khi F5 ở Bước 9: chỉ lùi về Bước 8 nếu cửa sổ CardPickerModal thực sự không mở
   useEffect(() => {
     if (!isActive || !isInteractiveMode || currentStep !== 9) return undefined;
 
     const timer = window.setTimeout(() => {
-      const pickerCard = document.querySelector('[data-tutorial="picker-first-card"]');
-      if (!pickerCard) {
+      const pickerModal = document.querySelector('.card-picker-modal');
+      if (!pickerModal) {
         goToStep(8, true);
       }
-    }, 450);
+    }, 500);
 
     return () => window.clearTimeout(timer);
   }, [isActive, isInteractiveMode, currentStep, goToStep]);
 
-  // 6. Phím Esc: đóng nhanh ở chế độ Replay, hoặc đóng hộp xác nhận Bỏ qua ở Interactive
+  // 6. Phím Esc
   useEffect(() => {
     if (!isActive) return undefined;
 
@@ -255,7 +301,7 @@ const TutorialOverlay = () => {
 
   const isPaused = waitingForBattleModalClose || (isInteractiveMode && isBattleModalOpen);
 
-  // 7. Đo tọa độ phần tử mục tiêu & tự cuộn vào tầm nhìn
+  // 7. Đo tọa độ phần tử mục tiêu & tự đồng bộ khi CardPickerModal mở ở Bước 8
   useEffect(() => {
     if (!isActive || isPaused || !stepConfig?.selector) {
       setTargetRect(null);
@@ -265,6 +311,18 @@ const TutorialOverlay = () => {
     let frameId = null;
 
     const measureTarget = () => {
+      // Nếu đang ở Bước 8 mà cửa sổ Chọn Thẻ đã mở -> tự chuyển sang Bước 9 khoanh sáng thẻ đầu tiên
+      if (
+        isInteractiveMode
+        && currentStep === 8
+        && document.querySelector('.card-picker-modal')
+        && autoAdvancedStepRef.current !== 8
+      ) {
+        autoAdvancedStepRef.current = 8;
+        goToStep(9, true);
+        return;
+      }
+
       const element = document.querySelector(stepConfig.selector);
       if (!element) {
         setTargetRect(null);
@@ -310,18 +368,19 @@ const TutorialOverlay = () => {
 
     window.addEventListener('resize', scheduleMeasure);
     window.addEventListener('scroll', scheduleMeasure, true);
-    const settleTimer = window.setTimeout(measureTarget, 260);
+    const settleTimer1 = window.setTimeout(measureTarget, 220);
+    const settleTimer2 = window.setTimeout(measureTarget, 500);
 
     return () => {
       if (frameId !== null) window.cancelAnimationFrame(frameId);
-      window.clearTimeout(settleTimer);
+      window.clearTimeout(settleTimer1);
+      window.clearTimeout(settleTimer2);
       observer.disconnect();
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure, true);
     };
-  }, [isActive, isPaused, stepConfig?.selector, currentStep, location.pathname]);
+  }, [isActive, isPaused, isInteractiveMode, stepConfig?.selector, currentStep, location.pathname, goToStep]);
 
-  // Đo kích thước thực của hộp thoại để định vị không tràn mép
   useLayoutEffect(() => {
     if (!isActive || isPaused || !popoverRef.current) return;
     const { width, height } = popoverRef.current.getBoundingClientRect();
@@ -352,40 +411,12 @@ const TutorialOverlay = () => {
   const totalSteps = displaySteps.length;
   const progressPct = Math.round(((displayIndex + 1) / totalSteps) * 100);
 
-  // Tính tọa độ hộp thoại theo vị trí vùng sáng
-  let popoverStyle = undefined;
-  if (targetRect) {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const popW = Math.min(popoverSize.width || 400, vw - VIEWPORT_MARGIN * 2);
-    const popH = popoverSize.height || 220;
-
-    let top;
-    const spaceBelow = vh - targetRect.bottom;
-    const spaceAbove = targetRect.top;
-
-    if (spaceBelow >= popH + POPOVER_GAP + VIEWPORT_MARGIN) {
-      top = targetRect.bottom + POPOVER_GAP;
-    } else if (spaceAbove >= popH + POPOVER_GAP + VIEWPORT_MARGIN) {
-      top = targetRect.top - popH - POPOVER_GAP;
-    } else {
-      top = Math.max(VIEWPORT_MARGIN, Math.min(vh - popH - VIEWPORT_MARGIN, (vh - popH) / 2));
-    }
-
-    const centeredLeft = targetRect.left + targetRect.width / 2 - popW / 2;
-    const left = Math.max(
-      VIEWPORT_MARGIN,
-      Math.min(vw - popW - VIEWPORT_MARGIN, centeredLeft)
-    );
-
-    popoverStyle = { top: `${top}px`, left: `${left}px` };
-  }
+  const popoverStyle = targetRect ? computePopoverStyle(targetRect, popoverSize) : undefined;
 
   return (
     <div className="tutorial-overlay-root" role="presentation">
       {targetRect ? (
         <>
-          {/* 4 mảng nền tối khoét lỗ sáng đúng quanh mục tiêu */}
           <div
             className="tutorial-backdrop-piece"
             style={{ top: 0, left: 0, right: 0, height: `${targetRect.top}px` }}
@@ -413,7 +444,6 @@ const TutorialOverlay = () => {
             }}
           />
 
-          {/* Nếu bước này chỉ đọc (hoặc đang xem lại) -> chặn click nhầm vào phần tử bên trong */}
           {!requiresDirectAction && (
             <div
               className="tutorial-hole-blocker"
@@ -426,7 +456,6 @@ const TutorialOverlay = () => {
             />
           )}
 
-          {/* Viền phát sáng Cyberpunk */}
           <div
             className={`tutorial-spotlight-ring ${
               requiresDirectAction ? 'is-interactive' : ''
@@ -443,7 +472,6 @@ const TutorialOverlay = () => {
         <div className="tutorial-backdrop-full" />
       )}
 
-      {/* Hộp thoại nội dung hướng dẫn */}
       <section
         ref={popoverRef}
         className={`tutorial-popover ${requiresDirectAction ? 'is-interactive' : ''} ${
@@ -457,7 +485,9 @@ const TutorialOverlay = () => {
         <div className="tutorial-popover-top">
           <span className="tutorial-kicker">{stepConfig.kicker}</span>
           <span className="tutorial-mode-pill">
-            {isInteractiveMode ? `${displayIndex + 1}/${totalSteps}` : `XEM LẠI • ${displayIndex + 1}/${totalSteps}`}
+            {isInteractiveMode
+              ? `${displayIndex + 1}/${totalSteps}`
+              : `XEM LẠI • ${displayIndex + 1}/${totalSteps}`}
           </span>
         </div>
 

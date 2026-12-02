@@ -8,6 +8,10 @@ import {
   clearExpeditionError,
   showExpeditionToast,
 } from '../store/bossSlice';
+import {
+  setTutorialStepLocal,
+  updateTutorialThunk,
+} from '../store/tutorialSlice';
 import { getCardImageUrl } from '../utils/cardImage';
 import {
   findBestSquad,
@@ -38,10 +42,13 @@ const SquadSlotCard = ({ slotIndex, card, onOpenPicker, onQuickRemove }) => {
     setImgError(false);
   }, [imgUrl, card?.id]);
 
+  const tutorialAttr = slotIndex === 0 ? 'squad-slot-0' : undefined;
+
   if (!card) {
     return (
       <button
         type="button"
+        data-tutorial={tutorialAttr}
         className="slot-item slot-empty"
         onClick={() => onOpenPicker(slotIndex)}
       >
@@ -69,6 +76,7 @@ const SquadSlotCard = ({ slotIndex, card, onOpenPicker, onQuickRemove }) => {
     <div
       role="button"
       tabIndex={0}
+      data-tutorial={tutorialAttr}
       className={`slot-item slot-filled ${rarityClass}`}
       onClick={() => onOpenPicker(slotIndex)}
       onKeyDown={(e) => {
@@ -138,6 +146,20 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     expeditionError,
     serverTimeOffsetMs,
   } = useSelector((state) => state.boss);
+  const {
+    isActive: isTutorialActive,
+    mode: tutorialMode,
+    currentStep: tutorialStep,
+  } = useSelector((state) => state.tutorial);
+
+  const isTutorialInteractive = isTutorialActive && tutorialMode === 'interactive';
+
+  const advanceTutorialStep = (nextStep) => {
+    dispatch(setTutorialStepLocal(nextStep));
+    if (user?.id) {
+      dispatch(updateTutorialThunk({ userId: user.id, current_step: nextStep }));
+    }
+  };
 
   const [squadSlots, setSquadSlots] = useState(() =>
     loadSavedSquad(user?.id, activeBoss?.floor_number)
@@ -208,11 +230,29 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     saveFloorSquad(user?.id, activeBoss?.floor_number, nextSlots);
   };
 
+  const handleOpenPicker = (slotIdx) => {
+    setActiveSlotIndex(slotIdx);
+    if (isTutorialInteractive && tutorialStep === 8 && slotIdx === 0) {
+      advanceTutorialStep(9);
+    }
+  };
+
+  const handleClosePicker = () => {
+    setActiveSlotIndex(null);
+    if (isTutorialInteractive && tutorialStep === 9) {
+      advanceTutorialStep(8);
+    }
+  };
+
   const handleSelectCard = (slotIdx, cardId) => {
     const next = [...squadSlots];
     next[slotIdx] = cardId;
     updateAndPersistSlots(next);
     setActiveSlotIndex(null);
+
+    if (isTutorialInteractive && tutorialStep === 9) {
+      advanceTutorialStep(10);
+    }
   };
 
   const handleClearSlot = (slotIdx) => {
@@ -244,6 +284,10 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
     if (!result) return;
 
     updateAndPersistSlots(result.squadSlots);
+
+    if (isTutorialInteractive && tutorialStep === 10) {
+      advanceTutorialStep(11);
+    }
 
     const { evaluation, selectedCount } = result;
     if (evaluation.isVictory) {
@@ -378,6 +422,7 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
           <button
             type="button"
             className="auto-squad-btn"
+            data-tutorial="auto-squad-btn"
             disabled={isLoadingCards || isBattling || safeOwnedCards.length === 0}
             onClick={handleAutoSquad}
           >
@@ -402,7 +447,7 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
               key={index}
               slotIndex={index}
               card={card}
-              onOpenPicker={setActiveSlotIndex}
+              onOpenPicker={handleOpenPicker}
               onQuickRemove={handleClearSlot}
             />
           );
@@ -482,6 +527,7 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
               className={`battle-btn ${
                 isBattleOutOfStamina ? 'is-insufficient-stamina' : ''
               }`}
+              data-tutorial="battle-btn"
               disabled={selectedCardIds.length === 0 || isBattling}
               aria-disabled={selectedCardIds.length === 0 || isBattling || isBattleOutOfStamina}
               onClick={handleBattle}
@@ -513,7 +559,7 @@ const SquadBuilder = ({ activeBoss, ownedCards, isLoadingCards, inventoryError }
         inventoryError={inventoryError}
         onSelectCard={handleSelectCard}
         onClearSlot={handleClearSlot}
-        onClose={() => setActiveSlotIndex(null)}
+        onClose={handleClosePicker}
       />
 
       {/* Cửa sổ Thiết lập số lượt Viễn chinh theo STA */}

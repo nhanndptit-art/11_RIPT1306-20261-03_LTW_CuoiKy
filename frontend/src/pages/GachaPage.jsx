@@ -226,7 +226,11 @@ const GachaPage = () => {
       <GachaLiveFeed />
 
       {/* THANH CHỌN CỔNG TRIỆU HỒI */}
-      <nav className="banner-selector-strip" aria-label="Danh sách cổng triệu hồi">
+      <nav
+        className="banner-selector-strip"
+        data-tutorial="banner-selector"
+        aria-label="Danh sách cổng triệu hồi"
+      >
         {banners.map((banner) => {
           const isSelected = banner.id === activeBanner.id;
           const isTabBeginner = banner.banner_type === 'BEGINNER';
@@ -438,6 +442,7 @@ const GachaPage = () => {
             <button
               type="button"
               className="roll-btn roll-multi"
+              data-tutorial="roll-x10"
               disabled={!canRollTen}
               onClick={() => handleRoll(10)}
             >
@@ -463,7 +468,7 @@ const GachaPage = () => {
       </section>
 
       {/* KHU VỰC HIỂN THỊ KẾT QUẢ QUAY */}
-      <section className="gacha-results-section">
+      <section className="gacha-results-section" data-tutorial="gacha-results">
         <div className="results-section-header">
           <div className="results-title-group">
             <h2>

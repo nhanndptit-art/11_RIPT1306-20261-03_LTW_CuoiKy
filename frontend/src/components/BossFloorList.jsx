@@ -29,6 +29,7 @@ const BossFloorRow = ({ boss, isActive, isExpeditionActive }) => {
   return (
     <Link
       to={boss.status !== 'LOCKED' ? `/bosses/${boss.floor_number}` : '#'}
+      data-tutorial={boss.floor_number === 1 ? 'boss-floor-1' : undefined}
       className={`floor-item ${statusClass} ${isActive ? 'active' : ''} ${
         isExpeditionActive ? 'has-expedition' : ''
       }`}

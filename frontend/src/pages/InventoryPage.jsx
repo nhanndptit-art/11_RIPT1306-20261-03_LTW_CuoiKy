@@ -49,7 +49,7 @@ const InventoryPage = () => {
           </p>
         </div>
 
-        <div className="rarity-filter-group">
+        <div className="rarity-filter-group" data-tutorial="inventory-filters">
           {rarityFilters.map((rarity) => (
             <button
               key={rarity}

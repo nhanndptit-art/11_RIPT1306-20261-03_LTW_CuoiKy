@@ -108,7 +108,7 @@ export const TUTORIAL_STEPS = [
   {
     step: 9,
     route: '/bosses/1',
-    selector: '[data-tutorial="picker-first-card"]',
+    selector: '[data-tutorial="picker-first-card"], .card-picker-modal .picker-card',
     kicker: 'BƯỚC 10 // CHỌN CHỦ LỰC',
     title: 'CHỌN THẺ ĐỘ HIẾM CAO NHẤT',
     description:
