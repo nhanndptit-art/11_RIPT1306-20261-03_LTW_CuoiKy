@@ -110,6 +110,7 @@ const gachaSlice = createSlice({
     history: [],
     historyPagination: { page: 1, pageSize: 10, total: 0, totalPages: 1 },
     isHistoryLoading: false,
+    historyRequestId: null,
     historyError: null,
     isRolling: false,
     // Mục 9: Quản lý nâng sao
@@ -211,17 +212,24 @@ const gachaSlice = createSlice({
         state.inventoryUserId = null;
         state.inventoryRequestId = null;
       })
-      .addCase(fetchGachaHistoryThunk.pending, (state) => {
+      .addCase(fetchGachaHistoryThunk.pending, (state, action) => {
         state.isHistoryLoading = true;
+        state.historyRequestId = action.meta.requestId;
         state.historyError = null;
       })
       .addCase(fetchGachaHistoryThunk.fulfilled, (state, action) => {
+        if (state.historyRequestId !== action.meta.requestId) return;
+
         state.isHistoryLoading = false;
+        state.historyRequestId = null;
         state.history = action.payload.history;
         state.historyPagination = action.payload.pagination;
       })
       .addCase(fetchGachaHistoryThunk.rejected, (state, action) => {
+        if (state.historyRequestId !== action.meta.requestId) return;
+
         state.isHistoryLoading = false;
+        state.historyRequestId = null;
         state.historyError = action.payload;
       })
       .addCase(performGachaRollThunk.pending, (state) => {

@@ -122,7 +122,7 @@ const GachaPage = () => {
   };
 
   const handleSelectHistoryBanner = (nextBannerId) => {
-    if (!user?.id || isHistoryLoading || nextBannerId === historyBannerId) return;
+    if (!user?.id || nextBannerId === historyBannerId) return;
     setHistoryBannerId(nextBannerId);
     dispatch(
       fetchGachaHistoryThunk({
@@ -509,7 +509,7 @@ const GachaPage = () => {
               </div>
 
               {/* Tab tách lịch sử riêng cho từng Banner */}
-              <div className="history-banner-tabs" role="tablist">
+              <div className="history-banner-tabs" role="tablist" aria-busy={isHistoryLoading}>
                 {banners.map((banner) => (
                   <button
                     key={banner.id}
