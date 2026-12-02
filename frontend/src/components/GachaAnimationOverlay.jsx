@@ -69,8 +69,8 @@ const GachaAnimationOverlay = ({ isOpen, phase, highestRarity, onComplete }) => 
 
   if (!isOpen || phase === 'idle') return null;
 
-  const isLegendary = highestRarity === 'SSR' || highestRarity === 'UR';
-  const rarityClass = `rarity-${String(highestRarity || 'R').toLowerCase()}`;
+  const isLegendary = highestRarity === 'Legendary';
+  const rarityClass = `rarity-${String(highestRarity || 'Common').toLowerCase()}`;
 
   return (
     <div
@@ -115,7 +115,9 @@ const GachaAnimationOverlay = ({ isOpen, phase, highestRarity, onComplete }) => 
               : 'SIGNAL DECRYPTED // SYNCHRONIZING RESULTS...'}
         </p>
         <span className="gacha-animation-substatus" aria-hidden="true">
-          {phase === 'charging' ? 'DECRYPTING DATA STREAM...' : `RARITY SIGNAL // ${highestRarity}`}
+          {phase === 'charging'
+            ? 'DECRYPTING DATA STREAM...'
+            : `RARITY SIGNAL // ${highestRarity.toUpperCase()}`}
         </span>
       </div>
 
