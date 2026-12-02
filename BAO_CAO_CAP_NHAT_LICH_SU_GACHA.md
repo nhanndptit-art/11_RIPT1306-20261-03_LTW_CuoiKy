@@ -52,3 +52,20 @@ Build frontend có cảnh báo hiện hữu từ `react-router` về chỉ thị
 ## 6. Phạm vi chưa kiểm chứng
 
 Không có kiểm thử tích hợp với MySQL đang chạy, nên truy vấn phân trang cần được xác nhận trên đúng phiên bản/database môi trường triển khai. Schema trong dump xác nhận bảng và tên cột tương thích với truy vấn mới.
+
+## 7. Cập nhật tiếp theo: chuyển tab lịch sử theo banner
+
+### Nguyên nhân
+
+- Giao diện trước đây bỏ qua thao tác chọn tab mới khi request lịch sử hiện tại còn đang tải, khiến thao tác chuyển banner có vẻ không phản hồi.
+- Redux chưa kiểm tra request ID khi nhận response; nếu nhiều request được gửi liên tiếp, response cũ có thể ghi đè lịch sử của banner vừa chọn.
+
+### Xử lý
+
+- Cho phép chọn banner khác ngay cả khi lịch sử đang tải.
+- Gắn trạng thái request mới nhất vào `gachaSlice`; chỉ response tương ứng với request mới nhất được phép cập nhật danh sách và lỗi.
+- Thêm `aria-busy` cho nhóm tab để thông báo trạng thái tải.
+
+### Dữ liệu lịch sử cũ
+
+Trong dump được kiểm tra có 370 bản ghi: 73 bản ghi gắn với banner (15, 31, 2 và 25 bản ghi theo các banner ID 1–4) và 297 bản ghi có `banner_id = NULL`. Những bản ghi NULL vẫn xuất hiện ở tab “TẤT CẢ”, nhưng không thể phân chia chính xác theo banner nếu không có dữ liệu gốc xác định banner. Không tự gán các log này vào banner vì sẽ làm sai thống kê.
