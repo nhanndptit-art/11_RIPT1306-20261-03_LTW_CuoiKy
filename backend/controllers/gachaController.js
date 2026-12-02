@@ -491,14 +491,27 @@ export const rollGacha = async (req, res) => {
     );
 
     // 8. Cập nhật Kho đồ & ghi lịch sử gắn banner_id
+    const inventoryQuantityByCard = new Map();
     for (const pulled of pulledCards) {
-      await connection.execute(
-        `INSERT INTO user_inventory (user_id, card_id, quantity)
-         VALUES (?, ?, 1)
-         ON DUPLICATE KEY UPDATE quantity = quantity + 1`,
-        [userId, pulled.id]
+      inventoryQuantityByCard.set(
+        pulled.id,
+        (inventoryQuantityByCard.get(pulled.id) || 0) + 1
       );
     }
+
+    const inventoryValues = [];
+    const inventoryParams = [];
+    for (const [cardId, quantity] of inventoryQuantityByCard) {
+      inventoryValues.push('(?, ?, ?)');
+      inventoryParams.push(userId, cardId, quantity);
+    }
+
+    await connection.execute(
+      `INSERT INTO user_inventory (user_id, card_id, quantity)
+       VALUES ${inventoryValues.join(', ')}
+       ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)`,
+      inventoryParams
+    );
 
     const rollBatchId = crypto.randomUUID();
     const [gachaLog] = await connection.execute(
