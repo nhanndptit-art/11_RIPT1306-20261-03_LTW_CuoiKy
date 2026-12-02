@@ -11,7 +11,7 @@ import {
 const CardItem = ({
   card,
   showQuantity = false,
-  showPityStamp = true,
+  pityStampLabel = 'PITY 90 // GUARANTEED',
   showUpgrade = false,
   onUpgrade,
   isUpgrading = false,
@@ -62,9 +62,9 @@ const CardItem = ({
           loading="lazy"
         />
 
-        {showPityStamp && card.is_pity_triggered && (
+        {card.is_pity_triggered && (
           <span className="pity-guaranteed-stamp">
-            PITY 90 // GUARANTEED
+            {pityStampLabel}
           </span>
         )}
 
