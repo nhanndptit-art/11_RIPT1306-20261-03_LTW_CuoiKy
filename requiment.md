@@ -162,9 +162,3 @@ cd backend
 npm start
 ```
 
-## Thông tin tài khoản mẫu
-
-Database mẫu tạo sẵn tài khoản:
-
-- Username: `cyber_runner`
-- Password: `123456`
