@@ -63,6 +63,43 @@ backend. Trên production, cấu hình Cloudinary để ảnh không mất khi R
 bản mới; nếu chưa cấu hình Cloudinary, API sẽ từ chối upload ảnh thay vì lưu tạm rồi làm mất ảnh.
 Các ảnh tĩnh đã commit trong Git vẫn có thể tiếp tục dùng từ `frontend/src/assets`.
 
+## Đặt lại mật khẩu thủ công bằng CLI admin
+
+Luồng này không yêu cầu đăng nhập MySQL client hay nhập câu SQL. Script backend dùng cấu hình
+`backend/.env`, tạo mật khẩu tạm ngẫu nhiên, xóa trạng thái khóa đăng nhập, ghi audit log và yêu
+cầu tài khoản đổi mật khẩu sau lần đăng nhập kế tiếp. Mật khẩu tạm chỉ được in một lần sau khi
+giao dịch thành công; gửi cho người dùng qua kênh riêng đã xác minh.
+Script vẫn kết nối tới MySQL bằng connection pool của backend để cập nhật dữ liệu; không cần thao
+tác SQL thủ công.
+
+Trước khi cập nhật backend lần đầu, chạy migration một lần trên đúng database mà backend sẽ dùng.
+Lệnh có thể chạy lại an toàn:
+
+```powershell
+cd backend
+npm run migrate:password-reset
+```
+
+Migration này chỉ thêm `auth_version` và `must_change_password`; các schema tài khoản và
+`user_audit_logs` phải được khởi tạo từ trước. Chạy migration thành công trước khi khởi động phiên
+bản backend mới.
+
+Sau khi migration thành công, admin chạy:
+
+```powershell
+npm run admin:reset-password
+```
+
+Nhập username admin đang hoạt động, username chính xác của tài khoản cần đặt lại, mật khẩu admin (nhập
+ẩn) rồi xác nhận bằng `RESET <username>`. Script hiển thị mật khẩu tạm; người dùng đăng nhập bằng
+mật khẩu đó và được chuyển thẳng đến trang đặt mật khẩu mới (12–128 ký tự). Không bật PowerShell
+transcription hoặc lưu output terminal khi thực hiện. Script không kích hoạt lại tài khoản đã bị
+vô hiệu hóa.
+
+Migration thêm `auth_version` và `must_change_password` vào `users`. Mật khẩu tạm được băm tương
+thích với cơ chế đăng nhập hiện tại; version token tăng để thu hồi các phiên JWT cũ. Sau khi đổi
+mật khẩu thành công, người dùng nhận phiên mới và có thể tiếp tục sử dụng ứng dụng.
+
 ## 3. Cấu hình backend
 
 Mở terminal tại thư mục gốc:
@@ -162,9 +199,3 @@ cd backend
 npm start
 ```
 
-## Thông tin tài khoản mẫu
-
-Database mẫu tạo sẵn tài khoản:
-
-- Username: `cyber_runner`
-- Password: `123456`

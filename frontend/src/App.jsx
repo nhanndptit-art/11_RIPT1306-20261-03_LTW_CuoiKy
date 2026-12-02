@@ -8,6 +8,7 @@ import AdminLayout from './layouts/AdminLayout.jsx';
 
 import GuestLandingPage from './pages/GuestLandingPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 
 import GachaPage from './pages/GachaPage.jsx';
 import InventoryPage from './pages/InventoryPage.jsx';
@@ -28,6 +29,10 @@ const App = () => {
           <Route path="/" element={<GuestLandingPage />} />
           <Route path="/login" element={<AuthPage />} />
         </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute requireAuth={true} allowPasswordChange={true} />}>
+        <Route path="/change-password" element={<ChangePasswordPage />} />
       </Route>
 
       {/* 2. GÓC NHÌN NGƯỜI CHƠI (USER) */}
