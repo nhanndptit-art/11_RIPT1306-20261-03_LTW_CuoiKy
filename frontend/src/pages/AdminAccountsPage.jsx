@@ -27,6 +27,8 @@ const auditActionLabel = (action) => {
     STATUS_CHANGED: 'Thay đổi trạng thái',
     LOGIN_LOCK_CLEARED: 'Gỡ khóa đăng nhập',
     RESOURCES_UPDATED: 'Cập nhật Gems/Stamina',
+    PASSWORD_RESET: 'Đặt lại mật khẩu',
+    PASSWORD_CHANGED: 'Đổi mật khẩu',
   };
   return labels[action] || action;
 };

@@ -112,7 +112,12 @@ const AuthPage = () => {
       const role = userPayload.role || 'user';
 
       dispatch(setUserSession({ user: { ...userPayload, role }, token: data.token || null }));
-      navigate(role === 'admin' ? '/admin' : '/gacha', { replace: true });
+      navigate(
+        userPayload.must_change_password
+          ? '/change-password'
+          : role === 'admin' ? '/admin' : '/gacha',
+        { replace: true }
+      );
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
