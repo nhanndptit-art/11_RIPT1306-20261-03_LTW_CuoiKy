@@ -35,7 +35,7 @@ Màu overlay và modal kết quả lấy theo rarity cao nhất của lượt. `
 
 ## Hiển thị kết quả
 
-- Đã ẩn các thông tin pity/bảo hiểm, hard/soft pity và lệch rate khỏi trang, kết quả và lịch sử.
+- Kết quả và lịch sử ẩn nhãn Rate Up/Lệch Rate. Nhãn Soft Pity/Hard Pity được ẩn, trong khi bộ đếm pity, thông tin bảo hiểm và các thông tin khác vẫn được giữ lại.
 - Thanh cuộn của modal kết quả được ẩn; nội dung vẫn có thể cuộn trên màn hình nhỏ.
 
 ## Socket.io

@@ -209,9 +209,21 @@ const GachaPage = () => {
     }).format(new Date(value));
 
   const renderPulledCards = () => lastPullResults.map((card, idx) => {
+    const badges = [];
+    if (card.was_guaranteed) badges.push({ label: 'BẢO HIỂM 100%', cls: 'is-guaranteed' });
+
     return (
       <div key={`${card.id}-${idx}`} className="pulled-card-slot">
-        <CardItem card={card} showPityStamp={false} />
+        {badges.length > 0 && (
+          <div className="pulled-card-badges">
+            {badges.map((badge) => (
+              <span key={badge.label} className={`pulled-badge ${badge.cls}`}>
+                {badge.label}
+              </span>
+            ))}
+          </div>
+        )}
+        <CardItem card={card} pityStampLabel="BẢO HIỂM 100%" />
       </div>
     );
   });
@@ -248,6 +260,14 @@ const GachaPage = () => {
   const isClosed = Boolean(activeBanner.progress?.is_closed);
   const remainingRolls = activeBanner.progress?.remaining_rolls;
   const maxRolls = activeBanner.max_rolls_per_user;
+
+  const hardPity = Number(activeBanner.hard_pity_limit) || 90;
+  const pityCount = Number(activeBanner.pity?.pity_count) || 0;
+  const epicPityCount = Number(activeBanner.pity?.epic_pity_count) || 0;
+  const epicLimit = Number(activeBanner.epic_pity_limit) || 10;
+  const isGuaranteed = Boolean(activeBanner.pity?.guaranteed_rate_up);
+  const pullsRemaining = Math.max(1, hardPity - pityCount);
+  const pityPercentage = Math.min(100, Math.round((pityCount / hardPity) * 100));
 
   const costPerRoll = Number(activeBanner.cost_per_roll) || 160;
   const costTenRolls = costPerRoll * 10;
@@ -325,7 +345,7 @@ const GachaPage = () => {
                 </strong>
                 <span className="banner-tab-sub">
                   {isTabBeginner
-                    ? `${banner.cost_per_roll} GEMS • CỔNG TÂN THỦ`
+                    ? `${banner.cost_per_roll} GEMS • CHẮC CHẮN 1 LEGENDARY`
                     : `${banner.featured_card?.element || 'LIMITED'} • ${banner.cost_per_roll} GEMS`}
                 </span>
               </div>
@@ -379,7 +399,8 @@ const GachaPage = () => {
                 </div>
               ) : (
                 <p className="banner-featured-unit">
-                  CỔNG TÂN THỦ // ƯU ĐÃI 20% CHO NGƯỜI CHƠI MỚI
+                  ĐẢM BẢO: <strong>01 HUYỀN THOẠI NGẪU NHIÊN</strong> TRONG TỐI ĐA{' '}
+                  <strong>{maxRolls} LƯỢT</strong>
                 </p>
               )}
             </div>
@@ -404,6 +425,61 @@ const GachaPage = () => {
         </div>
 
         <div className="gacha-control-console">
+          <div className="pity-telemetry-box">
+            <div className="pity-header">
+              <span>BỘ ĐẾM BẢO HIỂM ({isBeginner ? 'TÂN THỦ' : 'NHÓM GIỚI HẠN'})</span>
+              <span className="pity-counter-num">
+                {pityCount} / {hardPity}
+              </span>
+            </div>
+
+            <div className="pity-progress-track">
+              <div
+                className="pity-progress-fill"
+                style={{ width: `${pityPercentage}%` }}
+              />
+            </div>
+
+            <div className="pity-status-badges">
+              {!isBeginner && (
+                <span className={`pity-badge ${isGuaranteed ? 'is-guaranteed' : 'is-fifty'}`}>
+                  {isGuaranteed
+                    ? 'BẢO HIỂM 100% NHÂN VẬT CHỦ CHỐT'
+                    : '50/50 NHÂN VẬT CHỦ CHỐT'}
+                </span>
+              )}
+              <span className="pity-badge is-epic">
+                EPIC PITY: {epicPityCount}/{epicLimit}
+              </span>
+            </div>
+
+            <p className="pity-guarantee-note">
+              {isClosed ? (
+                <>
+                  Cổng Tân Thủ đã hoàn thành trọn vẹn{' '}
+                  <span className="highlight-count">
+                    {maxRolls}/{maxRolls}
+                  </span>{' '}
+                  lượt và tự động đóng.
+                </>
+              ) : isBeginner ? (
+                <>
+                  Còn lại{' '}
+                  <span className="highlight-count">
+                    {remainingRolls}/{maxRolls}
+                  </span>{' '}
+                  lượt ưu đãi (-20%). Bảo hiểm <strong>LEGENDARY</strong> sau tối đa{' '}
+                  <span className="highlight-count">{pullsRemaining}</span> lượt nữa.
+                </>
+              ) : (
+                <>
+                  Chắc chắn <strong>LEGENDARY</strong> sau
+                  tối đa <span className="highlight-count">{pullsRemaining}</span> lượt nữa.
+                </>
+              )}
+            </p>
+          </div>
+
           {error && <div className="gacha-error-banner">{error}</div>}
 
           <div className="roll-buttons-group">
@@ -556,9 +632,10 @@ const GachaPage = () => {
                           >
                             <span className="history-card-rarity">{card.rarity}</span>
                             <span className="history-card-name">{card.name}</span>
+                            <span className="history-card-pity">PITY {card.pity_at_pull}</span>
                             <span className="history-flags-group">
-                              {card.is_rate_up_hit && (
-                                <span className="history-pity-flag is-rateup">RATE UP</span>
+                              {card.was_guaranteed && (
+                                <span className="history-pity-flag is-guaranteed">BẢO HIỂM 100%</span>
                               )}
                             </span>
                           </div>
