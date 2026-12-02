@@ -11,7 +11,10 @@ import {
   getRecentLegendaryRolls,
   rollGacha,
 } from '../controllers/gachaController.js';
-import { getUserInventory } from '../controllers/inventoryController.js';
+import {
+  getUserInventory,
+  upgradeCard,
+} from '../controllers/inventoryController.js';
 import {
   battleBoss,
   cancelBossExpedition,
@@ -59,6 +62,13 @@ router.post('/gacha/roll', ...authenticatedSession, verifySelfOrAdmin, rollGacha
 router.get('/gacha/legendary-feed', ...authenticatedSession, getRecentLegendaryRolls);
 router.get('/gacha/history/:userId', ...authenticatedSession, verifySelfOrAdmin, getGachaHistory);
 router.get('/inventory/:userId', ...authenticatedSession, verifySelfOrAdmin, getUserInventory);
+// Mục 9: Ghép thẻ nâng cấp sao nhân vật
+router.post(
+  '/inventory/upgrade',
+  ...authenticatedSession,
+  authorizeRoles('user'),
+  upgradeCard
+);
 router.get('/bosses/:userId', ...authenticatedSession, verifySelfOrAdmin, getBossFloors);
 router.post('/bosses/expedition/claim', ...authenticatedSession, verifySelfOrAdmin, claimBossExpedition);
 router.post('/bosses/expedition/cancel', ...authenticatedSession, verifySelfOrAdmin, cancelBossExpedition);
