@@ -19,14 +19,15 @@ const pool = mysql.createPool({
   queueLimit: 0,
 });
 
-// Test kết nối ngay khi bật server
-pool.getConnection()
-  .then((conn) => {
-    console.log('[DB CONNECTED] Kết nối Aiven MySQL thành công!');
-    conn.release();
-  })
-  .catch((err) => {
-    console.error('[DB ERROR]', err.code, err.message);
-  });
+if (process.env.SKIP_DB_STARTUP_CHECK !== 'true') {
+  pool.getConnection()
+    .then((conn) => {
+      console.log('[DB CONNECTED] Kết nối Aiven MySQL thành công!');
+      conn.release();
+    })
+    .catch((err) => {
+      console.error('[DB ERROR]', err.code, err.message);
+    });
+}
 
 export default pool;

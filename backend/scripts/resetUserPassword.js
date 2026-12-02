@@ -9,6 +9,7 @@ import { hashPassword, verifyPassword } from '../utils/password.js';
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(scriptDirectory, '../.env') });
 
+process.env.SKIP_DB_STARTUP_CHECK = 'true';
 const { default: pool } = await import('../config/db.js');
 
 const ask = async (prompt) => {
@@ -20,7 +21,7 @@ const ask = async (prompt) => {
   }
 };
 
-const askHidden = (prompt) => new Promise((resolve, reject) => {
+const askMasked = (prompt) => new Promise((resolve, reject) => {
   if (!process.stdin.isTTY || typeof process.stdin.setRawMode !== 'function') {
     reject(new Error('A TTY is required to read the admin password safely.'));
     return;
@@ -56,9 +57,14 @@ const askHidden = (prompt) => new Promise((resolve, reject) => {
         return;
       }
       if (character === '\u007f' || character === '\b') {
-        value = Array.from(value).slice(0, -1).join('');
+        const charactersBeforeBackspace = Array.from(value);
+        if (charactersBeforeBackspace.length > 0) {
+          value = charactersBeforeBackspace.slice(0, -1).join('');
+          process.stdout.write('\b \b');
+        }
       } else if (character >= ' ') {
         value += character;
+        process.stdout.write('*');
       }
     }
   };
@@ -76,19 +82,21 @@ const resetPassword = async () => {
       throw new Error('Run this command in an interactive terminal; do not pipe its output.');
     }
 
-    const actorUsername = await ask('Active admin username: ');
-    const targetUsername = await ask('Exact username to reset: ');
+    const actorUsername = await ask('Tên đăng nhập admin đang hoạt động: ');
+    const targetUsername = await ask('Tên đăng nhập đầy đủ cần đặt lại: ');
     if (!actorUsername || !targetUsername) {
-      throw new Error('Both usernames are required.');
+      throw new Error('Cần nhập cả username admin và username tài khoản đích.');
     }
 
-    const adminPassword = await askHidden('Admin password (input hidden): ');
+    const adminPassword = await askMasked('Mật khẩu admin (hiện * khi nhập): ');
     if (!adminPassword) {
-      throw new Error('Admin password is required.');
+      throw new Error('Cần nhập mật khẩu admin.');
     }
-    const confirmation = await ask(`Type RESET ${targetUsername} to continue: `);
+    const confirmation = await ask(
+      `Để xác nhận đặt lại mật khẩu @${targetUsername}, nhập RESET ${targetUsername}: `
+    );
     if (confirmation !== `RESET ${targetUsername}`) {
-      throw new Error('Confirmation did not match; no changes were made.');
+      throw new Error('Nội dung xác nhận không khớp; không có thay đổi nào được thực hiện.');
     }
 
     const temporaryPassword = crypto.randomBytes(24).toString('base64url');
@@ -148,10 +156,10 @@ const resetPassword = async () => {
     await connection.commit();
     transactionStarted = false;
 
-    console.log(`Password reset for @${target.username} (${target.status}).`);
-    console.log('Temporary password (shown once; deliver through a verified private channel):');
+    console.log(`Đã đặt lại mật khẩu cho @${target.username} (trạng thái: ${target.status}).`);
+    console.log('Mật khẩu tạm (chỉ hiển thị lần này; gửi qua kênh riêng đã xác minh):');
     console.log(temporaryPassword);
-    console.log('The account must change this password immediately after signing in.');
+    console.log('Tài khoản cần đổi mật khẩu này ngay sau khi đăng nhập.');
   } catch (error) {
     if (transactionStarted && connection) await connection.rollback();
     throw error;
@@ -162,6 +170,6 @@ const resetPassword = async () => {
 };
 
 resetPassword().catch((error) => {
-  console.error('[PASSWORD RESET] No password was displayed:', error.message);
+  console.error('[ĐẶT LẠI MẬT KHẨU] Không thể hoàn tất:', error.message);
   process.exitCode = 1;
 });
