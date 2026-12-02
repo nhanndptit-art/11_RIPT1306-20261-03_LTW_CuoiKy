@@ -283,3 +283,26 @@
     flex-wrap: wrap;
   }
 }
+.tutorial-help-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent-cyber);
+}
+
+.tutorial-help-btn:hover {
+  border-color: var(--accent-cyber);
+  background-color: var(--accent-cyber);
+  color: #08090c;
+}
+
+.tutorial-help-btn:focus-visible {
+  outline: 2px solid var(--accent-cyber);
+  outline-offset: 2px;
+}
