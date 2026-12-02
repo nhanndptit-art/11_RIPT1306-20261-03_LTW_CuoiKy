@@ -13,14 +13,22 @@
   isolation: isolate;
 }
 
-.gacha-animation-overlay.rarity-r,
-.gacha-animation-overlay.rarity-sr {
+.gacha-animation-overlay.is-reveal.rarity-common {
+  --gacha-accent: var(--rarity-common);
+  --gacha-glow: color-mix(in srgb, var(--gacha-accent) 48%, transparent);
+}
+
+.gacha-animation-overlay.is-reveal.rarity-rare {
+  --gacha-accent: var(--rarity-rare);
+  --gacha-glow: color-mix(in srgb, var(--gacha-accent) 48%, transparent);
+}
+
+.gacha-animation-overlay.is-reveal.rarity-epic {
   --gacha-accent: var(--rarity-epic);
   --gacha-glow: color-mix(in srgb, var(--gacha-accent) 48%, transparent);
 }
 
-.gacha-animation-overlay.rarity-ssr,
-.gacha-animation-overlay.rarity-ur {
+.gacha-animation-overlay.is-reveal.rarity-legendary {
   --gacha-accent: var(--rarity-epic);
   --gacha-glow: color-mix(in srgb, var(--rarity-legendary) 52%, transparent);
 }

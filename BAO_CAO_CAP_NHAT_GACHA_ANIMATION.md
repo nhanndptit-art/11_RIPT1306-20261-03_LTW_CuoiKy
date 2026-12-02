@@ -16,22 +16,27 @@ Tích hợp hoạt cảnh triệu hồi hai pha vào trang Roll: hiển thị hi
 ## Luồng hoạt động
 
 1. Khi người chơi chọn Roll x1 hoặc x10, overlay lập tức vào pha `charging`.
-2. Khi API trả kết quả, trang ánh xạ rarity của thẻ sang cấp R/SR/SSR/UR và chuyển sang pha `reveal`.
+2. Khi API trả kết quả, trang xác định rarity cao nhất trong lượt (`Common`, `Rare`, `Epic` hoặc `Legendary`) và chuyển sang pha `reveal`.
 3. Pha reveal kết thúc sau 2,2 giây; người chơi cũng có thể bỏ qua bằng nút **SKIP** hoặc phím **Escape**.
 4. Khi overlay đóng, modal kết quả hiển thị các thẻ vừa nhận. Renderer thẻ được dùng chung với lưới kết quả hiện có.
 5. Nếu API thất bại, overlay đóng và thông báo lỗi hiện có trên trang được giữ nguyên.
 
 ## Ánh xạ rarity
 
-| Rarity trong dữ liệu | Cấp dùng cho animation |
+| Rarity trong dữ liệu | Rarity dùng cho animation |
 | --- | --- |
-| Common | R |
-| Rare | SR |
-| Epic | SSR |
-| Legendary | UR |
-| Secret | UR |
+| Common | Common |
+| Rare | Rare |
+| Epic | Epic |
+| Legendary | Legendary |
+| Secret | Legendary |
 
-SSR và UR sử dụng hiệu ứng cao trào; các cấp còn lại dùng reveal thường.
+Màu overlay và modal kết quả lấy theo rarity cao nhất của lượt. `Legendary` có hiệu ứng cao trào; các cấp còn lại dùng màu rarity tương ứng.
+
+## Hiển thị kết quả
+
+- Đã ẩn các thông tin pity/bảo hiểm, hard/soft pity và lệch rate khỏi trang, kết quả và lịch sử.
+- Thanh cuộn của modal kết quả được ẩn; nội dung vẫn có thể cuộn trên màn hình nhỏ.
 
 ## Socket.io
 
