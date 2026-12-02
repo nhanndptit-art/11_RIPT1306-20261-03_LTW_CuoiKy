@@ -691,7 +691,9 @@ export const getRecentLegendaryRolls = async (req, res) => {
 export const getGachaHistory = async (req, res) => {
   try {
     const userId = Number(req.params.userId);
-    const page = Math.max(1, Number(req.query.page) || 1);
+    const requestedPage = Number(req.query.page);
+    const page =
+      Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const pageSize = 10;
     const rawBannerId = req.query.bannerId;
     const filterBannerId =
@@ -699,16 +701,31 @@ export const getGachaHistory = async (req, res) => {
         ? Number(rawBannerId)
         : null;
 
-    if (!userId) {
+    if (!userId || !Number.isSafeInteger(userId)) {
       return res.status(400).json({ message: 'Tài khoản người dùng không hợp lệ.' });
     }
 
+    if (filterBannerId !== null && (!Number.isSafeInteger(filterBannerId) || filterBannerId <= 0)) {
+      return res.status(400).json({ message: 'Cổng triệu hồi không hợp lệ.' });
+    }
+
     const whereClause =
-      filterBannerId && Number.isFinite(filterBannerId)
+      filterBannerId !== null
         ? 'WHERE gl.user_id = ? AND gl.banner_id = ?'
         : 'WHERE gl.user_id = ?';
     const queryParams =
-      filterBannerId && Number.isFinite(filterBannerId) ? [userId, filterBannerId] : [userId];
+      filterBannerId !== null ? [userId, filterBannerId] : [userId];
+
+    const [countRows] = await pool.execute(
+      `SELECT COUNT(*) AS total
+       FROM gacha_logs gl
+       ${whereClause}`,
+      queryParams
+    );
+    const total = Number(countRows[0]?.total) || 0;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const currentPage = Math.min(page, totalPages);
+    const offset = (currentPage - 1) * pageSize;
 
     const [rows] = await pool.execute(
       `SELECT
@@ -724,52 +741,71 @@ export const getGachaHistory = async (req, res) => {
        FROM gacha_logs gl
        LEFT JOIN gacha_banners gb ON gl.banner_id = gb.id
        ${whereClause}
-       ORDER BY gl.pulled_at DESC, gl.id DESC`,
-      queryParams
+       ORDER BY gl.pulled_at DESC, gl.id DESC
+       LIMIT ? OFFSET ?`,
+      [...queryParams, pageSize, offset]
     );
 
-    const [cards] = await pool.execute(
-      `SELECT id, name, title, rarity, element, base_atk, base_def, image_url
-       FROM cards`
-    );
-    const cardsById = new Map(cards.map((card) => [card.id, card]));
-
-    const batches = rows.map((row) => {
+    const parsedRows = rows.map((row) => {
       const results =
         typeof row.roll_results === 'string' ? JSON.parse(row.roll_results) : row.roll_results;
-      const pulledCards = Array.isArray(results) ? results : [];
-
       return {
-        id: row.batch_id,
-        banner_id: row.banner_id,
-        banner_name: row.banner_name || 'Cổng Triệu Hồi (Lịch sử cũ)',
-        banner_type: row.banner_type || 'LEGACY',
-        pulled_at: row.pulled_at,
-        pull_count: pulledCards.length,
-        cards: pulledCards.map((result) => ({
-          ...(cardsById.get(result.item_id) || {
-            id: result.item_id,
-            name: `CARD #${result.item_id}`,
-            title: 'Unknown card',
-            rarity: result.rarity,
-          }),
-          pity_at_pull: result.pity_at_pull,
-          is_pity_triggered: Boolean(result.is_pity_triggered),
-          is_soft_pity_triggered: Boolean(result.is_soft_pity_triggered),
-          is_rate_up_hit: Boolean(result.is_rate_up_hit),
-          lost_fifty_fifty: Boolean(result.lost_fifty_fifty),
-          was_guaranteed: Boolean(result.was_guaranteed),
-        })),
+        row,
+        pulledCards: Array.isArray(results) ? results : [],
       };
     });
+    const cardIds = [
+      ...new Set(
+        parsedRows.flatMap(({ pulledCards }) =>
+          pulledCards
+            .map((result) => Number(result?.item_id))
+            .filter((cardId) => Number.isSafeInteger(cardId) && cardId > 0)
+        )
+      ),
+    ];
+    const cardsById = new Map();
 
-    const total = batches.length;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const currentPage = Math.min(page, totalPages);
-    const start = (currentPage - 1) * pageSize;
+    if (cardIds.length > 0) {
+      const placeholders = cardIds.map(() => '?').join(', ');
+      const [cards] = await pool.execute(
+        `SELECT id, name, title, rarity, element, base_atk, base_def, image_url
+         FROM cards
+         WHERE id IN (${placeholders})`,
+        cardIds
+      );
+      cards.forEach((card) => cardsById.set(card.id, card));
+    }
+
+    const batches = parsedRows.map(({ row, pulledCards }) => ({
+      id: row.batch_id,
+      banner_id: row.banner_id,
+      banner_name: row.banner_name || 'Cổng Triệu Hồi (Lịch sử cũ)',
+      banner_type: row.banner_type || 'LEGACY',
+      pulled_at: row.pulled_at,
+      pull_count: pulledCards.length,
+      cards: pulledCards.map((result) => {
+        const cardId = Number(result?.item_id);
+        const card = Number.isSafeInteger(cardId) ? cardsById.get(cardId) : null;
+
+        return {
+          ...(card || {
+            id: result?.item_id,
+            name: `CARD #${result?.item_id ?? '?'}`,
+            title: 'Unknown card',
+            rarity: result?.rarity,
+          }),
+          pity_at_pull: result?.pity_at_pull ?? null,
+          is_pity_triggered: Boolean(result?.is_pity_triggered),
+          is_soft_pity_triggered: Boolean(result?.is_soft_pity_triggered),
+          is_rate_up_hit: Boolean(result?.is_rate_up_hit),
+          lost_fifty_fifty: Boolean(result?.lost_fifty_fifty),
+          was_guaranteed: Boolean(result?.was_guaranteed),
+        };
+      }),
+    }));
 
     return res.status(200).json({
-      history: batches.slice(start, start + pageSize),
+      history: batches,
       pagination: { page: currentPage, pageSize, total, totalPages },
     });
   } catch (error) {
