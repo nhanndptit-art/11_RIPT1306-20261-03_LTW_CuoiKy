@@ -58,6 +58,7 @@ Các route được khai báo tại [`frontend/src/App.jsx`](frontend/src/App.js
 | Nhóm | Route | Trang |
 |---|---|---|
 | Khách | `/`, `/login` | `GuestLandingPage`, `AuthPage` |
+| Tài khoản cần đổi mật khẩu | `/change-password` | `ChangePasswordPage`, chỉ dành cho phiên được admin reset |
 | Người chơi | `/gacha`, `/inventory`, `/bosses`, `/bosses/:floorNumber` | Gacha, bộ sưu tập, Boss |
 | Admin | `/admin`, `/admin/users`, `/admin/cards` | Dashboard, quản lý tài khoản, quản lý thẻ |
 | Chung | `*` | `NotFoundPage` |
@@ -74,6 +75,7 @@ Các route được khai báo tại [`frontend/src/App.jsx`](frontend/src/App.js
 - [`frontend/src/store/authSlice.js`](frontend/src/store/authSlice.js) khôi phục `cyber_user` và `cyber_token` từ `localStorage`; cập nhật Gems, pity, tầng cao nhất và stamina thông qua `updateUserTelemetry`.
 - [`frontend/src/utils/apiClient.js`](frontend/src/utils/apiClient.js) tạo `authFetch`: thêm `Authorization: Bearer ...`, chuyển JSON thành request mặc định và phân tích lỗi API. HTTP 401 **hoặc 403** sẽ xóa phiên local và chuyển trình duyệt về `/login`.
 - Store ở [`frontend/src/store/index.js`](frontend/src/store/index.js) gồm ba slice: `auth`, `gacha`, `boss`.
+- Khi phiên có `must_change_password`, `ProtectedRoute` đưa người dùng tới `ChangePasswordPage`; trang gửi mật khẩu mới hai lần qua UI để backend xác nhận, sau đó lưu phiên/token mới và điều hướng về trang theo role.
 
 ### Gacha và kho thẻ
 
@@ -106,6 +108,7 @@ API được mount dưới `/api` trong [`backend/routes/apiRoutes.js`](backend/
 | `POST /api/auth/register` | Public, đăng ký | `registerUser` |
 | `POST /api/auth/login` | Public, đăng nhập | `loginUser` |
 | `GET /api/auth/login-lock-status` | Public, xem thời gian khóa | `getLoginLockStatus` |
+| `POST /api/auth/change-password` | JWT hợp lệ của tài khoản đang bị buộc đổi mật khẩu | `changePassword` |
 | `GET /api/gacha/banners/:userId` | JWT + chính chủ/admin | `getGachaBanners` |
 | `POST /api/gacha/roll` | JWT + chính chủ/admin | `rollGacha` |
 | `GET /api/gacha/history/:userId` | JWT + chính chủ/admin | `getGachaHistory` |
@@ -137,6 +140,10 @@ API được mount dưới `/api` trong [`backend/routes/apiRoutes.js`](backend/
 4. Nhiều lần nhập sai có thể gây khóa tạm; admin có thể xem/gỡ khóa. Tài khoản bị disable sẽ không qua được middleware xác thực, kể cả khi JWT chưa hết hạn.
 
 Backend yêu cầu username sau khi trim có ít nhất 3 ký tự, password không rỗng; email không bắt buộc nhưng nếu nhập phải đúng định dạng cơ bản. Email và username được kiểm tra trùng. Khóa đăng nhập áp dụng theo số lần sai tích lũy: từ lần 5 khóa 5 phút, từ lần 10 khóa 30 phút, từ lần 15 khóa 1 ngày; đăng nhập thành công reset bộ đếm và khóa.
+
+**Admin reset thủ công:** `backend/scripts/resetUserPassword.js` là CLI one-off, không nhận password qua command-line arguments. Script xác minh admin bằng username và prompt mật khẩu ẩn, yêu cầu xác nhận chính xác tên user, tạo mật khẩu tạm ngẫu nhiên, cập nhật trong transaction và ghi `PASSWORD_RESET` vào audit log. Người dùng đăng nhập bằng mật khẩu tạm sẽ bị chặn khỏi các API khác cho đến khi đổi mật khẩu mới (12–128 ký tự). Sau đó backend phát token mới.
+
+`backend/utils/password.js` gom hàm băm/xác minh. Để không khóa các tài khoản hiện hữu, hiện vẫn dùng SHA-256 tương thích với hash đang lưu; đây là hash không salt và nhanh, nên chưa phải thiết kế password storage phù hợp lâu dài.
 
 ### 6.2 Gacha
 
@@ -184,7 +191,7 @@ Các bảng dưới đây có trong schema SQL phiên bản Git gần nhất ho�
 
 | Bảng | Dữ liệu/vai trò | Ràng buộc tiêu biểu |
 |---|---|---|
-| `users` | Username, thông tin đăng nhập, Gems, pity legacy, tiến độ Boss, stamina, role/status, trạng thái khóa. | Username duy nhất; email duy nhất nếu có; role/status là enum. |
+| `users` | Username, thông tin đăng nhập, Gems, pity legacy, tiến độ Boss, stamina, role/status, trạng thái khóa, `auth_version`, `must_change_password`. | Username duy nhất; email duy nhất nếu có; role/status là enum. `auth_version` đổi để thu hồi JWT cũ; `must_change_password` đánh dấu phiên reset. |
 | `cards` | Danh mục thẻ: rarity, element, trọng số, ATK/DEF, ảnh, trạng thái phát hành. | Tên duy nhất; rarity có Common/Rare/Epic/Legendary/Secret. |
 | `user_inventory` | Thẻ người chơi, quantity, sao và thời điểm nhận. | Unique `(user_id, card_id)`; FK tới users/cards với cascade. |
 | `gacha_logs` | Batch quay, kết quả JSON, thời điểm và user. | Kết quả là JSON array 1–10 theo schema dump; FK user cascade; batch UUID dùng để gộp lượt. |
@@ -204,7 +211,7 @@ users 1 ── * pity/progress theo banner
 cards 1 ── * banner pool
 ```
 
-Schema dump là snapshot, không đảm bảo tương đương database production hiện tại. Các file SQL gốc/migration đang không có trong working tree tại thời điểm khảo sát; nếu cần dựng database mới, trước hết cần xác nhận/khôi phục đúng các migration tương ứng. `backend/scripts/migrateExpedition.js` đọc `database-migration-expedition.sql` ở root; migration banner được script JS xử lý. Nên chạy migration theo đúng thứ tự trong hướng dẫn triển khai, không chạy lại thao tác `DROP TABLE` của schema dump trên database có dữ liệu thật.
+Schema dump là snapshot, không đảm bảo tương đương database production hiện tại. Các file SQL gốc/migration đang không có trong working tree tại thời điểm khảo sát; nếu cần dựng database mới, trước hết cần xác nhận/khôi phục đúng các migration tương ứng. `backend/scripts/migrateExpedition.js` đọc `database-migration-expedition.sql` ở root; migration banner và migration password-reset được script JS xử lý. Nên chạy migration theo đúng thứ tự trong hướng dẫn triển khai, không chạy lại thao tác `DROP TABLE` của schema dump trên database có dữ liệu thật.
 
 ## 8. Realtime, ảnh và tác vụ định kỳ
 
@@ -232,7 +239,7 @@ Schema dump là snapshot, không đảm bảo tương đương database producti
 5. **DB và vận hành**: pool giới hạn 10 kết nối; nếu kết nối DB ban đầu lỗi, server hiện log lỗi nhưng vẫn có thể mở cổng HTTP. Health endpoint chỉ phản ánh server trả lời, không nên coi là kiểm tra sâu DB.
 6. **Ảnh production**: thư mục local không phải persistent storage; ảnh `/uploads/...` cũ cần migrate lên Cloudinary và cập nhật URL DB khi chuyển host.
 7. **Cấu hình giao diện**: `GuestLandingPage` và `ThemeContext` có một số nội dung/tỷ lệ mẫu tĩnh. Tỷ lệ banner đang hoạt động nên lấy từ API để tránh khác với dữ liệu backend.
-8. **Test**: không thấy file test/spec hoặc script test trong các file Git theo dõi. Hiện lệnh kiểm tra được mô tả trong package là build/preview frontend và start/dev backend; nên bổ sung test cho quy tắc pity, transaction, stamina và cơ chế Boss khi mở rộng.
+8. **Test**: backend hiện có test đơn vị cho hash tương thích và chính sách độ dài mật khẩu (`backend/test/password.test.js`); chưa thấy test tự động cho API/DB, pity, transaction, stamina hoặc cơ chế Boss.
 9. **Lịch sử Gacha**: cần xem xét hiệu năng với dữ liệu lớn; log được dọn sau 31 ngày nhưng API phân trang ở tầng ứng dụng có thể phải đọc nhiều dòng trước khi tạo trang kết quả.
 
 ## 10. Cấu hình và chạy local/deploy
@@ -247,6 +254,8 @@ Yêu cầu: Node.js 18+, npm, MySQL 8+.
 6. Production frontend cần build với `VITE_API_BASE_URL` trỏ đến API backend, ví dụ `https://btl-ltw-ck-backend.onrender.com/api`; Socket.IO host được suy ra từ URL này.
 7. Build frontend: `npm run build`; xem thử build bằng `npm run preview`. Backend chạy bằng `npm start`.
 
+Để bật luồng reset mật khẩu, chạy `npm run migrate:password-reset` trong `backend` trước khi deploy phiên bản backend mới. Admin dùng `npm run admin:reset-password` trong terminal tương tác để xác minh admin, chọn tài khoản và nhận mật khẩu tạm; hướng dẫn đầy đủ nằm ở `requiment.md`.
+
 Không commit `.env`, mật khẩu DB, JWT secret hay thông tin Cloudinary. CORS được áp dụng cho Express và Socket.IO; `FRONTEND_URL` có thể chứa nhiều origin phân cách bằng dấu phẩy.
 
 ## 11. Kiến thức lập trình thể hiện trong dự án
@@ -255,6 +264,7 @@ Không commit `.env`, mật khẩu DB, JWT secret hay thông tin Cloudinary. COR
 - **Routing và RBAC**: React Router điều hướng theo role; backend thực hiện Role-Based Access Control bằng middleware.
 - **REST/JSON và HTTP status**: client gọi API bằng method/path/body; server trả JSON và mã lỗi để UI hiển thị thông báo.
 - **JWT/Bearer authentication**: token chứng minh phiên đăng nhập; backend vẫn đọc trạng thái/role hiện tại từ DB.
+- **JWT versioning**: claim `auth_version` được đối chiếu với database để thu hồi tất cả phiên phát hành trước lúc reset/đổi mật khẩu.
 - **Redux Toolkit/thunk**: slice giữ state; thunk gom request bất đồng bộ và đồng bộ dữ liệu giữa auth/Gacha/Boss.
 - **SQL parameterization và connection pool**: pool tái sử dụng kết nối; placeholder `?` truyền giá trị query để tránh ghép dữ liệu trực tiếp vào SQL.
 - **Transaction, row lock, ACID**: khóa dòng khi trừ Gems/pity/stamina giúp hai request đồng thời không tiêu cùng một số dư hoặc ghi đè tiến độ.
@@ -275,6 +285,9 @@ Không commit `.env`, mật khẩu DB, JWT secret hay thông tin Cloudinary. COR
 | DB pool | `pool` | `backend/config/db.js` |
 | JWT/role/chính chủ | `verifyToken`, `authorizeRoles`, `verifySelfOrAdmin`, `authenticateSocketToken` | `backend/middleware/authMiddleware.js` |
 | Đăng ký/đăng nhập/khóa | `registerUser`, `loginUser`, `getLoginLockStatus` | `backend/controllers/authController.js` |
+| Đổi mật khẩu bắt buộc | `changePassword`, `isValidNewPassword` | `backend/controllers/authController.js`, `backend/utils/password.js` |
+| Reset mật khẩu admin CLI | `resetPassword` | `backend/scripts/resetUserPassword.js` |
+| Migration cho reset/thu hồi token | `migrate` | `backend/scripts/migratePasswordReset.js` |
 | Banner/roll/history/feed | `getGachaBanners`, `rollGacha`, `getGachaHistory`, `getRecentLegendaryRolls` | `backend/controllers/gachaController.js` |
 | Inventory | `getUserInventory` | `backend/controllers/inventoryController.js` |
 | Boss và expedition | `getBossFloors`, `battleBoss`, `startBossExpedition`, `claimBossExpedition`, `cancelBossExpedition` | `backend/controllers/bossController.js` |

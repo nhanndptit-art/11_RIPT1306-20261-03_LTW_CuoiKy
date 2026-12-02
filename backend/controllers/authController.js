@@ -1,16 +1,18 @@
-import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import { recoverStamina } from '../utils/stamina.js';
+import { hashPassword, isValidNewPassword, verifyPassword } from '../utils/password.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'btl_ltw_game_secret_key_2026';
 
-const hashPassword = (password) =>
-  crypto.createHash('sha256').update(password).digest('hex');
-
 const generateToken = (user) => {
   return jwt.sign(
-    { id: user.id, username: user.username, role: user.role },
+    {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      auth_version: Number(user.auth_version) || 0,
+    },
     JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -78,6 +80,8 @@ export const registerUser = async (req, res) => {
       stamina: 100,
       stamina_updated_at_ms: Date.now(),
       role: defaultRole,
+      auth_version: 0,
+      must_change_password: false,
     };
 
     const token = generateToken(newUser);
@@ -116,6 +120,7 @@ export const loginUser = async (req, res) => {
     const [rows] = await connection.execute(
       `SELECT id, username, email, password_hash, gems, pity_count,
               highest_boss_floor, stamina, role, status, failed_login_attempts,
+              auth_version, must_change_password,
               UNIX_TIMESTAMP(stamina_updated_at) AS stamina_updated_at_seconds,
               UNIX_TIMESTAMP(CURRENT_TIMESTAMP) AS database_now_seconds,
               locked_until,
@@ -149,7 +154,7 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    if (hashPassword(password) !== account.password_hash) {
+    if (!verifyPassword(password, account.password_hash)) {
       const failedAttempts = Number(account.failed_login_attempts) + 1;
       await connection.execute(
         `UPDATE users
@@ -203,6 +208,8 @@ export const loginUser = async (req, res) => {
       highest_boss_floor: account.highest_boss_floor,
       ...staminaState,
       role: account.role,
+      auth_version: Number(account.auth_version) || 0,
+      must_change_password: Boolean(account.must_change_password),
     };
     const token = generateToken(user);
 
@@ -211,6 +218,102 @@ export const loginUser = async (req, res) => {
     if (connection && transactionStarted) await connection.rollback();
     console.error('Login Error:', error);
     return res.status(500).json({ message: 'Lỗi kết nối cơ sở dữ liệu khi đăng nhập.' });
+  } finally {
+    if (connection) connection.release();
+  }
+};
+
+export const changePassword = async (req, res) => {
+  const { newPassword } = req.body || {};
+  if (!isValidNewPassword(newPassword)) {
+    return res.status(400).json({
+      message: 'Mật khẩu mới phải có độ dài từ 12 đến 128 ký tự.',
+    });
+  }
+
+  let connection;
+  let transactionStarted = false;
+  try {
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    transactionStarted = true;
+
+    const [rows] = await connection.execute(
+      `SELECT id, username, email, password_hash, gems, pity_count,
+              highest_boss_floor, stamina, role, auth_version,
+              must_change_password,
+              UNIX_TIMESTAMP(stamina_updated_at) * 1000 AS stamina_updated_at_ms
+       FROM users
+       WHERE id = ? AND status = 'active'
+       FOR UPDATE`,
+      [req.user.id]
+    );
+    const account = rows[0];
+    if (!account) {
+      await connection.rollback();
+      transactionStarted = false;
+      return res.status(403).json({ message: 'Tài khoản không còn hoạt động.' });
+    }
+    if (
+      Number(account.auth_version) !== Number(req.user.auth_version)
+      || !Boolean(account.must_change_password)
+    ) {
+      await connection.rollback();
+      transactionStarted = false;
+      return res.status(409).json({ message: 'Yêu cầu đổi mật khẩu không còn hợp lệ.' });
+    }
+    if (verifyPassword(newPassword, account.password_hash)) {
+      await connection.rollback();
+      transactionStarted = false;
+      return res.status(400).json({ message: 'Mật khẩu mới phải khác mật khẩu tạm.' });
+    }
+
+    const nextAuthVersion = Number(account.auth_version) + 1;
+    await connection.execute(
+      `UPDATE users
+       SET password_hash = ?,
+           password_changed_at = CURRENT_TIMESTAMP,
+           must_change_password = 0,
+           auth_version = ?,
+           failed_login_attempts = 0,
+           locked_until = NULL
+       WHERE id = ?`,
+      [hashPassword(newPassword), nextAuthVersion, account.id]
+    );
+    await connection.execute(
+      `INSERT INTO user_audit_logs
+         (actor_user_id, target_user_id, action, old_role, new_role, details)
+       VALUES (?, ?, 'PASSWORD_CHANGED', ?, ?, ?)`,
+      [
+        account.id,
+        account.id,
+        account.role,
+        account.role,
+        JSON.stringify({ method: 'forced_password_change' }),
+      ]
+    );
+    await connection.commit();
+    transactionStarted = false;
+
+    const user = {
+      id: account.id,
+      username: account.username,
+      email: account.email,
+      gems: account.gems,
+      pity_count: account.pity_count,
+      highest_boss_floor: account.highest_boss_floor,
+      stamina: account.stamina,
+      stamina_updated_at_ms: Number(account.stamina_updated_at_ms),
+      role: account.role,
+      auth_version: nextAuthVersion,
+      must_change_password: false,
+    };
+
+    return res.status(200).json({ user, token: generateToken(user) });
+  } catch (error) {
+    if (connection && transactionStarted) await connection.rollback();
+    console.error('Change Password Error:', error);
+    return res.status(500).json({ message: 'Không thể cập nhật mật khẩu.' });
   } finally {
     if (connection) connection.release();
   }
