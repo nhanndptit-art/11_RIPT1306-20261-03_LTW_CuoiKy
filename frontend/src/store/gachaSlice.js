@@ -15,6 +15,38 @@ export const fetchInventoryThunk = createAsyncThunk(
   }
 );
 
+
+export const upgradeCardThunk = createAsyncThunk(
+  'gacha/upgradeCard',
+
+  async ({ cardId, userId }, { rejectWithValue }) => {
+    try {
+      const data = await authFetch('/inventory/upgrade', {
+        method: 'POST',
+        body: JSON.stringify({ cardId }),
+      });
+
+      return data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  },
+
+  {
+    condition: ({ userId }, { getState }) => {
+      const { auth, gacha } = getState();
+
+      return (
+        !gacha.isUpgrading &&
+        auth.user?.role === 'user' &&
+        Number(auth.user?.id) === Number(userId) &&
+        Number(gacha.inventoryUserId) === Number(userId)
+      );
+    },
+  }
+);
+
+
 export const fetchGachaBannersThunk = createAsyncThunk(
   'gacha/fetchBanners',
   async (userId, { rejectWithValue }) => {
@@ -80,6 +112,10 @@ const gachaSlice = createSlice({
     isHistoryLoading: false,
     historyError: null,
     isRolling: false,
+    // Mục 9: Quản lý nâng sao
+    isUpgrading: false,
+    upgradeError: null,
+    upgradeRequestId: null,
     error: null,
   },
   reducers: {
@@ -95,6 +131,48 @@ const gachaSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+
+      // Mục 9: Xử lý trạng thái nâng sao
+      .addCase(upgradeCardThunk.pending, (state, action) => {
+        state.isUpgrading = true;
+        state.upgradeError = null;
+        state.upgradeRequestId = action.meta.requestId;
+      })
+
+      .addCase(upgradeCardThunk.fulfilled, (state, action) => {
+        if (state.upgradeRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.isUpgrading = false;
+        state.upgradeRequestId = null;
+
+        const updatedCard = action.payload.card;
+        const { userId } = action.meta.arg;
+
+        if (
+          Number(state.inventoryUserId) === Number(userId) &&
+          updatedCard
+        ) {
+          state.inventory = state.inventory.map((card) =>
+            Number(card.id) === Number(updatedCard.id)
+              ? { ...card, ...updatedCard }
+              : card
+          );
+        }
+      })
+
+      .addCase(upgradeCardThunk.rejected, (state, action) => {
+        if (state.upgradeRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.isUpgrading = false;
+        state.upgradeRequestId = null;
+        state.upgradeError =
+          action.payload || 'Không thể nâng cấp nhân vật.';
+      })
+
       .addCase(fetchGachaBannersThunk.pending, (state) => {
         state.isBannersLoading = true;
         state.bannersError = null;
