@@ -160,7 +160,7 @@ export const TUTORIAL_STEPS = [
     kicker: 'BƯỚC 14 // HỒ SƠ THÀNH TỰU',
     title: 'SƯU TẦM MỐC & MỞ HỘP TIẾP TẾ',
     description:
-      'Vào mục THÀNH TỰU trên thanh điều hướng để theo dõi tiến độ sưu tầm và nâng sao nhân vật hiếm (Epic, Legendary, Secret). Hoàn thành các mốc để nhận và mở Hộp Quà (từ Hộp Đồng đến Hộp Thần Thoại) chứa lượng lớn Gems và thẻ nhân vật.',
+      'Mở mục THÀNH TỰU trong Kho Thẻ Bài để theo dõi tiến độ sưu tầm và nâng sao nhân vật hiếm (Epic, Legendary, Secret). Hoàn thành các mốc để nhận và mở Hộp Quà (từ Hộp Đồng đến Hộp Thần Thoại) chứa Gems và thẻ nhân vật.',
     interactive: false,
   },
   {

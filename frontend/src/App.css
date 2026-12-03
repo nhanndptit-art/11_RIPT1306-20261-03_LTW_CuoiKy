@@ -58,17 +58,6 @@ a {
   touch-action: manipulation;
 }
 
-:where([role='dialog'], dialog),
-:where([role='dialog'], dialog) * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-:where([role='dialog'], dialog)::-webkit-scrollbar,
-:where([role='dialog'], dialog) *::-webkit-scrollbar {
-  display: none;
-}
-
 .cyber-app-shell {
   min-height: 100vh;
   min-height: 100dvh;
@@ -150,5 +139,16 @@ a {
 }
 
 ::-webkit-scrollbar-button {
+  display: none;
+}
+
+:where([role='dialog'], dialog),
+:where([role='dialog'], dialog) * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+:where([role='dialog'], dialog)::-webkit-scrollbar,
+:where([role='dialog'], dialog) *::-webkit-scrollbar {
   display: none;
 }
