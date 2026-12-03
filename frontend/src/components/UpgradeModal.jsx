@@ -95,6 +95,21 @@ const UpgradeModal = ({
           onClose();
         }
       }}
+      onClick={(event) => {
+        const dialog = dialogRef.current;
+        if (!dialog || event.target !== dialog) return;
+
+        const bounds = dialog.getBoundingClientRect();
+        const clickedOutside =
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom;
+
+        if (clickedOutside && !isUpgrading && !requestLock.current) {
+          onClose();
+        }
+      }}
     >
       <div className="upgrade-modal-header">
         <h2 id="upgrade-modal-title">

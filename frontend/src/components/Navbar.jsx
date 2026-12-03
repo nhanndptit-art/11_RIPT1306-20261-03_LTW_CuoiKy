@@ -52,15 +52,6 @@ const Navbar = () => {
             >
               KHO THẺ BÀI
             </NavLink>
-
-            <NavLink
-              to="/achievements"
-              className={({ isActive }) =>
-                isActive ? 'cyber-nav-item active' : 'cyber-nav-item'
-              }
-            >
-              THÀNH TỰU
-            </NavLink>
           </nav>
         )}
 
