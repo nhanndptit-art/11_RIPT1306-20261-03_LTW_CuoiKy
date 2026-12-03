@@ -28,7 +28,10 @@ const UserLayout = () => {
   const { pathname } = useLocation();
   const isBossSection = pathname.startsWith('/bosses');
   const isPityHiddenSection =
-    pathname.startsWith('/gacha') || pathname.startsWith('/inventory') || isBossSection;
+    pathname.startsWith('/gacha') ||
+    pathname.startsWith('/inventory') ||
+    pathname.startsWith('/achievements') ||
+    isBossSection;
   const [staminaClock, setStaminaClock] = useState(Date.now());
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
