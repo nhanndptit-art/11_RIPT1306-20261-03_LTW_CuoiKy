@@ -63,17 +63,17 @@ export const ACHIEVEMENTS = [
 
 export const CHEST_RATES = {
   Bronze: {
-    Common: 60,
-    Rare: 30,
-    Epic: 9,
-    Legendary: 1,
+    Common: 600,
+    Rare: 300,
+    Epic: 95,
+    Legendary: 5,
   },
 
   Silver: {
     Common: 45,
     Rare: 35,
-    Epic: 17,
-    Legendary: 3,
+    Epic: 19,
+    Legendary: 1,
   },
 
   Gold: {
