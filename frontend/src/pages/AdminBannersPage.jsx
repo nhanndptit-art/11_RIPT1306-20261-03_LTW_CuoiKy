@@ -380,23 +380,27 @@ const AdminBannersPage = () => {
                     </select>
                   </BannerField>
                   <BannerField id="banner-description" label="Mô tả" wide><textarea id="banner-description" name="description" rows="3" value={draft.description} onChange={handleDraftChange} /></BannerField>
-                  <BannerField id="banner-cost" label="Giá mỗi lượt"><input id="banner-cost" name="cost_per_roll" type="number" min="1" step="1" value={draft.cost_per_roll} onChange={handleDraftChange} required /></BannerField>
+                  {!editingBanner && (
+                    <>
+                      <BannerField id="banner-cost" label="Giá mỗi lượt"><input id="banner-cost" name="cost_per_roll" type="number" min="1" step="1" value={draft.cost_per_roll} onChange={handleDraftChange} required /></BannerField>
+                      <BannerField id="banner-soft-pity" label="Bắt đầu soft pity"><input id="banner-soft-pity" name="soft_pity_start" type="number" min="0" step="1" value={draft.soft_pity_start} onChange={handleDraftChange} required /></BannerField>
+                      <BannerField id="banner-hard-pity" label="Hard pity"><input id="banner-hard-pity" name="hard_pity_limit" type="number" min="1" step="1" value={draft.hard_pity_limit} onChange={handleDraftChange} required /></BannerField>
+                      <BannerField id="banner-epic-pity" label="Epic pity"><input id="banner-epic-pity" name="epic_pity_limit" type="number" min="0" step="1" value={draft.epic_pity_limit} onChange={handleDraftChange} required /></BannerField>
+                      <BannerField id="banner-max-rolls" label="Giới hạn lượt / người"><input id="banner-max-rolls" name="max_rolls_per_user" type="number" min="1" step="1" value={draft.max_rolls_per_user} onChange={handleDraftChange} placeholder="Không giới hạn" /></BannerField>
+                      <BannerField id="banner-rate-up" label="Tỉ lệ rate-up (%)"><input id="banner-rate-up" name="rate_up_chance" type="number" min="0" max="100" step="0.01" value={draft.rate_up_chance} onChange={handleDraftChange} required /></BannerField>
+                      {[
+                        ['rate_legendary', 'Tỉ lệ Legendary (%)'],
+                        ['rate_epic', 'Tỉ lệ Epic (%)'],
+                        ['rate_rare', 'Tỉ lệ Rare (%)'],
+                        ['rate_common', 'Tỉ lệ Common (%)'],
+                      ].map(([name, label]) => (
+                        <BannerField key={name} id={`banner-${name}`} label={label}>
+                          <input id={`banner-${name}`} name={name} type="number" min="0" max="100" step="0.01" value={draft[name]} onChange={handleDraftChange} required />
+                        </BannerField>
+                      ))}
+                    </>
+                  )}
                   <BannerField id="banner-discount" label="Giảm giá (%)"><input id="banner-discount" name="discount_percent" type="number" min="0" max="100" step="1" value={draft.discount_percent} onChange={handleDraftChange} required /></BannerField>
-                  <BannerField id="banner-soft-pity" label="Bắt đầu soft pity"><input id="banner-soft-pity" name="soft_pity_start" type="number" min="0" step="1" value={draft.soft_pity_start} onChange={handleDraftChange} required /></BannerField>
-                  <BannerField id="banner-hard-pity" label="Hard pity"><input id="banner-hard-pity" name="hard_pity_limit" type="number" min="1" step="1" value={draft.hard_pity_limit} onChange={handleDraftChange} required /></BannerField>
-                  <BannerField id="banner-epic-pity" label="Epic pity"><input id="banner-epic-pity" name="epic_pity_limit" type="number" min="0" step="1" value={draft.epic_pity_limit} onChange={handleDraftChange} required /></BannerField>
-                  <BannerField id="banner-max-rolls" label="Giới hạn lượt / người"><input id="banner-max-rolls" name="max_rolls_per_user" type="number" min="1" step="1" value={draft.max_rolls_per_user} onChange={handleDraftChange} placeholder="Không giới hạn" /></BannerField>
-                  <BannerField id="banner-rate-up" label="Tỉ lệ rate-up (%)"><input id="banner-rate-up" name="rate_up_chance" type="number" min="0" max="100" step="0.01" value={draft.rate_up_chance} onChange={handleDraftChange} required /></BannerField>
-                  {[
-                    ['rate_legendary', 'Tỉ lệ Legendary (%)'],
-                    ['rate_epic', 'Tỉ lệ Epic (%)'],
-                    ['rate_rare', 'Tỉ lệ Rare (%)'],
-                    ['rate_common', 'Tỉ lệ Common (%)'],
-                  ].map(([name, label]) => (
-                    <BannerField key={name} id={`banner-${name}`} label={label}>
-                      <input id={`banner-${name}`} name={name} type="number" min="0" max="100" step="0.01" value={draft[name]} onChange={handleDraftChange} required />
-                    </BannerField>
-                  ))}
                   <BannerField id="banner-sort" label="Thứ tự hiển thị"><input id="banner-sort" name="sort_order" type="number" min="0" step="1" value={draft.sort_order} onChange={handleDraftChange} required /></BannerField>
                   <BannerField id="banner-status" label="Trạng thái">
                     <select id="banner-status" name="status" value={draft.status} onChange={handleDraftChange}>
@@ -415,7 +419,7 @@ const AdminBannersPage = () => {
 
                 <fieldset className="admin-banner-pool">
                   <legend>POOL THẺ TRIỆU HỒI</legend>
-                  <p>Chọn các thẻ có thể xuất hiện. Rate-up chỉ áp dụng cho Legendary; bỏ trống trọng số để dùng weight của thẻ.</p>
+                  <p>Chọn các thẻ có thể xuất hiện trong banner. RATE-UP đánh dấu Legendary thuộc nhóm thẻ nổi bật; khi ra Legendary, nhóm này được chọn theo tỉ lệ rate-up của banner. Nếu trượt rate-up, lượt Legendary kế tiếp sẽ được bảo đảm rate-up.</p>
                   {selectableCards.length === 0 && <p className="admin-banner-empty-pool">Chưa có thẻ phù hợp để thêm vào pool.</p>}
                   <div className="admin-banner-pool-list">
                     {selectableCards.map((card) => {
@@ -429,11 +433,11 @@ const AdminBannersPage = () => {
                           {selected && (
                             <div className="admin-banner-pool-options">
                               {card.rarity === 'Legendary' && (
-                                <label><input type="checkbox" checked={selected.is_rate_up} onChange={(event) => updatePoolCard(Number(card.id), 'is_rate_up', event.target.checked)} /> RATE-UP</label>
+                                <label className="admin-banner-rate-up-control">
+                                  <span><input type="checkbox" checked={selected.is_rate_up} onChange={(event) => updatePoolCard(Number(card.id), 'is_rate_up', event.target.checked)} /> RATE-UP</span>
+                                  <small>Đánh dấu thẻ thuộc nhóm nổi bật của banner.</small>
+                                </label>
                               )}
-                              <label>WEIGHT
-                                <input type="number" min="1" step="1" value={selected.weight_override} placeholder={String(card.weight || 'mặc định')} onChange={(event) => updatePoolCard(Number(card.id), 'weight_override', event.target.value)} />
-                              </label>
                             </div>
                           )}
                         </div>
