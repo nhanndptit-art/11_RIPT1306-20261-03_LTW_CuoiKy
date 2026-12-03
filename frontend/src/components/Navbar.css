@@ -118,13 +118,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  min-width: 92px;
+  width: 118px;
+  min-width: 118px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.telemetry-chip:nth-child(2) {
-  min-width: 118px;
+.telemetry-chip--resource {
+  width: 180px;
+  min-width: 180px;
+  padding: 8px 12px;
+  font-size: 1rem;
+}
+
+.telemetry-chip--resource .telemetry-label {
+  flex-shrink: 0;
 }
 
 .telemetry-label {

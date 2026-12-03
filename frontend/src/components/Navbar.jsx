@@ -58,13 +58,13 @@ const Navbar = () => {
         <div className="cyber-navbar-actions">
           {user && (
             <div className="user-telemetry-bar">
-              <div className="telemetry-chip">
+              <div className="telemetry-chip telemetry-chip--resource">
                 <span className="telemetry-label">{isBossSection ? 'STA:' : 'PITY:'}</span>
                 <span className={isBossSection ? 'telemetry-value stamina-highlight' : 'telemetry-value pity-highlight'}>
                   {isBossSection ? `${user.stamina ?? 0}/100` : `${user.pity_count}/90`}
                 </span>
               </div>
-              <div className="telemetry-chip">
+              <div className="telemetry-chip telemetry-chip--resource">
                 <span className="telemetry-label">GEMS:</span>
                 <span className="telemetry-value gem-highlight">
                   {formatGems(user.gems)}

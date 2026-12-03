@@ -638,11 +638,6 @@ const GachaPage = () => {
                             <span className="history-card-rarity">{card.rarity}</span>
                             <span className="history-card-name">{card.name}</span>
                             <span className="history-card-pity">PITY {card.pity_at_pull}</span>
-                            <span className="history-flags-group">
-                              {card.was_guaranteed && (
-                                <span className="history-pity-flag is-guaranteed">BẢO HIỂM 100%</span>
-                              )}
-                            </span>
                           </div>
                         ))}
                       </div>

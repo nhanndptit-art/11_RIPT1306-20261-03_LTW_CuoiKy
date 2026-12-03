@@ -46,14 +46,14 @@ Trình duyệt
 | `backend/middleware/` | JWT/role/ownership guard và upload ảnh thẻ. |
 | `backend/config/db.js` | Cấu hình connection pool MySQL. |
 | `backend/jobs/`, `backend/utils/`, `backend/scripts/` | Dọn log định kỳ, hồi stamina và migration banner/expedition. |
-| `GACHA_LIVE_FEED_GUIDE.md` | Tài liệu chi tiết về ticker Legendary qua Socket.IO. |
-| `requiment.md` | Hướng dẫn cài đặt, cấu hình, migration và chạy/deploy. |
+| `../GACHA_LIVE_FEED_GUIDE.md` | Tài liệu chi tiết về ticker Legendary qua Socket.IO. |
+| `../requiment.md` | Hướng dẫn cài đặt, cấu hình, migration và chạy/deploy. |
 
 Hai ứng dụng có `package.json` riêng; cài dependency và chạy lệnh trong từng thư mục. Không có package script ở root.
 
 ## 4. Frontend: routes và trải nghiệm
 
-Các route được khai báo tại [`frontend/src/App.jsx`](frontend/src/App.jsx):
+Các route được khai báo tại [`frontend/src/App.jsx`](../frontend/src/App.jsx):
 
 | Nhóm | Route | Trang |
 |---|---|---|
@@ -67,29 +67,29 @@ Các route được khai báo tại [`frontend/src/App.jsx`](frontend/src/App.js
 
 ### Ngôn ngữ thiết kế và giao diện
 
-[`frontend/THEME_GUIDELINES.md`](frontend/THEME_GUIDELINES.md) mô tả phong cách industrial cyberpunk: nền tối/tương phản cao, góc vát hoặc vuông, đường viền kỹ thuật và màu neon. `ThemeContext` hỗ trợ dark/light, lưu lựa chọn trong `localStorage` (`cyber_theme`) và đặt `data-theme` trên document. Bộ chữ dự kiến gồm Chakra Petch cho tiêu đề, Plus Jakarta Sans cho nội dung và JetBrains Mono cho telemetry/số liệu. Một số component có xử lý accessibility như focus dialog, live region cho feed và tôn trọng reduced-motion.
+[`frontend/THEME_GUIDELINES.md`](../frontend/THEME_GUIDELINES.md) mô tả phong cách industrial cyberpunk: nền tối/tương phản cao, góc vát hoặc vuông, đường viền kỹ thuật và màu neon. `ThemeContext` hỗ trợ dark/light, lưu lựa chọn trong `localStorage` (`cyber_theme`) và đặt `data-theme` trên document. Bộ chữ dự kiến gồm Chakra Petch cho tiêu đề, Plus Jakarta Sans cho nội dung và JetBrains Mono cho telemetry/số liệu. Một số component có xử lý accessibility như focus dialog, live region cho feed và tôn trọng reduced-motion.
 
 ### Đăng nhập và trạng thái phiên
 
-- [`frontend/src/pages/AuthPage.jsx`](frontend/src/pages/AuthPage.jsx) gửi yêu cầu đăng ký/đăng nhập. Khi tài khoản bị khóa tạm thời, trang hiển thị đồng hồ đếm ngược và kiểm tra trạng thái khóa định kỳ. Giao diện quên mật khẩu hướng dẫn liên hệ admin, không có luồng reset password tự phục vụ.
-- [`frontend/src/store/authSlice.js`](frontend/src/store/authSlice.js) khôi phục `cyber_user` và `cyber_token` từ `localStorage`; cập nhật Gems, pity, tầng cao nhất và stamina thông qua `updateUserTelemetry`.
-- [`frontend/src/utils/apiClient.js`](frontend/src/utils/apiClient.js) tạo `authFetch`: thêm `Authorization: Bearer ...`, chuyển JSON thành request mặc định và phân tích lỗi API. HTTP 401 **hoặc 403** sẽ xóa phiên local và chuyển trình duyệt về `/login`.
-- Store ở [`frontend/src/store/index.js`](frontend/src/store/index.js) gồm ba slice: `auth`, `gacha`, `boss`.
+- [`frontend/src/pages/AuthPage.jsx`](../frontend/src/pages/AuthPage.jsx) gửi yêu cầu đăng ký/đăng nhập. Khi tài khoản bị khóa tạm thời, trang hiển thị đồng hồ đếm ngược và kiểm tra trạng thái khóa định kỳ. Giao diện quên mật khẩu hướng dẫn liên hệ admin, không có luồng reset password tự phục vụ.
+- [`frontend/src/store/authSlice.js`](../frontend/src/store/authSlice.js) khôi phục `cyber_user` và `cyber_token` từ `localStorage`; cập nhật Gems, pity, tầng cao nhất và stamina thông qua `updateUserTelemetry`.
+- [`frontend/src/utils/apiClient.js`](../frontend/src/utils/apiClient.js) tạo `authFetch`: thêm `Authorization: Bearer ...`, chuyển JSON thành request mặc định và phân tích lỗi API. HTTP 401 **hoặc 403** sẽ xóa phiên local và chuyển trình duyệt về `/login`.
+- Store ở [`frontend/src/store/index.js`](../frontend/src/store/index.js) gồm ba slice: `auth`, `gacha`, `boss`.
 - Khi phiên có `must_change_password`, `ProtectedRoute` đưa người dùng tới `ChangePasswordPage`; trang gửi mật khẩu mới hai lần qua UI để backend xác nhận, sau đó lưu phiên/token mới và điều hướng về trang theo role.
 
 ### Gacha và kho thẻ
 
 - `GachaPage` tải banner từ backend, chọn banner còn mở, hiển thị tỷ lệ/pool/pity/tiến độ và cho phép quay x1 hoặc x10. Trạng thái rolling, banner đã đóng hoặc số lượt còn lại không đủ sẽ khóa thao tác. Frontend có thể cảnh báo Gems không đủ, nhưng backend mới là nơi quyết định giao dịch có hợp lệ hay không.
 - `BannerPoolModal` hiển thị pool theo rarity; lịch sử Gacha có phân trang và lọc banner. `gachaSlice.js` giữ banner, kết quả gần nhất, kho và history.
-- [`frontend/src/components/GachaLiveFeed.jsx`](frontend/src/components/GachaLiveFeed.jsx) lấy tối đa 10 lượt Legendary gần nhất qua HTTP rồi nghe `gacha:legendary-batch` qua Socket.IO. Feed gộp lịch sử với sự kiện mới theo ID lượt quay, giới hạn 10 mục và dọn request/socket khi component bị tháo khỏi trang. Ticker có nút tạm dừng và hỗ trợ reduced-motion.
+- [`frontend/src/components/GachaLiveFeed.jsx`](../frontend/src/components/GachaLiveFeed.jsx) lấy tối đa 10 lượt Legendary gần nhất qua HTTP rồi nghe `gacha:legendary-batch` qua Socket.IO. Feed gộp lịch sử với sự kiện mới theo ID lượt quay, giới hạn 10 mục và dọn request/socket khi component bị tháo khỏi trang. Ticker có nút tạm dừng và hỗ trợ reduced-motion.
 - `InventoryPage` tải inventory theo người dùng, lọc rarity và hiển thị số thẻ/số bản sao. Bộ lọc Secret chỉ xuất hiện khi inventory thực sự có thẻ Secret.
-- [`frontend/src/utils/cardImage.js`](frontend/src/utils/cardImage.js) giải quyết ảnh từ URL tuyệt đối, `/uploads/cards/...` của backend hoặc asset đã đóng gói cùng frontend.
+- [`frontend/src/utils/cardImage.js`](../frontend/src/utils/cardImage.js) giải quyết ảnh từ URL tuyệt đối, `/uploads/cards/...` của backend hoặc asset đã đóng gói cùng frontend.
 
 ### Boss, đội hình và expedition
 
 - `BossPage` tải tầng Boss và inventory. `BossFloorList` chọn tầng; `BossIntelPanel` trình bày hệ, yêu cầu ATK/DEF, chi phí stamina và cơ chế Boss.
 - `SquadBuilder` cung cấp bốn ô; `CardPickerModal` không cho chọn trùng thẻ. Đội được lưu theo cặp user/tầng trong localStorage (`cyber_boss_floor_squads_v1`).
-- [`frontend/src/hooks/useSquadProjection.js`](frontend/src/hooks/useSquadProjection.js) tính dự đoán chỉ số khi chọn đội; [`frontend/src/utils/squadOptimizer.js`](frontend/src/utils/squadOptimizer.js) tìm đội đề xuất. Khi inventory có hơn 20 ứng viên, optimizer rút gọn pool trước khi duyệt các tổ hợp; đây là tối ưu trải nghiệm, không phải xác nhận kết quả trận đấu từ client.
+- [`frontend/src/hooks/useSquadProjection.js`](../frontend/src/hooks/useSquadProjection.js) tính dự đoán chỉ số khi chọn đội; [`frontend/src/utils/squadOptimizer.js`](../frontend/src/utils/squadOptimizer.js) tìm đội đề xuất. Khi inventory có hơn 20 ứng viên, optimizer rút gọn pool trước khi duyệt các tổ hợp; đây là tối ưu trải nghiệm, không phải xác nhận kết quả trận đấu từ client.
 - Màn hình chiến đấu dùng `BattleLogConsole`, `BattleResultModal`; các thao tác battle vẫn gửi đội lên backend để kiểm tra sở hữu và tính kết quả.
 - `ExpeditionModal` cho chọn 1–100 lượt và gửi yêu cầu bắt đầu. Giao diện cập nhật thời gian theo chênh lệch giờ server; có thể claim khi kết thúc hoặc cancel và xem thưởng/hoàn stamina.
 
@@ -100,7 +100,7 @@ Các route được khai báo tại [`frontend/src/App.jsx`](frontend/src/App.js
 
 ## 5. Backend: API và các lớp bảo vệ
 
-API được mount dưới `/api` trong [`backend/routes/apiRoutes.js`](backend/routes/apiRoutes.js). Các endpoint chính:
+API được mount dưới `/api` trong [`backend/routes/apiRoutes.js`](../backend/routes/apiRoutes.js). Các endpoint chính:
 
 | Method + path | Middleware / mục đích | Hàm xử lý |
 |---|---|---|
@@ -152,7 +152,7 @@ Backend yêu cầu username sau khi trim có ít nhất 3 ký tự, password kh�
 3. Backend chọn thẻ theo trọng số pool, áp dụng các quy tắc pity (Epic/Legendary, soft/hard pity, rate-up/guarantee), trừ Gems, cập nhật tiến độ/pity, cộng bản sao vào inventory và ghi batch vào lịch sử.
 4. Sau commit mới trả kết quả; nếu có Legendary, phát một sự kiện realtime cho cả batch. Roll nhiều Legendary trong một x10 vẫn là một batch với pity tại thời điểm nhận mỗi thẻ.
 
-Các thông tin banner/pool/pity không nên được xem là hằng số chỉ vì có giá trị mẫu trong theme/landing page; backend và database là nguồn thực thi chính. [`GACHA_LIVE_FEED_GUIDE.md`](GACHA_LIVE_FEED_GUIDE.md) mô tả thêm việc gộp lịch sử và socket, thứ tự timeline, cleanup effect và khả năng truy cập.
+Các thông tin banner/pool/pity không nên được xem là hằng số chỉ vì có giá trị mẫu trong theme/landing page; backend và database là nguồn thực thi chính. [`GACHA_LIVE_FEED_GUIDE.md`](../GACHA_LIVE_FEED_GUIDE.md) mô tả thêm việc gộp lịch sử và socket, thứ tự timeline, cleanup effect và khả năng truy cập.
 
 ### 6.3 Inventory
 
@@ -172,7 +172,7 @@ Các quy tắc dự đoán phía client nằm ở `useSquadProjection`; luật c
 
 ### 6.5 Stamina và expedition
 
-- [`backend/utils/stamina.js`](backend/utils/stamina.js) hồi **1 stamina mỗi 5 phút**, tối đa 100; phép tính dựa thời gian database. Nếu đang vượt 100 tạm thời thì không tự hạ mức đó.
+- [`backend/utils/stamina.js`](../backend/utils/stamina.js) hồi **1 stamina mỗi 5 phút**, tối đa 100; phép tính dựa thời gian database. Nếu đang vượt 100 tạm thời thì không tự hạ mức đó.
 - Chỉ tầng đã clear mới mở expedition; mỗi user tối đa một phiên active, tối đa 100 lượt, thời gian mặc định 60 giây/lượt.
 - Toàn bộ stamina của expedition bị trừ khi bắt đầu. Claim chỉ hợp lệ sau thời gian hoàn thành.
 - Cancel tính lượt đã hoàn tất theo thời gian thực tế: lượt hoàn tất được tính Gems; các lượt chưa chạy được hoàn stamina. Stamina hoàn lại có thể đưa người chơi vượt mức 100.
@@ -211,7 +211,7 @@ users 1 ── * pity/progress theo banner
 cards 1 ── * banner pool
 ```
 
-Schema dump là snapshot, không đảm bảo tương đương database production hiện tại. Các file SQL gốc/migration đang không có trong working tree tại thời điểm khảo sát; nếu cần dựng database mới, trước hết cần xác nhận/khôi phục đúng các migration tương ứng. `backend/scripts/migrateExpedition.js` đọc `database-migration-expedition.sql` ở root; migration banner và migration password-reset được script JS xử lý. Nên chạy migration theo đúng thứ tự trong hướng dẫn triển khai, không chạy lại thao tác `DROP TABLE` của schema dump trên database có dữ liệu thật.
+Schema dump là snapshot, không đảm bảo tương đương database production hiện tại. Các file SQL hiện được gom trong thư mục `../database/`; migration expedition vẫn cần được xác nhận/khôi phục theo đúng phiên bản. `backend/scripts/migrateExpedition.js` hiện đọc `database-migration-expedition.sql` ở root. Nên chạy migration theo đúng thứ tự trong hướng dẫn triển khai, không chạy lại thao tác `DROP TABLE` của schema dump trên database có dữ liệu thật.
 
 ## 8. Realtime, ảnh và tác vụ định kỳ
 
@@ -228,7 +228,7 @@ Schema dump là snapshot, không đảm bảo tương đương database producti
 
 ### Dọn lịch sử
 
-[`backend/jobs/gachaLogCleanup.js`](backend/jobs/gachaLogCleanup.js) dùng `node-cron` xóa log cũ hơn 31 ngày lúc 04:00 theo `Asia/Ho_Chi_Minh`. Job được khởi động cùng mỗi process backend; nếu deploy nhiều instance, mỗi instance có thể chạy cùng lịch.
+[`backend/jobs/gachaLogCleanup.js`](../backend/jobs/gachaLogCleanup.js) dùng `node-cron` xóa log cũ hơn 31 ngày lúc 04:00 theo `Asia/Ho_Chi_Minh`. Job được khởi động cùng mỗi process backend; nếu deploy nhiều instance, mỗi instance có thể chạy cùng lịch.
 
 ## 9. Ràng buộc và điểm cần lưu ý
 
@@ -246,7 +246,7 @@ Schema dump là snapshot, không đảm bảo tương đương database producti
 
 Yêu cầu: Node.js 18+, npm, MySQL 8+.
 
-1. Tạo database và chạy schema/migration theo hướng dẫn trong [`requiment.md`](requiment.md). Lưu ý các file SQL đang bị xóa khỏi working tree hiện tại như đã nêu ở đầu báo cáo.
+1. Tạo database và chạy schema/migration theo hướng dẫn trong [`requiment.md`](../requiment.md). Các file SQL có trong repository được lưu dưới `database/`.
 2. Sao chép `backend/.env.example` thành `backend/.env`; điền `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`. Production đặt `JWT_SECRET`, `FRONTEND_URL` (origin frontend, không có slash cuối) và đủ ba biến Cloudinary.
 3. Tại `backend`: `npm install`, sau đó `npm run dev`. Server mặc định là `http://localhost:5000`; health check là `/api/health`. Dùng `npm start` để chạy không watch.
 4. Sao chép `frontend/.env.example` thành `frontend/.env`; local đặt `VITE_API_BASE_URL=http://localhost:5000/api`.
@@ -254,7 +254,7 @@ Yêu cầu: Node.js 18+, npm, MySQL 8+.
 6. Production frontend cần build với `VITE_API_BASE_URL` trỏ đến API backend, ví dụ `https://btl-ltw-ck-backend.onrender.com/api`; Socket.IO host được suy ra từ URL này.
 7. Build frontend: `npm run build`; xem thử build bằng `npm run preview`. Backend chạy bằng `npm start`.
 
-Để bật luồng reset mật khẩu, chạy `npm run migrate:password-reset` trong `backend` trước khi deploy phiên bản backend mới. Admin dùng `npm run admin:reset-password` trong terminal tương tác để xác minh admin, chọn tài khoản và nhận mật khẩu tạm; hướng dẫn đầy đủ nằm ở `requiment.md`.
+Để bật luồng reset mật khẩu, chạy `npm run migrate:password-reset` trong `backend` trước khi deploy phiên bản backend mới. Admin dùng `npm run admin:reset-password` trong terminal tương tác để xác minh admin, chọn tài khoản và nhận mật khẩu tạm; hướng dẫn đầy đủ nằm ở [`requiment.md`](../requiment.md).
 
 Không commit `.env`, mật khẩu DB, JWT secret hay thông tin Cloudinary. CORS được áp dụng cho Express và Socket.IO; `FRONTEND_URL` có thể chứa nhiều origin phân cách bằng dấu phẩy.
 

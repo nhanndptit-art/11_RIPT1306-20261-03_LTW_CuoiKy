@@ -181,7 +181,7 @@ export const getAdminBanners = async (_req, res) => {
 export const getAdminBannerOptions = async (_req, res) => {
   try {
     const [cards] = await pool.execute(
-      `SELECT id, name, title, rarity, image_url, is_active, weight
+      `SELECT id, name, title, rarity, image_url, is_active
        FROM cards
        ORDER BY FIELD(rarity, 'Legendary', 'Epic', 'Rare', 'Common', 'Secret'), name`
     );

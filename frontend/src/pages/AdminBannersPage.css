@@ -426,14 +426,21 @@
   gap: 0.35rem;
 }
 
-.admin-banner-pool-options label:last-child input {
-  box-sizing: border-box;
-  width: 90px;
-  min-height: 34px;
-  padding: 0.3rem;
-  border: 1px solid var(--border-dim);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+.admin-banner-pool-options .admin-banner-rate-up-control {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.admin-banner-rate-up-control > span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-banner-rate-up-control small {
+  max-width: 230px;
+  line-height: 1.4;
 }
 
 .admin-banner-form-actions {
