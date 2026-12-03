@@ -343,6 +343,204 @@
     font-size: 0.95rem;
   }
 }
+/* Tối ưu chiều cao cho Laptop màn hình thấp (720p - 768p) */
+@media (max-height: 780px) and (min-height: 541px) {
+  .upgrade-modal {
+    max-height: calc(100dvh - 24px);
+    padding: 18px 20px;
+  }
+
+  .upgrade-modal-header {
+    padding-bottom: 10px;
+  }
+
+  .upgrade-character {
+    margin: 12px 0;
+    gap: 14px;
+  }
+
+  .upgrade-character-image {
+    width: 96px;
+  }
+
+  .upgrade-star-preview {
+    padding: 10px;
+    margin: 10px 0;
+    font-size: 1.35rem;
+  }
+
+  .upgrade-stat-box {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .upgrade-rate-section,
+  .upgrade-materials {
+    margin: 12px 0;
+  }
+
+  .upgrade-materials {
+    padding: 12px;
+  }
+
+  .upgrade-info-row {
+    margin-bottom: 8px;
+  }
+
+  .upgrade-warning {
+    margin: 8px 0;
+  }
+
+  .upgrade-confirm-btn {
+    padding: 11px 10px;
+    margin-top: 8px;
+  }
+}
+
+/* === RESPONSIVE: MOBILE XOAY NGANG (2 CỘT TRÁI/PHẢI GỌN TRONG 1 MÀN HÌNH) === */
+@media (orientation: landscape) and (max-height: 540px) {
+  .upgrade-modal {
+    width: min(740px, calc(100vw - 24px));
+    max-height: calc(100dvh - 16px);
+    padding: 12px 16px;
+  }
+
+  .upgrade-modal-header {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .upgrade-modal-header h2 {
+    font-size: 0.92rem;
+  }
+
+  .upgrade-close-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .upgrade-modal-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .upgrade-col-left,
+  .upgrade-col-right {
+    min-width: 0;
+  }
+
+  .upgrade-character {
+    margin: 0 0 10px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .upgrade-character-image {
+    width: 78px;
+    flex-shrink: 0;
+  }
+
+  .upgrade-character-info h3 {
+    font-size: 1rem;
+    margin: 3px 0;
+  }
+
+  .upgrade-character-info p {
+    font-size: 0.72rem;
+    margin: 2px 0;
+  }
+
+  .upgrade-rarity {
+    font-size: 0.64rem;
+  }
+
+  .upgrade-stars {
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    margin: 5px 0;
+  }
+
+  .upgrade-star-preview {
+    margin: 0;
+    padding: 8px 10px;
+    gap: 14px;
+    font-size: 1.15rem;
+  }
+
+  .upgrade-stat-grid {
+    gap: 8px;
+  }
+
+  .upgrade-stat-box {
+    padding: 7px 10px;
+    gap: 2px;
+  }
+
+  .upgrade-stat-box span {
+    font-size: 0.68rem;
+  }
+
+  .upgrade-stat-box strong {
+    font-size: 0.88rem;
+  }
+
+  .upgrade-stat-box small {
+    font-size: 0.72rem;
+  }
+
+  .upgrade-rate-section {
+    margin: 8px 0;
+  }
+
+  .upgrade-info-row {
+    margin-bottom: 5px;
+    font-size: 0.74rem;
+  }
+
+  .upgrade-rate-value {
+    font-size: 1rem;
+  }
+
+  .upgrade-rate-track {
+    height: 6px;
+  }
+
+  .upgrade-materials {
+    margin: 8px 0;
+    padding: 8px 10px;
+  }
+
+  .upgrade-warning {
+    margin: 6px 0;
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  .upgrade-confirm-btn {
+    margin-top: 6px;
+    padding: 9px 10px;
+    font-size: 0.8rem;
+  }
+
+  .upgrade-result {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+
+  .upgrade-result h3 {
+    font-size: 0.82rem;
+    margin-bottom: 3px;
+  }
+
+  .upgrade-result p {
+    font-size: 0.72rem;
+    margin-top: 2px;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .upgrade-result {

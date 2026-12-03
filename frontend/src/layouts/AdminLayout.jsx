@@ -175,6 +175,7 @@ const AdminLayout = () => {
             </NavLink>
             <NavLink
               to="/admin/banners"
+              onClick={() => setIsDrawerOpen(false)}
               className={({ isActive }) =>
                 isActive ? 'cyber-nav-item active' : 'cyber-nav-item'
               }
