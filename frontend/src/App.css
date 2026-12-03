@@ -46,6 +46,17 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+:where([role='dialog'], dialog),
+:where([role='dialog'], dialog) * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+:where([role='dialog'], dialog)::-webkit-scrollbar,
+:where([role='dialog'], dialog) *::-webkit-scrollbar {
+  display: none;
+}
+
 .cyber-app-shell {
   min-height: 100vh;
   display: flex;

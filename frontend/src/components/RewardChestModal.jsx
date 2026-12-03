@@ -74,7 +74,12 @@ const RewardChestModal = ({ rewards, onClose }) => {
   };
 
   return (
-    <div className="reward-chest-overlay">
+    <div
+      className="reward-chest-overlay"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
 
       <section
         ref={dialogRef}

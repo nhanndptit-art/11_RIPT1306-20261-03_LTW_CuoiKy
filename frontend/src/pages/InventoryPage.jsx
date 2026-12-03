@@ -7,6 +7,7 @@ import {
   fetchInventoryThunk,
   upgradeCardThunk,
 } from '../store/gachaSlice.js';
+import { fetchAchievementsThunk } from '../store/achievementSlice.js';
 
 import CardItem from '../components/CardItem.jsx';
 import UpgradeModal from '../components/UpgradeModal.jsx';
@@ -32,6 +33,7 @@ const InventoryPage = () => {
     inventoryUserId,
     isUpgrading,
   } = useSelector((state) => state.gacha);
+  const { achievements } = useSelector((state) => state.achievement);
 
   const [selectedRarity, setSelectedRarity] = useState('ALL');
 
@@ -53,6 +55,7 @@ const InventoryPage = () => {
   useEffect(() => {
     if (user?.id) {
       dispatch(fetchInventoryThunk(user.id));
+      dispatch(fetchAchievementsThunk());
     }
   }, [dispatch, user?.id]);
 
@@ -116,6 +119,9 @@ const InventoryPage = () => {
     (sum, item) => sum + Number(item.quantity),
     0
   );
+  const claimableAchievements = achievements.filter(
+    (item) => item.status === 'available'
+  ).length;
 
   return (
     <section className="inventory-page">
@@ -131,6 +137,19 @@ const InventoryPage = () => {
             <strong>{totalOwnedCopies}</strong> thẻ bài đã giải mã
           </p>
         </div>
+
+        <Link
+          to="/achievements"
+          className="inventory-achievements-link"
+          aria-label={`Thành tựu${claimableAchievements > 0 ? `, ${claimableAchievements} thành tựu có thể nhận` : ''}`}
+        >
+          <span>THÀNH TỰU</span>
+          {claimableAchievements > 0 && (
+            <span className="inventory-achievements-badge" aria-hidden="true">
+              {claimableAchievements}
+            </span>
+          )}
+        </Link>
 
         <div className="rarity-filter-group">
           {rarityFilters.map((rarity) => (
