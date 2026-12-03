@@ -3512,3 +3512,53 @@
     font-size: 0.76rem;
   }
 }
+/* ============================================================================
+   LIGHT THEME OVERRIDES FOR BOSS FLOOR LIST & BANNER (HƯỚNG 2)
+   ============================================================================ */
+[data-theme='light'] .floor-item {
+  background: rgba(24, 28, 42, 0.78);
+  border-color: rgba(13, 16, 23, 0.18);
+  color: #ffffff;
+}
+
+[data-theme='light'] .floor-bg-img {
+  opacity: 0.62;
+}
+
+[data-theme='light'] .floor-item:hover:not(.floor-locked) .floor-bg-img,
+[data-theme='light'] .floor-item.active .floor-bg-img {
+  opacity: 0.82;
+}
+
+[data-theme='light'] .floor-bg-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(12, 16, 28, 0.82) 0%,
+    rgba(12, 16, 28, 0.52) 52%,
+    rgba(12, 16, 28, 0.14) 100%
+  );
+}
+
+[data-theme='light'] .floor-item.active .floor-bg-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 28, 40, 0.84) 0%,
+    rgba(8, 28, 40, 0.5) 56%,
+    rgba(0, 240, 255, 0.12) 100%
+  );
+}
+
+[data-theme='light'] .floor-name {
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme='light'] .floor-index-label {
+  color: #cbd5e1;
+}
+
+[data-theme='light'] .floor-element-tag {
+  color: #7eeeff;
+  background: rgba(8, 14, 26, 0.68);
+  border-color: rgba(126, 238, 255, 0.35);
+}

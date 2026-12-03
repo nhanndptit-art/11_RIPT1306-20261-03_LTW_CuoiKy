@@ -1440,3 +1440,101 @@
     height: 44px;
   }
 }
+
+[data-theme='light'] .banner-showcase {
+  background: var(--bg-secondary);
+  border-color: var(--border-dim);
+  box-shadow: none;
+  color: var(--text-primary);
+}
+
+[data-theme='light'] .banner-showcase-content {
+  max-width: 58%;
+}
+
+[data-theme='light'] .banner-showcase .banner-main-title {
+  color: var(--text-primary);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+}
+
+[data-theme='light'] .banner-showcase .banner-subtitle,
+[data-theme='light'] .banner-showcase .banner-featured-unit {
+  color: var(--text-secondary);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
+}
+
+[data-theme='light'] .banner-showcase .prob-chip {
+  color: var(--text-primary);
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='light'] .banner-showcase .probability-strip {
+  border-top-color: var(--border-dim);
+}
+
+[data-theme='light'] .banner-showcase .banner-meta-line {
+  color: var(--accent-cyber);
+  text-shadow: none;
+}
+
+[data-theme='light'] .banner-showcase .banner-element-chip {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--accent-cyber);
+  border-color: var(--border-dim);
+}
+
+[data-theme='light'] .banner-showcase .banner-stat-chip {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-secondary);
+  border-color: var(--border-dim);
+}
+
+[data-theme='light'] .banner-showcase .pool-detail-btn {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--accent-cyber);
+  border-color: var(--accent-cyber);
+}
+
+[data-theme='light'] .banner-showcase .pool-detail-btn:hover {
+  background: var(--accent-cyber);
+  color: #ffffff;
+}
+
+[data-theme='light'] .banner-featured-art {
+  width: 56%;
+  opacity: 1;
+}
+
+[data-theme='light'] .banner-featured-art img {
+  opacity: 1;
+}
+
+[data-theme='light'] .banner-art-vignette {
+  background: linear-gradient(
+    90deg,
+    var(--bg-secondary) 0%,
+    rgba(255, 255, 255, 0.92) 22%,
+    rgba(255, 255, 255, 0.45) 42%,
+    rgba(255, 255, 255, 0.08) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+@media (max-width: 720px) {
+  [data-theme='light'] .banner-showcase-content {
+    max-width: 100%;
+  }
+
+  [data-theme='light'] .banner-featured-art {
+    width: 100%;
+    opacity: 0.4;
+  }
+
+  [data-theme='light'] .banner-art-vignette {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.65) 100%
+    );
+  }
+}
