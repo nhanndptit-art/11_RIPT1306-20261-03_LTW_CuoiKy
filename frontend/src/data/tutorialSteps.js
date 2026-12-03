@@ -143,14 +143,34 @@ export const TUTORIAL_STEPS = [
     actionHint: 'Bấm nút KHIÊU CHIẾN để thực chiến với Boss Tầng 01',
     interactive: true,
   },
-  {
+ {
     step: 12,
+    route: '/inventory',
+    selector: '[data-tutorial="card-upgrade-ready"], [data-tutorial="card-upgrade-btn"], .inventory-grid',
+    kicker: 'BƯỚC 13 // NÂNG SAO NHÂN VẬT',
+    title: 'GHÉP THẺ ĐỘT PHÁ CẤP SAO',
+    description:
+      'Khi sở hữu thẻ trùng lặp trong Kho Thẻ Bài, hãy bấm nút NÂNG CẤP để ghép thẻ từ 1★ lên tối đa 5★, gia tăng mạnh chỉ số ATK và DEF. Lưu ý: nâng cấp thất bại vẫn tiêu hao nguyên liệu nhưng không làm tụt cấp sao.',
+    interactive: false,
+  },
+  {
+    step: 13,
+    route: '/achievements',
+    selector: '.achievement-summary, .achievement-page',
+    kicker: 'BƯỚC 14 // HỒ SƠ THÀNH TỰU',
+    title: 'SƯU TẦM MỐC & MỞ HỘP TIẾP TẾ',
+    description:
+      'Vào mục THÀNH TỰU trên thanh điều hướng để theo dõi tiến độ sưu tầm và nâng sao nhân vật hiếm (Epic, Legendary, Secret). Hoàn thành các mốc để nhận và mở Hộp Quà (từ Hộp Đồng đến Hộp Thần Thoại) chứa lượng lớn Gems và thẻ nhân vật.',
+    interactive: false,
+  },
+  {
+    step: 14,
     route: null,
     selector: '[data-tutorial="tutorial-replay-btn"]',
     kicker: 'HOÀN TẤT // SẴN SÀNG TÁC CHIẾN',
     title: 'HOÀN THÀNH HƯỚNG DẪN TÂN THỦ',
     description:
-      'Tuyệt vời! Bạn đã nắm trọn vòng lặp Triệu Hồi → Kho Thẻ Bài → Tháp Boss & Viễn Chinh. Bất cứ lúc nào cần xem lại hướng dẫn, chỉ cần bấm nút [?] trên thanh điều hướng này.',
+      'Tuyệt vời! Bạn đã nắm trọn vòng lặp Triệu Hồi → Kho Thẻ & Nâng Sao → Tháp Boss & Viễn Chinh → Thành Tựu. Bất cứ lúc nào cần xem lại hướng dẫn, chỉ cần bấm nút [?] trên thanh điều hướng này.',
     interactive: false,
     isFinal: true,
   },

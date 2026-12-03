@@ -120,6 +120,13 @@ const CardItem = ({
         {showUpgrade && (
           <button
             type="button"
+            data-tutorial={
+              isSupported && !isMaxStar
+                ? canUpgrade
+                  ? 'card-upgrade-ready'
+                  : 'card-upgrade-btn'
+                : undefined
+            }
             className={`card-upgrade-btn ${
               canUpgrade ? 'upgrade-ready' : ''
             }`}

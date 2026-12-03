@@ -16,7 +16,19 @@ import './TutorialOverlay.css';
 const SPOTLIGHT_PADDING = 8;
 const VIEWPORT_MARGIN = 12;
 const POPOVER_GAP = 16;
+const findTargetElement = (selector) => {
+  if (!selector) return null;
+  const parts = selector
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
 
+  for (const part of parts) {
+    const found = document.querySelector(part);
+    if (found) return found;
+  }
+  return null;
+};
 const computePopoverStyle = (rect, size) => {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -108,6 +120,7 @@ const TutorialOverlay = () => {
   const wasBattlingRef = useRef(false);
   const lastScrolledStepRef = useRef(-1);
   const autoAdvancedStepRef = useRef(null);
+  const scrolledTargetRef = useRef(null);
 
   const isInteractiveMode = mode === 'interactive';
   const stepConfig = TUTORIAL_STEPS[currentStep] || null;
@@ -324,6 +337,7 @@ const TutorialOverlay = () => {
     }
 
     let frameId = null;
+    scrolledTargetRef.current = null;
 
     const measureTarget = () => {
       // Nếu đang ở Bước 8 mà cửa sổ Chọn Thẻ đã mở -> tự chuyển sang Bước 9 khoanh sáng thẻ đầu tiên
@@ -338,18 +352,13 @@ const TutorialOverlay = () => {
         return;
       }
 
-      const element = document.querySelector(stepConfig.selector);
+      const element = findTargetElement(stepConfig.selector);
       if (!element) {
         setTargetRect(null);
         return;
       }
 
-      if (lastScrolledStepRef.current !== currentStep) {
-        lastScrolledStepRef.current = currentStep;
-        element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      }
-
-      const raw = element.getBoundingClientRect();
+      let raw = element.getBoundingClientRect();
       if (
         (raw.width === 0 && raw.height === 0) ||
         raw.right <= 0 ||
@@ -357,6 +366,20 @@ const TutorialOverlay = () => {
       ) {
         setTargetRect(null);
         return;
+      }
+
+      // Nếu mục tiêu bị khuất phía trên hoặc dưới mép màn hình -> cuộn vào giữa ngay lập tức
+      const outOfVerticalView =
+        raw.top < 12 || raw.bottom > window.innerHeight - 12;
+
+      if (outOfVerticalView && scrolledTargetRef.current !== element) {
+        scrolledTargetRef.current = element;
+        element.scrollIntoView({
+          behavior: 'auto',
+          block: 'center',
+          inline: 'nearest',
+        });
+        raw = element.getBoundingClientRect();
       }
 
       const top = Math.max(0, raw.top - SPOTLIGHT_PADDING);

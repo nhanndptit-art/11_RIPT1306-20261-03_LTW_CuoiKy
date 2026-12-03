@@ -15,7 +15,7 @@ import TutorialOverlay from '../components/TutorialOverlay.jsx';
 import '../components/Navbar.css';
 
 const MOBILE_LANDSCAPE_QUERY = '(orientation: landscape) and (max-height: 540px)';
-const TUTORIAL_NAV_STEPS = new Set([0, 4, 6, 12]);
+const TUTORIAL_NAV_STEPS = new Set([0, 4, 6, 14]);
 
 const UserLayout = () => {
   const { user } = useSelector((state) => state.auth);
@@ -213,6 +213,7 @@ const UserLayout = () => {
             </NavLink>
             <NavLink
               to="/achievements"
+              data-tutorial="nav-achievements"
               onClick={() => setIsMobileNavOpen(false)}
               className={({ isActive }) =>
                 isActive ? 'cyber-nav-item active' : 'cyber-nav-item'

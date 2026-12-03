@@ -2,7 +2,7 @@
 import pool from '../config/db.js';
 
 const VALID_STATUSES = new Set(['IN_PROGRESS', 'COMPLETED', 'SKIPPED']);
-const MAX_TUTORIAL_STEP = 12;
+const MAX_TUTORIAL_STEP = 14;
 
 export const getTutorialState = async (req, res) => {
   try {
