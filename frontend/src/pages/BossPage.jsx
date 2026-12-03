@@ -22,6 +22,9 @@ import BattleLogConsole from '../components/BattleLogConsole';
 import BattleResultModal from '../components/BattleResultModal';
 import { ExpeditionRewardModal, ExpeditionToast } from '../components/ExpeditionPopup';
 
+const BOSS_DRAWER_MEDIA_QUERY =
+  '(max-width: 1024px), (orientation: landscape) and (max-height: 540px)';
+
 const formatCountdown = (ms) => {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
   const hours = Math.floor(totalSeconds / 3600);
@@ -152,6 +155,10 @@ const BossPage = () => {
 
   const { user } = useSelector((state) => state.auth);
   const {
+    isActive: isTutorialActive,
+    currentStep: tutorialStep,
+  } = useSelector((state) => state.tutorial);
+  const {
     bosses,
     isLoading,
     isBattling,
@@ -169,6 +176,7 @@ const BossPage = () => {
   const [ownedCards, setOwnedCards] = useState([]);
   const [isLoadingCards, setIsLoadingCards] = useState(true);
   const [inventoryError, setInventoryError] = useState(null);
+  const [isFloorDrawerOpen, setIsFloorDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (user?.id) {
@@ -218,7 +226,44 @@ const BossPage = () => {
 
   useEffect(() => {
     dispatch(clearBattleResult());
+    setIsFloorDrawerOpen(false);
   }, [floorNumber, dispatch]);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (!window.matchMedia(BOSS_DRAWER_MEDIA_QUERY).matches) return;
+
+    if (isTutorialActive && tutorialStep === 7) {
+      setIsFloorDrawerOpen(true);
+    }
+  }, [isTutorialActive, tutorialStep]);
+  useEffect(() => {
+    if (!isFloorDrawerOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setIsFloorDrawerOpen(false);
+    };
+
+    const mediaQuery = window.matchMedia(BOSS_DRAWER_MEDIA_QUERY);
+    const handleMediaChange = (event) => {
+      if (!event.matches) setIsFloorDrawerOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleMediaChange);
+    } else {
+      mediaQuery.addListener(handleMediaChange);
+    }
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener('change', handleMediaChange);
+      } else {
+        mediaQuery.removeListener(handleMediaChange);
+      }
+    };
+  }, [isFloorDrawerOpen]);
 
   const activeBoss = bosses.find((b) => b.floor_number === Number(floorNumber));
   const battledBoss = lastBattleMeta?.floorNumber
@@ -290,6 +335,21 @@ const BossPage = () => {
   return (
     <main className="boss-page-container">
       <header className="boss-header">
+        <button
+          type="button"
+          className="boss-floor-drawer-btn"
+          onClick={() => setIsFloorDrawerOpen(true)}
+          aria-expanded={isFloorDrawerOpen}
+          aria-controls="boss-floor-drawer"
+        >
+          <span className="boss-drawer-btn-icon" aria-hidden="true">☰</span>
+          <span>
+            {activeBoss
+              ? `TẦNG ${String(activeBoss.floor_number).padStart(2, '0')} ▾`
+              : `CHỌN TẦNG (${bosses.length}) ▾`}
+          </span>
+        </button>
+
         <h1>
           THÁP BOSS{' '}
           {activeBoss ? `// TẦNG ${String(activeBoss.floor_number).padStart(2, '0')}` : ''}
@@ -302,9 +362,23 @@ const BossPage = () => {
         </p>
       )}
 
+      {isFloorDrawerOpen && (
+        <div
+          className="boss-drawer-backdrop"
+          onClick={() => setIsFloorDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <div className="boss-layout">
-        <aside className="boss-sidebar">
-          <BossFloorList />
+        <aside
+          id="boss-floor-drawer"
+          className={`boss-sidebar ${isFloorDrawerOpen ? 'is-drawer-open' : ''}`}
+        >
+          <BossFloorList
+            onSelectFloor={() => setIsFloorDrawerOpen(false)}
+            onCloseDrawer={() => setIsFloorDrawerOpen(false)}
+          />
         </aside>
 
         <section className="boss-main-area">
@@ -341,10 +415,17 @@ const BossPage = () => {
                 onCancel={handleCancelExpedition}
               />
 
-              <div className="cyber-panel" style={{ textAlign: 'center', marginTop: '24px' }}>
+              <div className="cyber-panel boss-empty-panel">
                 <h2 style={{ color: '#aaa' }}>
-                  HÃY CHỌN MỘT TẦNG BÊN TRÁI ĐỂ XEM THÔNG TIN
+                  HÃY CHỌN MỘT TẦNG ĐỂ XEM THÔNG TIN BOSS
                 </h2>
+                <button
+                  type="button"
+                  className="boss-empty-open-drawer-btn"
+                  onClick={() => setIsFloorDrawerOpen(true)}
+                >
+                  ☰ MỞ DANH SÁCH {bosses.length} TẦNG
+                </button>
               </div>
             </>
           )}

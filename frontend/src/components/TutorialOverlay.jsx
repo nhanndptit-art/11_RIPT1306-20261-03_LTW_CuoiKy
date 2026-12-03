@@ -20,53 +20,68 @@ const POPOVER_GAP = 16;
 const computePopoverStyle = (rect, size) => {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const popW = Math.min(size.width || 400, vw - VIEWPORT_MARGIN * 2);
-  const popH = size.height || 240;
+  const isCompactLandscape = vh <= 540;
+  const margin = isCompactLandscape ? 8 : VIEWPORT_MARGIN;
+  const gap = isCompactLandscape ? 10 : POPOVER_GAP;
+
+  const popW = Math.min(size.width || (isCompactLandscape ? 330 : 400), vw - margin * 2);
+  const popH = Math.min(size.height || (isCompactLandscape ? 190 : 240), vh - margin * 2);
 
   const spaceBelow = vh - rect.bottom;
   const spaceAbove = rect.top;
   const spaceRight = vw - rect.right;
   const spaceLeft = rect.left;
 
-  const fitsBelow = spaceBelow >= popH + POPOVER_GAP + VIEWPORT_MARGIN;
-  const fitsAbove = spaceAbove >= popH + POPOVER_GAP + VIEWPORT_MARGIN;
-  const fitsRight = spaceRight >= popW + POPOVER_GAP + VIEWPORT_MARGIN;
-  const fitsLeft = spaceLeft >= popW + POPOVER_GAP + VIEWPORT_MARGIN;
+  const fitsBelow = spaceBelow >= popH + gap + margin;
+  const fitsAbove = spaceAbove >= popH + gap + margin;
+  const fitsRight = spaceRight >= popW + gap + margin;
+  const fitsLeft = spaceLeft >= popW + gap + margin;
 
-  const clampLeft = (val) =>
-    Math.max(VIEWPORT_MARGIN, Math.min(vw - popW - VIEWPORT_MARGIN, val));
-  const clampTop = (val) =>
-    Math.max(VIEWPORT_MARGIN, Math.min(vh - popH - VIEWPORT_MARGIN, val));
+  const clampLeft = (val) => Math.max(margin, Math.min(vw - popW - margin, val));
+  const clampTop = (val) => Math.max(margin, Math.min(vh - popH - margin, val));
 
   const centeredLeft = clampLeft(rect.left + rect.width / 2 - popW / 2);
   const centeredTop = clampTop(rect.top + rect.height / 2 - popH / 2);
 
-  // Phần tử cao (như thẻ 3:4 Ô 01 hoặc thẻ trong kho): ưu tiên đặt bên phải/trái để không bao giờ che thẻ
-  const isTallTarget = rect.height > 180;
-  const sideOrder = isTallTarget
-    ? ['right', 'left', 'below', 'above']
-    : ['below', 'above', 'right', 'left'];
+  // Mobile xoay ngang (chiều cao thấp): luôn ưu tiên đặt sang phía rộng hơn bên trái/phải mục tiêu
+  let sideOrder;
+  if (isCompactLandscape) {
+    sideOrder =
+      spaceLeft >= spaceRight
+        ? ['left', 'right', 'below', 'above']
+        : ['right', 'left', 'below', 'above'];
+  } else {
+    const isTallTarget = rect.height > 180;
+    sideOrder = isTallTarget
+      ? ['right', 'left', 'below', 'above']
+      : ['below', 'above', 'right', 'left'];
+  }
 
   for (const side of sideOrder) {
     if (side === 'right' && fitsRight) {
-      return { top: `${centeredTop}px`, left: `${rect.right + POPOVER_GAP}px` };
+      return { top: `${centeredTop}px`, left: `${rect.right + gap}px` };
     }
     if (side === 'left' && fitsLeft) {
-      return { top: `${centeredTop}px`, left: `${rect.left - popW - POPOVER_GAP}px` };
+      return { top: `${centeredTop}px`, left: `${rect.left - popW - gap}px` };
     }
     if (side === 'below' && fitsBelow) {
-      return { top: `${rect.bottom + POPOVER_GAP}px`, left: `${centeredLeft}px` };
+      return { top: `${rect.bottom + gap}px`, left: `${centeredLeft}px` };
     }
     if (side === 'above' && fitsAbove) {
-      return { top: `${rect.top - popH - POPOVER_GAP}px`, left: `${centeredLeft}px` };
+      return { top: `${rect.top - popH - gap}px`, left: `${centeredLeft}px` };
     }
   }
 
-  // Fallback màn hình nhỏ: ghim về phía trống nhiều nhất thay vì đè giữa mục tiêu
-  if (spaceBelow >= spaceAbove) {
-    return { top: `${clampTop(vh - popH - VIEWPORT_MARGIN)}px`, left: `${centeredLeft}px` };
+  // Fallback màn hình thấp: ghim sát cạnh trái hoặc phải trống nhiều hơn
+  if (isCompactLandscape) {
+    const fallbackLeft = spaceLeft >= spaceRight ? margin : clampLeft(vw - popW - margin);
+    return { top: `${centeredTop}px`, left: `${fallbackLeft}px` };
   }
-  return { top: `${VIEWPORT_MARGIN}px`, left: `${centeredLeft}px` };
+
+  if (spaceBelow >= spaceAbove) {
+    return { top: `${clampTop(vh - popH - margin)}px`, left: `${centeredLeft}px` };
+  }
+  return { top: `${margin}px`, left: `${centeredLeft}px` };
 };
 
 const TutorialOverlay = () => {
@@ -335,7 +350,11 @@ const TutorialOverlay = () => {
       }
 
       const raw = element.getBoundingClientRect();
-      if (raw.width === 0 && raw.height === 0) {
+      if (
+        (raw.width === 0 && raw.height === 0) ||
+        raw.right <= 0 ||
+        raw.left >= window.innerWidth
+      ) {
         setTargetRect(null);
         return;
       }
@@ -369,12 +388,14 @@ const TutorialOverlay = () => {
     window.addEventListener('resize', scheduleMeasure);
     window.addEventListener('scroll', scheduleMeasure, true);
     const settleTimer1 = window.setTimeout(measureTarget, 220);
-    const settleTimer2 = window.setTimeout(measureTarget, 500);
+    const settleTimer2 = window.setTimeout(measureTarget, 320);
+    const settleTimer3 = window.setTimeout(measureTarget, 550);
 
     return () => {
       if (frameId !== null) window.cancelAnimationFrame(frameId);
       window.clearTimeout(settleTimer1);
       window.clearTimeout(settleTimer2);
+      window.clearTimeout(settleTimer3);
       observer.disconnect();
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure, true);

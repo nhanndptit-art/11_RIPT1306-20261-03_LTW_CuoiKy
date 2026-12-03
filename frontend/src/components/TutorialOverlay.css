@@ -288,3 +288,81 @@
     animation: none;
   }
 }
+/* ==========================================
+   RESPONSIVE: MOBILE XOAY NGANG (LANDSCAPE)
+   ========================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .tutorial-popover {
+    width: min(330px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    padding: 11px 14px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - 12px) 0,
+      100% 12px,
+      100% 100%,
+      12px 100%,
+      0 calc(100% - 12px)
+    );
+  }
+
+  .tutorial-popover-top {
+    margin-bottom: 5px;
+    gap: 6px;
+  }
+
+  .tutorial-kicker {
+    font-size: 0.62rem;
+  }
+
+  .tutorial-mode-pill {
+    font-size: 0.6rem;
+    padding: 1px 6px;
+  }
+
+  .tutorial-title {
+    font-size: 0.96rem;
+    margin-bottom: 5px;
+  }
+
+  .tutorial-desc {
+    font-size: 0.78rem;
+    line-height: 1.42;
+    margin-bottom: 8px;
+  }
+
+  .tutorial-action-hint {
+    margin-bottom: 8px;
+    padding: 5px 8px;
+    font-size: 0.68rem;
+  }
+
+  .tutorial-skip-confirm {
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    gap: 6px;
+  }
+
+  .tutorial-skip-confirm p {
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .tutorial-progress-bar {
+    margin-bottom: 8px;
+  }
+
+  .tutorial-footer {
+    gap: 6px;
+  }
+
+  .tutorial-footer-right {
+    gap: 6px;
+  }
+
+  .tutorial-btn {
+    padding: 6px 10px;
+    font-size: 0.68rem;
+  }
+}
