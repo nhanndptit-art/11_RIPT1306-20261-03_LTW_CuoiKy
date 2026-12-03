@@ -30,6 +30,13 @@ import {
 } from '../controllers/bossController.js';
 import { getAdminDashboard } from '../controllers/adminController.js';
 import {
+  createAdminBanner,
+  getAdminBanner,
+  getAdminBannerOptions,
+  getAdminBanners,
+  updateAdminBanner,
+} from '../controllers/adminBannerController.js';
+import {
   createAdminCard,
   getAdminCards,
   updateAdminCard,
@@ -50,7 +57,7 @@ import {
   verifySelfOrAdmin,
   requirePasswordChangeComplete,
 } from '../middleware/authMiddleware.js';
-import { uploadCardImage } from '../middleware/cardUpload.js';
+import { uploadBannerImage, uploadCardImage } from '../middleware/cardUpload.js';
 import pool from '../config/db.js';
 
 const router = express.Router();
@@ -106,6 +113,23 @@ router.post(
 
 // 3. Admin Routes
 router.get('/admin/dashboard', ...authenticatedSession, authorizeRoles('admin'), getAdminDashboard);
+router.get('/admin/banners', ...authenticatedSession, authorizeRoles('admin'), getAdminBanners);
+router.get('/admin/banners/options', ...authenticatedSession, authorizeRoles('admin'), getAdminBannerOptions);
+router.get('/admin/banners/:bannerId', ...authenticatedSession, authorizeRoles('admin'), getAdminBanner);
+router.post(
+  '/admin/banners',
+  ...authenticatedSession,
+  authorizeRoles('admin'),
+  uploadBannerImage,
+  createAdminBanner
+);
+router.patch(
+  '/admin/banners/:bannerId',
+  ...authenticatedSession,
+  authorizeRoles('admin'),
+  uploadBannerImage,
+  updateAdminBanner
+);
 router.get('/admin/cards', ...authenticatedSession, authorizeRoles('admin'), getAdminCards);
 router.post(
   '/admin/cards',

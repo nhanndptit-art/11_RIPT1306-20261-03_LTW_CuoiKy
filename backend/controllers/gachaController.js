@@ -21,7 +21,10 @@ const pickCardFromPool = (cardsOfRarity) => {
 };
 
 const calcEffectiveLegendaryRate = (banner, nextPity) => {
-  const baseRate = Math.max(0, Math.min(1, Number(banner.rate_legendary) || 0.015));
+  const configuredRate = Number(banner.rate_legendary);
+  const baseRate = Number.isFinite(configuredRate)
+    ? Math.max(0, Math.min(1, configuredRate))
+    : 0.015;
   const hardLimit = Math.max(1, Number(banner.hard_pity_limit) || 90);
   const softStart = Math.max(0, Number(banner.soft_pity_start) || 0);
 
@@ -39,10 +42,14 @@ const calcEffectiveLegendaryRate = (banner, nextPity) => {
 };
 
 const rollNonLegendaryRarity = (banner) => {
+  const configuredWeight = (value, fallback) => {
+    const weight = Number(value);
+    return Number.isFinite(weight) ? Math.max(0, weight) : fallback;
+  };
   const weights = [
-    { rarity: 'Epic', weight: Math.max(0, Number(banner.rate_epic) || 0.085) },
-    { rarity: 'Rare', weight: Math.max(0, Number(banner.rate_rare) || 0.3) },
-    { rarity: 'Common', weight: Math.max(0, Number(banner.rate_common) || 0.6) },
+    { rarity: 'Epic', weight: configuredWeight(banner.rate_epic, 0.085) },
+    { rarity: 'Rare', weight: configuredWeight(banner.rate_rare, 0.3) },
+    { rarity: 'Common', weight: configuredWeight(banner.rate_common, 0.6) },
   ];
 
   const totalWeight = weights.reduce((sum, item) => sum + item.weight, 0);
@@ -181,7 +188,9 @@ export const getGachaBanners = async (req, res) => {
         discount_percent: Number(b.discount_percent) || 0,
         soft_pity_start: softPityStart,
         hard_pity_limit: hardPityLimit,
-        epic_pity_limit: Number(b.epic_pity_limit) || 10,
+        epic_pity_limit: Number.isFinite(Number(b.epic_pity_limit))
+          ? Number(b.epic_pity_limit)
+          : 10,
         rate_up_chance: Number(b.rate_up_chance) || 0,
         rates: {
           Legendary: Number(b.rate_legendary),
@@ -378,7 +387,8 @@ export const rollGacha = async (req, res) => {
 
     // 6. Vòng lặp triệu hồi x1 hoặc x10 (Soft Pity + Hard Pity + Epic Pity 10 + 50/50 Guaranteed)
     const hardLimit = Math.max(1, Number(banner.hard_pity_limit) || 90);
-    const epicLimit = Math.max(0, Number(banner.epic_pity_limit) || 10);
+    const configuredEpicLimit = Number(banner.epic_pity_limit);
+    const epicLimit = Number.isFinite(configuredEpicLimit) ? Math.max(0, configuredEpicLimit) : 10;
     const rateUpChance = Math.max(0, Math.min(1, Number(banner.rate_up_chance) || 0));
     const pulledCards = [];
 
