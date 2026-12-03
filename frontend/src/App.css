@@ -37,17 +37,28 @@
   padding: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: 'Plus Jakarta Sans', sans-serif;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+button,
+a {
+  touch-action: manipulation;
+}
+
 .cyber-app-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background-image: radial-gradient(var(--border-dim) 1px, transparent 1px);
@@ -60,4 +71,66 @@ body {
   margin: 0 auto;
   padding: 28px 24px 64px;
   flex: 1;
+}
+
+/* Tablet (iPad dọc/ngang, chiều cao > 540px) */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .cyber-main-container {
+    padding: 20px 18px 48px;
+  }
+}
+
+/* Mobile xoay ngang: tận dụng tối đa 100% khung hình + chừa vùng an toàn tai thỏ */
+@media (orientation: landscape) and (max-height: 540px) {
+  .cyber-main-container {
+    max-width: 100%;
+    padding: 12px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left));
+  }
+
+  .user-app-shell .cyber-main-container {
+    padding-top: 44px;
+  }
+}
+
+/* Chặn cuộn trang phía sau màn hình khóa xoay dọc trên điện thoại */
+@media (orientation: portrait) and (max-width: 767px) {
+  html,
+  body {
+    overflow: hidden;
+    height: 100%;
+  }
+}
+
+/* Custom Scrollbar - Cyberpunk Theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-dim, #262b38) var(--bg-primary, #0b0d13);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary, #0b0d13);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-dim, #2b3242);
+  border-radius: 2px;
+  border: 1px solid var(--bg-primary, #0b0d13);
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-cyber, #00f0ff);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--bg-primary, #0b0d13);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
 }
