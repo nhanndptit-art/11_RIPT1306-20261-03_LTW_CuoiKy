@@ -988,3 +988,339 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* ============================================================================
+   RESPONSIVE: TABLET (height > 540px)
+   ============================================================================ */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .gacha-page-layout {
+    gap: 22px;
+  }
+
+  .banner-selector-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .banner-showcase {
+    padding: 24px;
+  }
+
+  .banner-main-title {
+    font-size: 2rem;
+  }
+
+  .gacha-control-console {
+    padding: 22px;
+  }
+
+  .pulled-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* ============================================================================
+   RESPONSIVE: MOBILE XOAY NGANG (LANDSCAPE FULL-SCREEN)
+   ============================================================================ */
+@media (orientation: landscape) and (max-height: 540px) {
+  .gacha-page-layout {
+    gap: 12px;
+  }
+
+  /* Thanh chọn cổng triệu hồi: cuộn ngang mượt trên 1 hàng */
+  .banner-selector-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .banner-tab-card {
+    flex: 0 0 215px;
+    padding: 6px 9px;
+    gap: 8px;
+    scroll-snap-align: start;
+  }
+
+  .banner-tab-thumb {
+    width: 34px;
+    height: 44px;
+  }
+
+  .banner-type-tag {
+    font-size: 0.58rem;
+    padding: 1px 5px;
+  }
+
+  .banner-tab-limit {
+    font-size: 0.6rem;
+  }
+
+  .banner-tab-name {
+    font-size: 0.8rem;
+  }
+
+  .banner-tab-sub {
+    font-size: 0.62rem;
+  }
+
+  /* Giữ bố cục 2 cột cạnh nhau để thấy đủ Banner + Pity + nút x1/x10 trong 1 màn hình */
+  .gacha-hero-grid {
+    grid-template-columns: 1.32fr 1fr;
+    gap: 12px;
+  }
+
+  .banner-showcase {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .banner-showcase-content {
+    max-width: 74%;
+    gap: 10px;
+  }
+
+  .banner-featured-art {
+    width: 42%;
+    opacity: 0.8;
+  }
+
+  .banner-meta-line {
+    font-size: 0.68rem;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .rate-up-pill,
+  .pool-detail-btn {
+    font-size: 0.64rem;
+    padding: 3px 7px;
+  }
+
+  .banner-title-block {
+    gap: 4px;
+  }
+
+  .banner-main-title {
+    font-size: 1.35rem;
+    line-height: 1.1;
+  }
+
+  .banner-subtitle {
+    font-size: 0.74rem;
+  }
+
+  .banner-featured-unit {
+    font-size: 0.78rem;
+  }
+
+  .banner-featured-row {
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .banner-element-chip,
+  .banner-stat-chip {
+    font-size: 0.64rem;
+    padding: 2px 6px;
+  }
+
+  .probability-strip {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .prob-chip {
+    font-size: 0.68rem;
+    gap: 4px;
+  }
+
+  .gacha-control-console {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .pity-telemetry-box {
+    padding: 10px 12px;
+  }
+
+  .pity-header {
+    font-size: 0.7rem;
+    margin-bottom: 6px;
+  }
+
+  .pity-progress-track {
+    height: 7px;
+    margin-bottom: 8px;
+  }
+
+  .pity-status-badges {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .pity-badge {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+
+  .pity-guarantee-note {
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .gacha-error-banner {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .roll-buttons-group {
+    gap: 8px;
+  }
+
+  .roll-btn {
+    padding: 10px 8px;
+    gap: 2px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - 10px) 0,
+      100% 10px,
+      100% 100%,
+      10px 100%,
+      0 calc(100% - 10px)
+    );
+  }
+
+  .roll-title {
+    font-size: 0.88rem;
+  }
+
+  .roll-cost {
+    font-size: 0.66rem;
+  }
+
+  /* Khu vực kết quả triệu hồi: 4–5 thẻ / hàng */
+  .results-section-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .results-section-header h2 {
+    font-size: 1rem;
+  }
+
+  .results-count {
+    font-size: 0.74rem;
+  }
+
+  .empty-roll-stage {
+    padding: 24px 16px;
+    font-size: 0.82rem;
+  }
+
+  .pulled-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+  }
+
+  .pulled-badge {
+    font-size: 0.58rem;
+    padding: 2px 5px;
+  }
+
+  /* Tối ưu chiều cao 2 Modal: Lịch sử & Pool chi tiết */
+  .gacha-history-overlay {
+    padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  }
+
+  .gacha-history-panel,
+  .banner-pool-modal {
+    width: min(760px, 94vw);
+    max-height: 92dvh;
+    padding: 12px 14px;
+  }
+
+  .history-panel-header {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 8px;
+    font-size: 0.72rem;
+  }
+
+  .history-banner-tabs {
+    margin-top: 8px;
+    padding-bottom: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .history-banner-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    font-size: 0.66rem;
+  }
+
+  .history-total {
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  .history-card {
+    grid-template-columns: 76px minmax(0, 1fr) 68px auto;
+    padding: 5px 7px;
+    font-size: 0.68rem;
+  }
+
+  .history-card-pity,
+  .history-pity-flag {
+    text-align: right;
+  }
+
+  .pool-modal-body {
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .pool-rules-grid,
+  .pool-rates-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pool-rule-box {
+    padding: 6px 8px;
+  }
+
+  .pool-rule-label {
+    font-size: 0.58rem;
+  }
+
+  .pool-rule-value {
+    font-size: 0.76rem;
+  }
+
+  .pool-rate-pill {
+    padding: 5px 8px;
+    font-size: 0.66rem;
+  }
+
+  .pool-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
+  }
+
+  .pool-card-item {
+    padding: 6px;
+    gap: 8px;
+  }
+
+  .pool-card-thumb {
+    width: 34px;
+    height: 44px;
+  }
+}
