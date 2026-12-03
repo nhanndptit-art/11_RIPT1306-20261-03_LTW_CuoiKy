@@ -18,6 +18,7 @@ import AchievementPage from './pages/AchievementPage.jsx';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import AdminAccountsPage from './pages/AdminAccountsPage.jsx';
 import AdminCardsPage from './pages/AdminCardsPage.jsx';
+import AdminBannersPage from './pages/AdminBannersPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import './App.css';
 
@@ -53,6 +54,7 @@ const App = () => {
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/admin/users" element={<AdminAccountsPage />} />
           <Route path="/admin/cards" element={<AdminCardsPage />} />
+          <Route path="/admin/banners" element={<AdminBannersPage />} />
         </Route>
       </Route>
 

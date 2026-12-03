@@ -51,6 +51,14 @@ const AdminLayout = () => {
             >
               THẺ BÀI
             </NavLink>
+            <NavLink
+              to="/admin/banners"
+              className={({ isActive }) =>
+                isActive ? 'cyber-nav-item active' : 'cyber-nav-item'
+              }
+            >
+              BANNER
+            </NavLink>
           </nav>
 
           <div className="cyber-navbar-actions">

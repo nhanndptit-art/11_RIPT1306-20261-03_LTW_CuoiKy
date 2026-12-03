@@ -57,6 +57,14 @@ app.use(
     maxAge: '1d',
   })
 );
+app.use(
+  '/uploads/banners',
+  express.static(fileURLToPath(new URL('./uploads/banners/', import.meta.url)), {
+    fallthrough: false,
+    index: false,
+    maxAge: '1d',
+  })
+);
 
 // Route kiểm tra nhanh trạng thái kết nối
 app.get('/api/health', (req, res) => {
