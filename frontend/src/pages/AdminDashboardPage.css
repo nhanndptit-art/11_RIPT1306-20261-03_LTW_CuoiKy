@@ -106,3 +106,43 @@
     justify-content: space-between;
   }
 }
+/* ==========================================
+   RESPONSIVE: MOBILE XOAY NGANG
+   ========================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .admin-dashboard-filters {
+    grid-template-columns: minmax(170px, 1.8fr) repeat(2, minmax(115px, 1fr)) auto;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .admin-dashboard-filters label {
+    gap: 0.2rem;
+    font-size: 0.64rem;
+  }
+
+  .admin-dashboard-filters input,
+  .admin-dashboard-filters select,
+  .admin-dashboard-filters button {
+    min-height: 32px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .admin-dashboard-pagination {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .admin-dashboard-pagination select,
+  .admin-dashboard-pagination button {
+    min-height: 30px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.68rem;
+  }
+}

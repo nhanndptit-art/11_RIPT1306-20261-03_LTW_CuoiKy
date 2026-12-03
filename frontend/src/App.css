@@ -86,8 +86,11 @@ a {
     max-width: 100%;
     padding: 12px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left));
   }
-
   .user-app-shell .cyber-main-container {
+    padding-top: 44px;
+  }
+  .user-app-shell .cyber-main-container,
+  .admin-app-shell .cyber-main-container {
     padding-top: 44px;
   }
 }

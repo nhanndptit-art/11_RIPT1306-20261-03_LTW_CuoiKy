@@ -615,3 +615,161 @@
     padding: 9px 10px;
   }
 }
+/* ==========================================
+   ADMIN DRAWER TRÊN TABLET (<= 1024px, height > 540px)
+   ========================================== */
+.admin-tablet-topbar {
+  display: none;
+}
+
+@media (max-width: 1024px) and (min-height: 541px) {
+  .admin-tablet-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 58px;
+    padding: 0 18px;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .admin-topbar-badge {
+    margin-left: 6px;
+    padding: 2px 6px;
+    border: 1px solid var(--accent-secondary);
+    color: var(--accent-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    vertical-align: middle;
+  }
+
+  .admin-tablet-menu-btn {
+    padding: 8px 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--accent-cyber);
+    color: var(--accent-cyber);
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  }
+
+  .admin-tablet-menu-btn:hover {
+    background: var(--accent-cyber);
+    color: #08090c;
+  }
+
+  .admin-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 290;
+    background: rgba(6, 8, 15, 0.65);
+    backdrop-filter: blur(2px);
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: min(320px, 82vw);
+    z-index: 300;
+    border-bottom: none;
+    border-left: 1px solid var(--accent-cyber);
+    box-shadow: -14px 0 36px rgba(0, 0, 0, 0.55);
+    transform: translateX(105%);
+    visibility: hidden;
+    pointer-events: none;
+    overflow-y: auto;
+    transition: transform 0.22s ease, visibility 0.22s ease;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer.is-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .cyber-navbar-inner {
+    height: auto;
+    min-height: 100%;
+    padding: 18px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 14px;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .drawer-brand-row {
+    width: 100%;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .drawer-close-btn {
+    display: inline-flex;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .cyber-nav-links {
+    order: 0;
+    flex: 0 0 auto;
+    flex-basis: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .cyber-nav-item {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-dim);
+    background: var(--bg-surface);
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .cyber-navbar-actions {
+    margin-top: auto;
+    margin-left: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-dim);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .user-telemetry-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .telemetry-chip {
+    flex: 1 1 100%;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .operator-name {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .navbar-utility-controls {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .cyber-navbar.admin-navbar.has-mobile-drawer .cyber-logout-btn {
+    flex: 1;
+    padding: 10px 12px;
+    text-align: center;
+  }
+}
