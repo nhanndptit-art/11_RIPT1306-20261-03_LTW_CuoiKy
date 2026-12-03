@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import { getBossImageUrl } from '../utils/bossImage';
 
-const BossFloorRow = ({ boss, isActive, isExpeditionActive }) => {
+const BossFloorRow = ({ boss, isActive, isExpeditionActive, onSelectFloor }) => {
   const bossImgUrl = getBossImageUrl(boss);
   const [imgError, setImgError] = useState(false);
 
@@ -33,7 +33,13 @@ const BossFloorRow = ({ boss, isActive, isExpeditionActive }) => {
       className={`floor-item ${statusClass} ${isActive ? 'active' : ''} ${
         isExpeditionActive ? 'has-expedition' : ''
       }`}
-      onClick={(e) => boss.status === 'LOCKED' && e.preventDefault()}
+      onClick={(e) => {
+        if (boss.status === 'LOCKED') {
+          e.preventDefault();
+          return;
+        }
+        onSelectFloor?.();
+      }}
     >
       {/* Lớp ảnh Boss ẩn phía sau mỗi ô tầng */}
       <div className="floor-bg-layer" aria-hidden="true">
@@ -83,7 +89,7 @@ const BossFloorRow = ({ boss, isActive, isExpeditionActive }) => {
   );
 };
 
-const BossFloorList = () => {
+const BossFloorList = ({ onSelectFloor, onCloseDrawer }) => {
   const { user } = useSelector((state) => state.auth);
   const { bosses, expedition } = useSelector((state) => state.boss);
   const { floorNumber } = useParams();
@@ -91,7 +97,19 @@ const BossFloorList = () => {
 
   return (
     <div className="boss-floor-list">
-      <h3 className="panel-title">// CHỌN MỤC TIÊU</h3>
+      <div className="boss-floor-list-header">
+        <h3 className="panel-title">// CHỌN MỤC TIÊU</h3>
+        {onCloseDrawer && (
+          <button
+            type="button"
+            className="boss-drawer-close-btn"
+            onClick={onCloseDrawer}
+            aria-label="Đóng danh sách tầng"
+          >
+            ✕
+          </button>
+        )}
+      </div>
 
       <div className="floor-items-stack">
         {bosses.map((boss) => {
@@ -106,6 +124,7 @@ const BossFloorList = () => {
               boss={boss}
               isActive={currentFloor === boss.floor_number}
               isExpeditionActive={isExpeditionActive}
+              onSelectFloor={onSelectFloor}
             />
           );
         })}
