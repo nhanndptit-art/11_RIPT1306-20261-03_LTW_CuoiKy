@@ -528,7 +528,188 @@
     font-size: 13px;
   }
 }
+/* === RESPONSIVE: MOBILE XOAY NGANG === */
+@media (orientation: landscape) and (max-height: 540px) {
+  .reward-chest-overlay {
+    padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  }
 
+  .reward-chest-modal {
+    max-height: calc(100dvh - 16px);
+    padding: 12px 16px;
+  }
+
+  .reward-modal-header {
+    padding-bottom: 8px;
+  }
+
+  .reward-modal-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .reward-modal-header h2 {
+    margin: 4px 0;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+  }
+
+  .reward-modal-header p {
+    margin: 0;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+  }
+
+  /* Giai đoạn giải mã rương vừa khít màn hình ngang */
+  .reward-opening-stage {
+    min-height: 215px;
+    padding: 10px 8px;
+  }
+
+  .reward-opening-chest {
+    margin: 12px 0 22px;
+  }
+
+  .reward-opening-chest .achievement-chest-icon {
+    transform: scale(1.05);
+    margin: 0;
+  }
+
+  .reward-energy-ring {
+    top: 6px;
+    left: calc(50% - 70px);
+    width: 140px;
+    height: 140px;
+  }
+
+  .ring-secondary {
+    top: -4px;
+    left: calc(50% - 80px);
+    width: 160px;
+    height: 160px;
+  }
+
+  .reward-energy-flash {
+    top: 16px;
+    left: calc(50% - 60px);
+    width: 120px;
+    height: 120px;
+  }
+
+  .reward-opening-text {
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+
+  .reward-skip-btn {
+    margin-top: 10px;
+    padding: 6px 14px;
+    font-size: 10px;
+  }
+
+  /* Giai đoạn hiển thị phần thưởng */
+  .reward-reveal-content {
+    padding-top: 10px;
+  }
+
+  .reward-gem-panel {
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+
+  .reward-gem-icon {
+    font-size: 32px;
+  }
+
+  .reward-gem-info {
+    gap: 2px;
+  }
+
+  .reward-gem-info span {
+    font-size: 9px;
+  }
+
+  .reward-gem-info strong {
+    font-size: 1.35rem;
+  }
+
+  .reward-transfer-status {
+    display: block;
+    font-size: 9px;
+  }
+
+  .reward-card-heading {
+    margin-bottom: 8px;
+  }
+
+  .reward-card-heading h3 {
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .reward-card-grid {
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+  }
+
+  .reward-character-image {
+    aspect-ratio: 1 / 1;
+  }
+
+  .reward-character-rarity {
+    padding: 4px 2px;
+    font-size: 9px;
+  }
+
+  .reward-character-count {
+    top: 4px;
+    right: 4px;
+    padding: 2px 5px;
+    font-size: 9px;
+  }
+
+  .reward-character-info {
+    padding: 6px 7px;
+  }
+
+  .reward-character-info h4 {
+    font-size: 0.72rem;
+    margin: 0 0 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .reward-character-info p {
+    font-size: 9px;
+    min-height: 0;
+    margin: 0 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .reward-character-stats {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-top: 4px;
+    font-size: 9px;
+  }
+
+  .reward-success-message {
+    margin: 10px 0;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .reward-confirm-btn {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .reward-chest-overlay,
   .reward-chest-overlay *,

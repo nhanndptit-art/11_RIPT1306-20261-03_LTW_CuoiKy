@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import OrientationLock from './components/OrientationLock.jsx';
 
 import GuestLayout from './layouts/GuestLayout.jsx';
 import UserLayout from './layouts/UserLayout.jsx';
@@ -24,43 +25,47 @@ import './App.css';
 
 const App = () => {
   return (
-    <Routes>
-      {/* 1. GÓC NHÌN KHÁCH CHƯA ĐĂNG NHẬP (GUEST / NON-USER) */}
-      <Route element={<ProtectedRoute requireAuth={false} />}>
-        <Route element={<GuestLayout />}>
-          <Route path="/" element={<GuestLandingPage />} />
-          <Route path="/login" element={<AuthPage />} />
+    <>
+      <Routes>
+        {/* 1. GÓC NHÌN KHÁCH CHƯA ĐĂNG NHẬP (GUEST / NON-USER) */}
+        <Route element={<ProtectedRoute requireAuth={false} />}>
+          <Route element={<GuestLayout />}>
+            <Route path="/" element={<GuestLandingPage />} />
+            <Route path="/login" element={<AuthPage />} />
+          </Route>
         </Route>
-      </Route>
 
       <Route element={<ProtectedRoute requireAuth={true} allowPasswordChange={true} />}>
-        <Route path="/change-password" element={<ChangePasswordPage />} />
-      </Route>
-
-      {/* 2. GÓC NHÌN NGƯỜI CHƠI (USER) */}
-      <Route element={<ProtectedRoute requireAuth={true} allowedRoles={['user']} />}>
-        <Route element={<UserLayout />}>
-          <Route path="/gacha" element={<GachaPage />} />
-          <Route path="/inventory" element={<InventoryPage />} />
-          <Route path="/achievements" element={<AchievementPage />} />
-          <Route path="/bosses" element={<BossPage />} />
-          <Route path="/bosses/:floorNumber" element={<BossPage />} />
+          <Route path="/change-password" element={<ChangePasswordPage />} />
         </Route>
-      </Route>
 
-      {/* 3. GÓC NHÌN QUẢN TRỊ VIÊN (ADMIN) */}
-      <Route element={<ProtectedRoute requireAuth={true} allowedRoles={['admin']} />}>
-        <Route element={<AdminLayout />}>
-          <Route path="/admin" element={<AdminDashboardPage />} />
-          <Route path="/admin/users" element={<AdminAccountsPage />} />
-          <Route path="/admin/cards" element={<AdminCardsPage />} />
-          <Route path="/admin/banners" element={<AdminBannersPage />} />
+        {/* 2. GÓC NHÌN NGƯỜI CHƠI (USER) */}
+        <Route element={<ProtectedRoute requireAuth={true} allowedRoles={['user']} />}>
+          <Route element={<UserLayout />}>
+            <Route path="/gacha" element={<GachaPage />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/achievements" element={<AchievementPage />} />
+            <Route path="/bosses" element={<BossPage />} />
+            <Route path="/bosses/:floorNumber" element={<BossPage />} />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Trang 404 đón lõng mọi đường dẫn sai */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        {/* 3. GÓC NHÌN QUẢN TRỊ VIÊN (ADMIN) */}
+        <Route element={<ProtectedRoute requireAuth={true} allowedRoles={['admin']} />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/users" element={<AdminAccountsPage />} />
+            <Route path="/admin/cards" element={<AdminCardsPage />} />
+            <Route path="/admin/banners" element={<AdminBannersPage />} />
+          </Route>
+        </Route>
+
+        {/* Trang 404 đón lõng mọi đường dẫn sai */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+
+      <OrientationLock />
+    </>
   );
 };
 

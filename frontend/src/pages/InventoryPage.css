@@ -122,3 +122,73 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 20px;
 }
+/* === RESPONSIVE: TABLET === */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .inventory-page {
+    gap: 18px;
+  }
+
+  .inventory-top-bar {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .inventory-title {
+    font-size: 1.4rem;
+  }
+
+  .inventory-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* === RESPONSIVE: MOBILE XOAY NGANG === */
+@media (orientation: landscape) and (max-height: 540px) {
+  .inventory-page {
+    gap: 12px;
+  }
+
+  .inventory-top-bar {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .inventory-title {
+    font-size: 1.05rem;
+    margin-bottom: 2px;
+  }
+
+  .inventory-subtitle {
+    font-size: 0.72rem;
+  }
+
+  .rarity-filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    max-width: 55%;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-btn {
+    padding: 5px 10px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .inventory-empty-box {
+    padding: 28px 16px;
+    gap: 10px;
+    font-size: 0.84rem;
+  }
+
+  .inventory-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+  }
+}

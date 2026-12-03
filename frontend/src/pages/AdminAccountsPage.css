@@ -532,3 +532,183 @@
     transition: none;
   }
 }
+/* ==========================================
+   RESPONSIVE: TABLET (height > 540px)
+   ========================================== */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .admin-accounts {
+    padding: 0.5rem 0 2rem;
+  }
+
+  .admin-account-table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE: MOBILE XOAY NGANG
+   ========================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .admin-accounts {
+    max-width: 100%;
+    padding: 0 0 1.25rem;
+  }
+
+  .admin-accounts-header,
+  .admin-account-audit > header {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .admin-accounts-eyebrow {
+    margin-bottom: 0.15rem;
+    font-size: 0.65rem;
+  }
+
+  .admin-accounts-header h1 {
+    font-size: 1.15rem;
+  }
+
+  .admin-accounts-description {
+    margin-top: 0.25rem;
+    font-size: 0.76rem;
+  }
+
+  .admin-accounts-total {
+    min-width: 112px;
+    width: auto;
+    padding: 0.45rem 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .admin-accounts-total span {
+    font-size: 0.62rem;
+  }
+
+  .admin-accounts-total strong {
+    margin-top: 0.1rem;
+    font-size: 1.05rem;
+  }
+
+  .admin-account-filters {
+    grid-template-columns: minmax(160px, 1.8fr) repeat(3, minmax(105px, 1fr)) auto;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .admin-account-search,
+  .admin-account-primary-btn {
+    grid-column: auto;
+  }
+
+  .admin-account-filters label {
+    gap: 0.2rem;
+    font-size: 0.64rem;
+  }
+
+  .admin-account-filters input,
+  .admin-account-filters select,
+  .admin-account-primary-btn {
+    min-height: 32px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  /* Giữ bảng cuộn ngang mượt trong khung riêng */
+  .admin-account-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-account-table {
+    min-width: 820px;
+    font-size: 0.74rem;
+  }
+
+  .admin-account-table th,
+  .admin-account-table td {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .admin-account-actions {
+    min-width: 210px;
+    gap: 0.3rem;
+  }
+
+  .admin-account-actions button {
+    min-height: 28px;
+    padding: 0.28rem 0.45rem;
+    font-size: 0.62rem;
+  }
+
+  .admin-account-pagination {
+    margin: 0.6rem 0 1rem;
+    gap: 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .admin-account-pagination select,
+  .admin-account-pagination button {
+    min-height: 30px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.68rem;
+  }
+
+  .admin-account-audit {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .admin-account-audit h2 {
+    font-size: 1rem;
+  }
+
+  .admin-account-audit-item {
+    flex-direction: row;
+    padding: 0.55rem 0;
+    font-size: 0.76rem;
+  }
+
+  /* Tối ưu chiều cao hộp thoại chi tiết & Audit */
+  .admin-account-dialog-overlay {
+    padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  }
+
+  .admin-account-dialog {
+    width: min(740px, 94vw);
+    max-height: 92dvh;
+    padding: 0.85rem 1rem;
+  }
+
+  .admin-account-dialog-header {
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.55rem;
+    align-items: center;
+  }
+
+  .admin-account-dialog-header h2 {
+    font-size: 1rem;
+  }
+
+  .admin-account-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem 0.85rem;
+    font-size: 0.78rem;
+  }
+
+  .admin-account-resource-form {
+    grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr) auto;
+    gap: 0.55rem;
+    margin-top: 0.8rem;
+    padding-top: 0.7rem;
+  }
+
+  .admin-account-resource-form input,
+  .admin-account-resource-form button {
+    min-height: 34px;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.76rem;
+  }
+}

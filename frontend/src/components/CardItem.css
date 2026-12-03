@@ -175,8 +175,6 @@
   color: var(--text-primary);
   font-weight: 700;
 }
-
-
 /* Mục 9 */
 
 .card-star-level {
@@ -220,7 +218,6 @@
 .card-upgrade-btn:hover:not(:disabled) {
   background: var(--accent-primary);
   color: #08090c;
-  border-color: var(--accent-primary);
 }
 
 .card-upgrade-btn:focus-visible {
@@ -231,4 +228,90 @@
 .card-upgrade-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* === RESPONSIVE: TABLET === */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .cyber-card-body {
+    padding: 10px;
+  }
+
+  .card-character-name {
+    font-size: 0.96rem;
+  }
+}
+
+/* === RESPONSIVE: MOBILE XOAY NGANG === */
+@media (orientation: landscape) and (max-height: 540px) {
+  .cyber-card {
+    clip-path: polygon(
+      0 0,
+      calc(100% - 10px) 0,
+      100% 10px,
+      100% 100%,
+      10px 100%,
+      0 calc(100% - 10px)
+    );
+  }
+
+  .cyber-card-header {
+    padding: 5px 8px;
+    font-size: 0.62rem;
+  }
+
+  .cyber-card-body {
+    padding: 8px;
+    gap: 3px;
+  }
+
+  .card-character-name {
+    font-size: 0.84rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-character-title {
+    font-size: 0.66rem;
+    min-height: 1.4em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-stats-row {
+    gap: 6px;
+    margin-top: 4px;
+    padding-top: 5px;
+  }
+
+  .stat-box {
+    font-size: 0.66rem;
+  }
+
+  .card-duplicate-count {
+    top: 5px;
+    right: 5px;
+    font-size: 0.68rem;
+    padding: 2px 6px;
+  }
+
+  .pity-guaranteed-stamp {
+    bottom: 5px;
+    left: 5px;
+    font-size: 0.56rem;
+    padding: 2px 5px;
+  }
+
+  .card-star-level {
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+
+  .card-upgrade-btn {
+    margin-top: 5px;
+    padding: 5px 4px;
+    font-size: 0.64rem;
+  }
 }

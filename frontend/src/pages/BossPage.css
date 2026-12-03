@@ -2766,3 +2766,799 @@
     justify-content: flex-end;
   }
 }
+/* ============================================================================
+   BƯỚC 3: DRAWER CHỌN TẦNG & RESPONSIVE TABLET + MOBILE XOAY NGANG
+   ============================================================================ */
+.boss-floor-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.boss-floor-list-header .panel-title {
+  flex: 1;
+}
+
+.boss-floor-drawer-btn,
+.boss-drawer-close-btn,
+.boss-drawer-backdrop,
+.boss-empty-open-drawer-btn {
+  display: none;
+}
+
+.boss-empty-panel {
+  text-align: center;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* --- CHẾ ĐỘ DRAWER CHỌN 10 TẦNG (Áp dụng cho Tablet <= 1024px & Mobile ngang) --- */
+@media (max-width: 1024px), (orientation: landscape) and (max-height: 540px) {
+  .boss-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .boss-floor-drawer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid var(--accent-cyber, #00f0ff);
+    color: var(--accent-cyber, #00f0ff);
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  }
+
+  .boss-floor-drawer-btn:hover {
+    background: var(--accent-cyber, #00f0ff);
+    color: #050810;
+  }
+
+  .boss-empty-open-drawer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--accent-cyber, #00f0ff);
+    border: none;
+    color: #050810;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .boss-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 310;
+    background: rgba(4, 6, 14, 0.72);
+    backdrop-filter: blur(2px);
+  }
+
+  .boss-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .boss-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(340px, 84vw);
+    z-index: 320;
+    padding: 14px 14px 20px max(14px, env(safe-area-inset-left));
+    background: #0b0e1c;
+    border-right: 1px solid var(--accent-cyber, #00f0ff);
+    box-shadow: 14px 0 36px rgba(0, 0, 0, 0.65);
+    overflow-y: auto;
+    transform: translateX(-105%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.22s ease, visibility 0.22s ease;
+  }
+
+  .boss-sidebar.is-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .boss-drawer-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .boss-drawer-close-btn:hover {
+    border-color: #ff2a6d;
+    color: #ff2a6d;
+  }
+}
+
+/* --- TABLET (iPad dọc/ngang, chiều cao > 540px) --- */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .boss-page-container {
+    padding: 8px 0 32px;
+    min-height: auto;
+  }
+
+  .boss-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .boss-intel-banner {
+    min-height: 300px;
+  }
+
+  .boss-banner-hud {
+    padding: 18px 20px;
+    gap: 40px;
+  }
+
+  .squad-slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* --- MOBILE XOAY NGANG (LANDSCAPE FULL-SCREEN) --- */
+@media (orientation: landscape) and (max-height: 540px) {
+  .boss-page-container {
+    padding: 0 0 20px;
+    min-height: auto;
+    gap: 10px;
+  }
+
+  .boss-header {
+    padding-bottom: 7px;
+  }
+
+  .boss-header h1 {
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .boss-floor-drawer-btn {
+    padding: 5px 10px;
+    font-size: 0.76rem;
+  }
+
+  .boss-main-area {
+    gap: 10px;
+  }
+
+  /* Drawer danh sách 10 tầng gọn trên màn hình thấp */
+  .boss-sidebar {
+    width: min(310px, 78vw);
+    padding: 10px 12px 16px max(12px, env(safe-area-inset-left));
+  }
+
+  .floor-items-stack {
+    gap: 6px;
+  }
+
+  .floor-item {
+    height: 58px;
+    padding: 0 10px;
+  }
+
+  .floor-index {
+    flex: 0 0 38px;
+    padding-right: 6px;
+  }
+
+  .floor-index-num {
+    font-size: 1.1rem;
+  }
+
+  .floor-name {
+    font-size: 0.84rem;
+  }
+
+  .floor-meta {
+    font-size: 0.65rem;
+  }
+
+  /* Banner thông tin Boss gọn vừa màn hình ngang */
+  .cyber-panel {
+    padding: 12px 14px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - 14px) 0,
+      100% 14px,
+      100% 100%,
+      14px 100%,
+      0 calc(100% - 14px)
+    );
+  }
+
+  .panel-title {
+    font-size: 0.86rem;
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+  }
+
+  .boss-intel-banner {
+    padding: 0;
+    min-height: 185px;
+  }
+
+  .boss-banner-hud {
+    padding: 12px 14px;
+    gap: 14px;
+  }
+
+  .boss-hud-kicker {
+    font-size: 0.66rem;
+  }
+
+  .boss-hud-name {
+    font-size: 1.25rem;
+  }
+
+  .boss-hud-title {
+    font-size: 0.72rem;
+  }
+
+  .boss-hud-tags {
+    gap: 6px;
+  }
+
+  .hud-pill {
+    padding: 4px 9px;
+    min-width: 88px;
+  }
+
+  .hud-pill-label {
+    font-size: 0.56rem;
+  }
+
+  .hud-pill-value {
+    font-size: 0.86rem;
+  }
+
+  .boss-hud-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .intel-stat {
+    padding: 6px 10px;
+  }
+
+  .intel-label {
+    font-size: 0.6rem;
+    margin-bottom: 1px;
+  }
+
+  .intel-value {
+    font-size: 0.98rem;
+  }
+
+  .mech-warning {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  /* Thanh trạng thái Viễn Chinh */
+  .expedition-bar-main {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .expedition-bar-kicker {
+    font-size: 0.6rem;
+  }
+
+  .expedition-bar-link {
+    font-size: 0.84rem;
+  }
+
+  .expedition-bar-meta,
+  .expedition-bar-submeta {
+    font-size: 0.68rem;
+  }
+
+  .expedition-timer {
+    font-size: 0.86rem;
+  }
+
+  .expedition-claim-btn,
+  .expedition-cancel-btn {
+    padding: 5px 10px;
+    font-size: 0.7rem;
+  }
+
+  /* Khu vực Đội Hình: giữ 4 ô 3:4 thẳng hàng ngang */
+  .squad-builder-container {
+    gap: 10px;
+  }
+
+  .auto-squad-btn,
+  .clear-squad-btn {
+    padding: 4px 9px;
+    font-size: 0.68rem;
+  }
+
+  .squad-slots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .slot-index-tag {
+    top: 6px;
+    left: 6px;
+    font-size: 0.62rem;
+  }
+
+  .slot-plus-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 1.35rem;
+  }
+
+  .slot-empty-label {
+    font-size: 0.7rem;
+  }
+
+  .slot-top-bar {
+    padding: 5px;
+  }
+
+  .slot-element-chip {
+    font-size: 0.58rem;
+    padding: 1px 4px;
+  }
+
+  .slot-remove-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 0.65rem;
+  }
+
+  .slot-bottom-info {
+    padding: 6px 6px 5px;
+    gap: 2px;
+  }
+
+  .slot-star-line {
+    font-size: 0.56rem;
+  }
+
+  .slot-name {
+    font-size: 0.78rem;
+  }
+
+  .slot-mini-stats {
+    font-size: 0.6rem;
+    padding-top: 3px;
+  }
+
+  /* Bảng dự toán & Nút hành động */
+  .projection-panel {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .projection-label {
+    font-size: 0.74rem;
+  }
+
+  .projection-value {
+    font-size: 1.02rem;
+  }
+
+  .projection-req {
+    font-size: 0.76rem;
+  }
+
+  .projection-mech-alert,
+  .projection-stamina-alert {
+    font-size: 0.68rem;
+  }
+
+  .action-buttons-group {
+    gap: 8px;
+  }
+
+  .expedition-btn {
+    padding: 8px 13px;
+    font-size: 0.82rem;
+  }
+
+  .battle-btn {
+    padding: 8px 18px;
+    font-size: 0.88rem;
+  }
+
+  .stamina-cost-note {
+    font-size: 0.62rem;
+  }
+
+  /* Nhật ký chiến đấu */
+  .terminal-window {
+    height: 150px;
+    padding: 10px;
+    font-size: 0.74rem;
+  }
+
+  .log-result-banner {
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 1.1rem;
+  }
+
+  /* Toast Viễn Chinh tránh đè cụm HUD góc trên phải */
+  .expedition-toast {
+    top: 44px;
+    right: max(10px, env(safe-area-inset-right));
+    width: min(350px, 86vw);
+    padding: 10px 12px;
+  }
+
+  .expedition-toast-msg {
+    font-size: 0.76rem;
+  }
+
+  /* === TỐI ƯU CHIỀU CAO TẤT CẢ CÁC MODAL BOSS (92dvh) === */
+  .card-picker-backdrop,
+  .expedition-modal-backdrop,
+  .expedition-reward-backdrop,
+  .battle-result-backdrop {
+    padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  }
+
+  /* 1. CardPickerModal */
+  .card-picker-modal {
+    max-height: 92dvh;
+  }
+
+  .picker-header {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .picker-kicker {
+    font-size: 0.64rem;
+  }
+
+  .picker-title {
+    font-size: 0.98rem;
+    gap: 6px;
+  }
+
+  .picker-mech-hint {
+    font-size: 0.64rem;
+    padding: 2px 6px;
+  }
+
+  .picker-unequip-btn {
+    padding: 5px 9px;
+    font-size: 0.68rem;
+  }
+
+  .picker-close-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  .picker-filter-bar {
+    flex-shrink: 0;
+    align-items: center;
+    padding: 8px 14px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .picker-filter-chip {
+    padding: 5px 10px;
+    font-size: 0.68rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .picker-body {
+    padding: 10px 14px 14px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .picker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 8px;
+  }
+
+  .picker-card-info {
+    padding: 6px 7px 7px;
+  }
+
+  .picker-card-name {
+    font-size: 0.78rem;
+  }
+
+  .picker-card-stats {
+    gap: 4px;
+    font-size: 0.62rem;
+  }
+
+  /* 2. ExpeditionModal */
+  .expedition-modal-card {
+    max-width: 620px;
+    max-height: 92dvh;
+  }
+
+  .expedition-modal-header {
+    padding: 10px 14px;
+    flex-shrink: 0;
+  }
+
+  .expedition-modal-kicker {
+    font-size: 0.64rem;
+    margin-bottom: 2px;
+  }
+
+  .expedition-modal-title {
+    font-size: 0.96rem;
+  }
+
+  .expedition-modal-body {
+    padding: 12px 14px;
+    gap: 10px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .expedition-stamina-row {
+    padding: 7px 10px;
+    font-size: 0.76rem;
+  }
+
+  .expedition-runs-control {
+    gap: 8px;
+  }
+
+  .expedition-presets {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .expedition-preset-btn {
+    padding: 6px 4px;
+    font-size: 0.72rem;
+  }
+
+  .expedition-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .expedition-summary-box {
+    padding: 8px;
+    gap: 2px;
+  }
+
+  .expedition-summary-box .summary-value {
+    font-size: 0.88rem;
+  }
+
+  .expedition-summary-box .summary-sub {
+    font-size: 0.64rem;
+  }
+
+  .expedition-modal-footer {
+    padding: 10px 14px;
+    flex-shrink: 0;
+  }
+
+  .expedition-modal-cancel,
+  .expedition-modal-confirm {
+    padding: 7px 14px;
+    font-size: 0.78rem;
+  }
+
+  /* 3. ExpeditionRewardModal */
+  .expedition-reward-card {
+    max-width: 520px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .expedition-reward-top {
+    padding: 12px 16px 10px;
+  }
+
+  .expedition-reward-title {
+    font-size: 1.05rem;
+  }
+
+  .expedition-reward-target {
+    margin-top: 6px;
+    font-size: 0.76rem;
+  }
+
+  .expedition-reward-grid {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .expedition-reward-grid.has-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reward-loot-box {
+    padding: 10px;
+    gap: 3px;
+  }
+
+  .reward-loot-value {
+    font-size: 1.15rem;
+  }
+
+  .expedition-reward-footer {
+    padding: 0 16px 14px;
+  }
+
+  .expedition-reward-confirm {
+    padding: 9px 14px;
+    font-size: 0.84rem;
+  }
+
+  /* 4. BattleResultModal */
+  .battle-result-card {
+    max-width: 660px;
+    max-height: 92dvh;
+  }
+
+  .battle-result-header {
+    padding: 10px 16px;
+    flex-shrink: 0;
+  }
+
+  .battle-result-title {
+    font-size: 1.15rem;
+  }
+
+  .battle-result-target {
+    font-size: 0.76rem;
+  }
+
+  .battle-result-body {
+    padding: 10px 16px;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .battle-reward-strip {
+    padding: 9px 12px;
+  }
+
+  .battle-reward-gems {
+    font-size: 1.05rem;
+  }
+
+  .battle-metrics-grid.has-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .battle-metrics-grid.has-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .battle-metric-box {
+    padding: 8px 10px;
+  }
+
+  .battle-metric-box .metric-value {
+    font-size: 0.88rem;
+  }
+
+  .breakdown-unit-row {
+    padding: 7px 10px;
+    gap: 5px;
+  }
+
+  .battle-result-footer {
+    flex-direction: row;
+    align-items: center;
+    padding: 9px 16px;
+    flex-shrink: 0;
+  }
+
+  .battle-modal-secondary-btn,
+  .battle-modal-rematch-btn,
+  .battle-modal-next-btn,
+  .battle-modal-confirm-btn {
+    padding: 7px 12px;
+    font-size: 0.76rem;
+  }
+}
+/* ============================================================================
+   LIGHT THEME OVERRIDES FOR BOSS FLOOR LIST & BANNER (HƯỚNG 2)
+   ============================================================================ */
+[data-theme='light'] .floor-item {
+  background: rgba(24, 28, 42, 0.78);
+  border-color: rgba(13, 16, 23, 0.18);
+  color: #ffffff;
+}
+
+[data-theme='light'] .floor-bg-img {
+  opacity: 0.62;
+}
+
+[data-theme='light'] .floor-item:hover:not(.floor-locked) .floor-bg-img,
+[data-theme='light'] .floor-item.active .floor-bg-img {
+  opacity: 0.82;
+}
+
+[data-theme='light'] .floor-bg-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(12, 16, 28, 0.82) 0%,
+    rgba(12, 16, 28, 0.52) 52%,
+    rgba(12, 16, 28, 0.14) 100%
+  );
+}
+
+[data-theme='light'] .floor-item.active .floor-bg-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 28, 40, 0.84) 0%,
+    rgba(8, 28, 40, 0.5) 56%,
+    rgba(0, 240, 255, 0.12) 100%
+  );
+}
+
+[data-theme='light'] .floor-name {
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme='light'] .floor-index-label {
+  color: #cbd5e1;
+}
+
+[data-theme='light'] .floor-element-tag {
+  color: #7eeeff;
+  background: rgba(8, 14, 26, 0.68);
+  border-color: rgba(126, 238, 255, 0.35);
+}

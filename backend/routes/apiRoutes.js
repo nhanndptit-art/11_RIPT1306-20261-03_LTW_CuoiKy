@@ -28,6 +28,7 @@ import {
   getBossFloors,
   startBossExpedition,
 } from '../controllers/bossController.js';
+import { getTutorialState, updateTutorialState } from '../controllers/tutorialController.js';
 import { getAdminDashboard } from '../controllers/adminController.js';
 import {
   createAdminBanner,
@@ -70,12 +71,14 @@ router.get('/auth/login-lock-status', getLoginLockStatus);
 router.post('/auth/change-password', verifyToken, changePassword);
 
 // 2. Player Routes (Bắt buộc đăng nhập & đúng chủ tài khoản)
+router.get('/tutorial/:userId', ...authenticatedSession, verifySelfOrAdmin, getTutorialState);
+router.patch('/tutorial/:userId', ...authenticatedSession, verifySelfOrAdmin, updateTutorialState);
 router.get('/gacha/banners/:userId', ...authenticatedSession, verifySelfOrAdmin, getGachaBanners);
 router.post('/gacha/roll', ...authenticatedSession, verifySelfOrAdmin, rollGacha);
 router.get('/gacha/legendary-feed', ...authenticatedSession, getRecentLegendaryRolls);
 router.get('/gacha/history/:userId', ...authenticatedSession, verifySelfOrAdmin, getGachaHistory);
 router.get('/inventory/:userId', ...authenticatedSession, verifySelfOrAdmin, getUserInventory);
-// Mục 9: Ghép thẻ nâng cấp sao nhân vật
+// Mục 9: Ghép thẻ nâng sao nhân vật
 router.post(
   '/inventory/upgrade',
   ...authenticatedSession,
@@ -89,7 +92,6 @@ router.post('/bosses/:floorNumber/expedition/start', ...authenticatedSession, ve
 router.post('/bosses/:floorNumber/battle', ...authenticatedSession, verifySelfOrAdmin, battleBoss);
 
 // Mục 10: thành tựu
-
 router.get(
   '/achievements',
   ...authenticatedSession,

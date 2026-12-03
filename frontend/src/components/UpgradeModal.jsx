@@ -127,169 +127,177 @@ const UpgradeModal = ({
         </button>
       </div>
 
-      <div className="upgrade-character">
-        <img
-          className="upgrade-character-image"
-          src={getCardImageUrl(card.image_url)}
-          alt={card.name}
-        />
+      <div className="upgrade-modal-body">
+        <div className="upgrade-col-left">
+          <div className="upgrade-character">
+            <img
+              className="upgrade-character-image"
+              src={getCardImageUrl(card.image_url)}
+              alt={card.name}
+            />
 
-        <div className="upgrade-character-info">
-          <span
-            className={`upgrade-rarity upgrade-rarity-${card.rarity.toLowerCase()}`}
-          >
-            {card.rarity.toUpperCase()} // {card.element}
-          </span>
+            <div className="upgrade-character-info">
+              <span
+                className={`upgrade-rarity upgrade-rarity-${card.rarity.toLowerCase()}`}
+              >
+                {card.rarity.toUpperCase()} // {card.element}
+              </span>
 
-          <h3>{card.name}</h3>
-          <p>{card.title}</p>
+              <h3>{card.name}</h3>
+              <p>{card.title}</p>
 
-          <div className="upgrade-stars">
-            {'★'.repeat(
-              Math.min(starLevel, MAX_STAR_LEVEL)
-            )}
-            <span>
-              {'☆'.repeat(
-                Math.max(0, MAX_STAR_LEVEL - starLevel)
-              )}
-            </span>
+              <div className="upgrade-stars">
+                {'★'.repeat(
+                  Math.min(starLevel, MAX_STAR_LEVEL)
+                )}
+                <span>
+                  {'☆'.repeat(
+                    Math.max(0, MAX_STAR_LEVEL - starLevel)
+                  )}
+                </span>
+              </div>
+
+              <p>Số lượng sở hữu: x{quantity}</p>
+            </div>
           </div>
 
-          <p>Số lượng sở hữu: x{quantity}</p>
+          {!isMaxStar && isSupported && (
+            <div className="upgrade-star-preview">
+              <span>{starLevel} ★</span>
+              <span className="upgrade-arrow">→</span>
+              <span>{starLevel + 1} ★</span>
+            </div>
+          )}
+        </div>
+
+        <div className="upgrade-col-right">
+          {!isMaxStar && isSupported && (
+            <>
+              <div className="upgrade-stat-grid">
+                <div className="upgrade-stat-box">
+                  <span>ATK</span>
+                  <strong>
+                    {currentAtk} → {nextAtk}
+                  </strong>
+                  <small>+{nextAtk - currentAtk}</small>
+                </div>
+
+                <div className="upgrade-stat-box">
+                  <span>DEF</span>
+                  <strong>
+                    {currentDef} → {nextDef}
+                  </strong>
+                  <small>+{nextDef - currentDef}</small>
+                </div>
+              </div>
+
+              <div className="upgrade-rate-section">
+                <div className="upgrade-info-row">
+                  <span>TỶ LỆ THÀNH CÔNG</span>
+
+                  <strong className="upgrade-rate-value">
+                    {successRate}%
+                  </strong>
+                </div>
+
+                <div className="upgrade-rate-track">
+                  <div
+                    className="upgrade-rate-fill"
+                    style={{ width: `${successRate}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="upgrade-materials">
+                <div className="upgrade-info-row">
+                  <span>Thẻ yêu cầu</span>
+                  <strong
+                    className={
+                      quantity >= required
+                        ? 'upgrade-positive'
+                        : 'upgrade-negative'
+                    }
+                  >
+                    {quantity}/{required}
+                  </strong>
+                </div>
+
+                <div className="upgrade-info-row">
+                  <span>Nguyên liệu tiêu hao</span>
+                  <strong>{cost} thẻ</strong>
+                </div>
+
+                <div className="upgrade-info-row">
+                  <span>Thẻ còn lại sau khi thử</span>
+                  <strong>
+                    {canUpgrade ? quantity - cost : '—'}
+                  </strong>
+                </div>
+              </div>
+
+              <p className="upgrade-warning">
+                Cảnh báo: nâng cấp thất bại vẫn tiêu hao
+                nguyên liệu nhưng không làm giảm cấp sao.
+              </p>
+            </>
+          )}
+
+          {!isSupported && (
+            <p className="upgrade-warning">
+              Độ hiếm này chưa hỗ trợ nâng sao.
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="upgrade-confirm-btn"
+            disabled={!canUpgrade || isUpgrading}
+            onClick={handleUpgrade}
+          >
+            {isUpgrading
+              ? 'ĐANG XỬ LÝ...'
+              : isMaxStar
+              ? 'ĐÃ ĐẠT CẤP SAO TỐI ĐA'
+              : !isSupported
+              ? 'CHƯA HỖ TRỢ'
+              : !canUpgrade
+              ? 'KHÔNG ĐỦ NGUYÊN LIỆU'
+              : `NÂNG CẤP LÊN ${starLevel + 1} ★`}
+          </button>
+
+          {result && (
+            <div
+              role="status"
+              className={`upgrade-result ${
+                result.success
+                  ? 'upgrade-result-success'
+                  : 'upgrade-result-failure'
+              }`}
+            >
+              <h3>
+                {result.success
+                  ? 'NÂNG CẤP THÀNH CÔNG!'
+                  : 'NÂNG CẤP THẤT BẠI!'}
+              </h3>
+
+              <p>
+                {result.oldStarLevel} ★ → {result.newStarLevel} ★
+              </p>
+
+              <p>Đã tiêu hao {result.consumed} thẻ.</p>
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="upgrade-result upgrade-result-failure"
+            >
+              {error}
+            </div>
+          )}
         </div>
       </div>
-
-      {!isMaxStar && isSupported && (
-        <>
-          <div className="upgrade-star-preview">
-            <span>{starLevel} ★</span>
-            <span className="upgrade-arrow">→</span>
-            <span>{starLevel + 1} ★</span>
-          </div>
-
-          <div className="upgrade-stat-grid">
-            <div className="upgrade-stat-box">
-              <span>ATK</span>
-              <strong>
-                {currentAtk} → {nextAtk}
-              </strong>
-              <small>+{nextAtk - currentAtk}</small>
-            </div>
-
-            <div className="upgrade-stat-box">
-              <span>DEF</span>
-              <strong>
-                {currentDef} → {nextDef}
-              </strong>
-              <small>+{nextDef - currentDef}</small>
-            </div>
-          </div>
-
-          <div className="upgrade-rate-section">
-            <div className="upgrade-info-row">
-              <span>TỶ LỆ THÀNH CÔNG</span>
-
-              <strong className="upgrade-rate-value">
-                {successRate}%
-              </strong>
-            </div>
-
-            <div className="upgrade-rate-track">
-              <div
-                className="upgrade-rate-fill"
-                style={{ width: `${successRate}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="upgrade-materials">
-            <div className="upgrade-info-row">
-              <span>Thẻ yêu cầu</span>
-              <strong
-                className={
-                  quantity >= required
-                    ? 'upgrade-positive'
-                    : 'upgrade-negative'
-                }
-              >
-                {quantity}/{required}
-              </strong>
-            </div>
-
-            <div className="upgrade-info-row">
-              <span>Nguyên liệu tiêu hao</span>
-              <strong>{cost} thẻ</strong>
-            </div>
-
-            <div className="upgrade-info-row">
-              <span>Thẻ còn lại sau khi thử</span>
-              <strong>
-                {canUpgrade ? quantity - cost : '—'}
-              </strong>
-            </div>
-          </div>
-
-          <p className="upgrade-warning">
-            Cảnh báo: nâng cấp thất bại vẫn tiêu hao
-            nguyên liệu nhưng không làm giảm cấp sao.
-          </p>
-        </>
-      )}
-
-      {!isSupported && (
-        <p className="upgrade-warning">
-          Độ hiếm này chưa hỗ trợ nâng sao.
-        </p>
-      )}
-
-      <button
-        type="button"
-        className="upgrade-confirm-btn"
-        disabled={!canUpgrade || isUpgrading}
-        onClick={handleUpgrade}
-      >
-        {isUpgrading
-          ? 'ĐANG XỬ LÝ...'
-          : isMaxStar
-          ? 'ĐÃ ĐẠT CẤP SAO TỐI ĐA'
-          : !isSupported
-          ? 'CHƯA HỖ TRỢ'
-          : !canUpgrade
-          ? 'KHÔNG ĐỦ NGUYÊN LIỆU'
-          : `NÂNG CẤP LÊN ${starLevel + 1} ★`}
-      </button>
-
-      {result && (
-        <div
-          role="status"
-          className={`upgrade-result ${
-            result.success
-              ? 'upgrade-result-success'
-              : 'upgrade-result-failure'
-          }`}
-        >
-          <h3>
-            {result.success
-              ? 'NÂNG CẤP THÀNH CÔNG!'
-              : 'NÂNG CẤP THẤT BẠI!'}
-          </h3>
-
-          <p>
-            {result.oldStarLevel} ★ → {result.newStarLevel} ★
-          </p>
-
-          <p>Đã tiêu hao {result.consumed} thẻ.</p>
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="upgrade-result upgrade-result-failure"
-        >
-          {error}
-        </div>
-      )}
     </dialog>
   );
 };

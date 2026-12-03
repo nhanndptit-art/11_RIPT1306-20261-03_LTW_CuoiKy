@@ -170,3 +170,28 @@
     font-size: 0.6rem;
   }
 }
+/* === RESPONSIVE: MOBILE XOAY NGANG === */
+@media (orientation: landscape) and (max-height: 540px) {
+  .gacha-live-feed {
+    min-height: 32px;
+    gap: 8px;
+    padding: 0 6px 0 10px;
+  }
+
+  .gacha-live-label {
+    font-size: 0.65rem;
+    gap: 6px;
+  }
+
+  .gacha-live-message,
+  .gacha-live-static {
+    font-size: 0.7rem;
+  }
+
+  .gacha-live-pause {
+    min-width: 68px;
+    min-height: 26px;
+    padding: 0 6px;
+    font-size: 0.6rem;
+  }
+}
