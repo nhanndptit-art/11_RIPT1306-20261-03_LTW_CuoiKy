@@ -13,6 +13,8 @@ const UserLayout = () => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const isBossSection = pathname.startsWith('/bosses');
+  const isPityHiddenSection =
+    pathname.startsWith('/gacha') || pathname.startsWith('/inventory') || isBossSection;
   const [staminaClock, setStaminaClock] = useState(Date.now());
 
   useEffect(() => {
@@ -72,16 +74,18 @@ const UserLayout = () => {
           <div className="cyber-navbar-actions">
             {user && (
               <div className="user-telemetry-bar">
+                {!isPityHiddenSection && (
+                  <div className="telemetry-chip">
+                    <span className="telemetry-label">PITY:</span>
+                    <span className="telemetry-value pity-highlight">
+                      {user.pity_count ?? 0}/90
+                    </span>
+                  </div>
+                )}
                 <div className="telemetry-chip">
-                  <span className="telemetry-label">{isBossSection ? 'STA:' : 'PITY:'}</span>
-                  <span className={isBossSection ? 'telemetry-value stamina-highlight' : 'telemetry-value pity-highlight'}>
-                    {isBossSection ? `${displayedStamina}/100` : `${user.pity_count ?? 0}/90`}
-                  </span>
-                </div>
-                <div className="telemetry-chip">
-                  <span className="telemetry-label">GEMS:</span>
-                  <span className="telemetry-value gem-highlight">
-                    {formatGems(user.gems ?? 0)}
+                  <span className="telemetry-label">{isBossSection ? 'STA:' : 'GEMS:'}</span>
+                  <span className={`telemetry-value ${isBossSection ? 'stamina-highlight' : 'gem-highlight'}`}>
+                    {isBossSection ? `${displayedStamina}/100` : formatGems(user.gems ?? 0)}
                   </span>
                 </div>
                 <OperatorName username={user.username} />
