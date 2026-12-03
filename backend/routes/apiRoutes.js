@@ -1,5 +1,11 @@
 import express from 'express';
 import {
+  getUserAchievements,
+  claimAchievement,
+  openAchievementChest,
+} from '../controllers/achievementController.js';
+
+import {
   changePassword,
   getLoginLockStatus,
   loginUser,
@@ -74,6 +80,29 @@ router.post('/bosses/expedition/claim', ...authenticatedSession, verifySelfOrAdm
 router.post('/bosses/expedition/cancel', ...authenticatedSession, verifySelfOrAdmin, cancelBossExpedition);
 router.post('/bosses/:floorNumber/expedition/start', ...authenticatedSession, verifySelfOrAdmin, startBossExpedition);
 router.post('/bosses/:floorNumber/battle', ...authenticatedSession, verifySelfOrAdmin, battleBoss);
+
+// Mục 10: thành tựu
+
+router.get(
+  '/achievements',
+  ...authenticatedSession,
+  authorizeRoles('user'),
+  getUserAchievements
+);
+
+router.post(
+  '/achievements/:achievementKey/claim',
+  ...authenticatedSession,
+  authorizeRoles('user'),
+  claimAchievement
+);
+
+router.post(
+  '/achievements/:achievementKey/open',
+  ...authenticatedSession,
+  authorizeRoles('user'),
+  openAchievementChest
+);
 
 // 3. Admin Routes
 router.get('/admin/dashboard', ...authenticatedSession, authorizeRoles('admin'), getAdminDashboard);

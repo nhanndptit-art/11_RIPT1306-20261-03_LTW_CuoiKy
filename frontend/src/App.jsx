@@ -13,6 +13,7 @@ import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import GachaPage from './pages/GachaPage.jsx';
 import InventoryPage from './pages/InventoryPage.jsx';
 import BossPage from './pages/BossPage.jsx';
+import AchievementPage from './pages/AchievementPage.jsx';
 
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import AdminAccountsPage from './pages/AdminAccountsPage.jsx';
@@ -40,6 +41,7 @@ const App = () => {
         <Route element={<UserLayout />}>
           <Route path="/gacha" element={<GachaPage />} />
           <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/achievements" element={<AchievementPage />} />
           <Route path="/bosses" element={<BossPage />} />
           <Route path="/bosses/:floorNumber" element={<BossPage />} />
         </Route>
