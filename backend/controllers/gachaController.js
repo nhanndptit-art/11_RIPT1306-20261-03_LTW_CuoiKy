@@ -21,7 +21,10 @@ const pickCardFromPool = (cardsOfRarity) => {
 };
 
 const calcEffectiveLegendaryRate = (banner, nextPity) => {
-  const baseRate = Math.max(0, Math.min(1, Number(banner.rate_legendary) || 0.015));
+  const configuredRate = Number(banner.rate_legendary);
+  const baseRate = Number.isFinite(configuredRate)
+    ? Math.max(0, Math.min(1, configuredRate))
+    : 0.015;
   const hardLimit = Math.max(1, Number(banner.hard_pity_limit) || 90);
   const softStart = Math.max(0, Number(banner.soft_pity_start) || 0);
 
@@ -39,10 +42,14 @@ const calcEffectiveLegendaryRate = (banner, nextPity) => {
 };
 
 const rollNonLegendaryRarity = (banner) => {
+  const configuredWeight = (value, fallback) => {
+    const weight = Number(value);
+    return Number.isFinite(weight) ? Math.max(0, weight) : fallback;
+  };
   const weights = [
-    { rarity: 'Epic', weight: Math.max(0, Number(banner.rate_epic) || 0.085) },
-    { rarity: 'Rare', weight: Math.max(0, Number(banner.rate_rare) || 0.3) },
-    { rarity: 'Common', weight: Math.max(0, Number(banner.rate_common) || 0.6) },
+    { rarity: 'Epic', weight: configuredWeight(banner.rate_epic, 0.085) },
+    { rarity: 'Rare', weight: configuredWeight(banner.rate_rare, 0.3) },
+    { rarity: 'Common', weight: configuredWeight(banner.rate_common, 0.6) },
   ];
 
   const totalWeight = weights.reduce((sum, item) => sum + item.weight, 0);
@@ -181,7 +188,9 @@ export const getGachaBanners = async (req, res) => {
         discount_percent: Number(b.discount_percent) || 0,
         soft_pity_start: softPityStart,
         hard_pity_limit: hardPityLimit,
-        epic_pity_limit: Number(b.epic_pity_limit) || 10,
+        epic_pity_limit: Number.isFinite(Number(b.epic_pity_limit))
+          ? Number(b.epic_pity_limit)
+          : 10,
         rate_up_chance: Number(b.rate_up_chance) || 0,
         rates: {
           Legendary: Number(b.rate_legendary),
@@ -378,7 +387,8 @@ export const rollGacha = async (req, res) => {
 
     // 6. Vòng lặp triệu hồi x1 hoặc x10 (Soft Pity + Hard Pity + Epic Pity 10 + 50/50 Guaranteed)
     const hardLimit = Math.max(1, Number(banner.hard_pity_limit) || 90);
-    const epicLimit = Math.max(0, Number(banner.epic_pity_limit) || 10);
+    const configuredEpicLimit = Number(banner.epic_pity_limit);
+    const epicLimit = Number.isFinite(configuredEpicLimit) ? Math.max(0, configuredEpicLimit) : 10;
     const rateUpChance = Math.max(0, Math.min(1, Number(banner.rate_up_chance) || 0));
     const pulledCards = [];
 
@@ -491,14 +501,27 @@ export const rollGacha = async (req, res) => {
     );
 
     // 8. Cập nhật Kho đồ & ghi lịch sử gắn banner_id
+    const inventoryQuantityByCard = new Map();
     for (const pulled of pulledCards) {
-      await connection.execute(
-        `INSERT INTO user_inventory (user_id, card_id, quantity)
-         VALUES (?, ?, 1)
-         ON DUPLICATE KEY UPDATE quantity = quantity + 1`,
-        [userId, pulled.id]
+      inventoryQuantityByCard.set(
+        pulled.id,
+        (inventoryQuantityByCard.get(pulled.id) || 0) + 1
       );
     }
+
+    const inventoryValues = [];
+    const inventoryParams = [];
+    for (const [cardId, quantity] of inventoryQuantityByCard) {
+      inventoryValues.push('(?, ?, ?)');
+      inventoryParams.push(userId, cardId, quantity);
+    }
+
+    await connection.execute(
+      `INSERT INTO user_inventory (user_id, card_id, quantity)
+       VALUES ${inventoryValues.join(', ')}
+       ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)`,
+      inventoryParams
+    );
 
     const rollBatchId = crypto.randomUUID();
     const [gachaLog] = await connection.execute(
@@ -691,7 +714,9 @@ export const getRecentLegendaryRolls = async (req, res) => {
 export const getGachaHistory = async (req, res) => {
   try {
     const userId = Number(req.params.userId);
-    const page = Math.max(1, Number(req.query.page) || 1);
+    const requestedPage = Number(req.query.page);
+    const page =
+      Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const pageSize = 10;
     const rawBannerId = req.query.bannerId;
     const filterBannerId =
@@ -699,16 +724,31 @@ export const getGachaHistory = async (req, res) => {
         ? Number(rawBannerId)
         : null;
 
-    if (!userId) {
+    if (!userId || !Number.isSafeInteger(userId)) {
       return res.status(400).json({ message: 'Tài khoản người dùng không hợp lệ.' });
     }
 
+    if (filterBannerId !== null && (!Number.isSafeInteger(filterBannerId) || filterBannerId <= 0)) {
+      return res.status(400).json({ message: 'Cổng triệu hồi không hợp lệ.' });
+    }
+
     const whereClause =
-      filterBannerId && Number.isFinite(filterBannerId)
+      filterBannerId !== null
         ? 'WHERE gl.user_id = ? AND gl.banner_id = ?'
         : 'WHERE gl.user_id = ?';
     const queryParams =
-      filterBannerId && Number.isFinite(filterBannerId) ? [userId, filterBannerId] : [userId];
+      filterBannerId !== null ? [userId, filterBannerId] : [userId];
+
+    const [countRows] = await pool.execute(
+      `SELECT COUNT(*) AS total
+       FROM gacha_logs gl
+       ${whereClause}`,
+      queryParams
+    );
+    const total = Number(countRows[0]?.total) || 0;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const currentPage = Math.min(page, totalPages);
+    const offset = (currentPage - 1) * pageSize;
 
     const [rows] = await pool.execute(
       `SELECT
@@ -724,52 +764,71 @@ export const getGachaHistory = async (req, res) => {
        FROM gacha_logs gl
        LEFT JOIN gacha_banners gb ON gl.banner_id = gb.id
        ${whereClause}
-       ORDER BY gl.pulled_at DESC, gl.id DESC`,
-      queryParams
+       ORDER BY gl.pulled_at DESC, gl.id DESC
+       LIMIT ? OFFSET ?`,
+      [...queryParams, pageSize, offset]
     );
 
-    const [cards] = await pool.execute(
-      `SELECT id, name, title, rarity, element, base_atk, base_def, image_url
-       FROM cards`
-    );
-    const cardsById = new Map(cards.map((card) => [card.id, card]));
-
-    const batches = rows.map((row) => {
+    const parsedRows = rows.map((row) => {
       const results =
         typeof row.roll_results === 'string' ? JSON.parse(row.roll_results) : row.roll_results;
-      const pulledCards = Array.isArray(results) ? results : [];
-
       return {
-        id: row.batch_id,
-        banner_id: row.banner_id,
-        banner_name: row.banner_name || 'Cổng Triệu Hồi (Lịch sử cũ)',
-        banner_type: row.banner_type || 'LEGACY',
-        pulled_at: row.pulled_at,
-        pull_count: pulledCards.length,
-        cards: pulledCards.map((result) => ({
-          ...(cardsById.get(result.item_id) || {
-            id: result.item_id,
-            name: `CARD #${result.item_id}`,
-            title: 'Unknown card',
-            rarity: result.rarity,
-          }),
-          pity_at_pull: result.pity_at_pull,
-          is_pity_triggered: Boolean(result.is_pity_triggered),
-          is_soft_pity_triggered: Boolean(result.is_soft_pity_triggered),
-          is_rate_up_hit: Boolean(result.is_rate_up_hit),
-          lost_fifty_fifty: Boolean(result.lost_fifty_fifty),
-          was_guaranteed: Boolean(result.was_guaranteed),
-        })),
+        row,
+        pulledCards: Array.isArray(results) ? results : [],
       };
     });
+    const cardIds = [
+      ...new Set(
+        parsedRows.flatMap(({ pulledCards }) =>
+          pulledCards
+            .map((result) => Number(result?.item_id))
+            .filter((cardId) => Number.isSafeInteger(cardId) && cardId > 0)
+        )
+      ),
+    ];
+    const cardsById = new Map();
 
-    const total = batches.length;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const currentPage = Math.min(page, totalPages);
-    const start = (currentPage - 1) * pageSize;
+    if (cardIds.length > 0) {
+      const placeholders = cardIds.map(() => '?').join(', ');
+      const [cards] = await pool.execute(
+        `SELECT id, name, title, rarity, element, base_atk, base_def, image_url
+         FROM cards
+         WHERE id IN (${placeholders})`,
+        cardIds
+      );
+      cards.forEach((card) => cardsById.set(card.id, card));
+    }
+
+    const batches = parsedRows.map(({ row, pulledCards }) => ({
+      id: row.batch_id,
+      banner_id: row.banner_id,
+      banner_name: row.banner_name || 'Cổng Triệu Hồi (Lịch sử cũ)',
+      banner_type: row.banner_type || 'LEGACY',
+      pulled_at: row.pulled_at,
+      pull_count: pulledCards.length,
+      cards: pulledCards.map((result) => {
+        const cardId = Number(result?.item_id);
+        const card = Number.isSafeInteger(cardId) ? cardsById.get(cardId) : null;
+
+        return {
+          ...(card || {
+            id: result?.item_id,
+            name: `CARD #${result?.item_id ?? '?'}`,
+            title: 'Unknown card',
+            rarity: result?.rarity,
+          }),
+          pity_at_pull: result?.pity_at_pull ?? null,
+          is_pity_triggered: Boolean(result?.is_pity_triggered),
+          is_soft_pity_triggered: Boolean(result?.is_soft_pity_triggered),
+          is_rate_up_hit: Boolean(result?.is_rate_up_hit),
+          lost_fifty_fifty: Boolean(result?.lost_fifty_fifty),
+          was_guaranteed: Boolean(result?.was_guaranteed),
+        };
+      }),
+    }));
 
     return res.status(200).json({
-      history: batches.slice(start, start + pageSize),
+      history: batches,
       pagination: { page: currentPage, pageSize, total, totalPages },
     });
   } catch (error) {

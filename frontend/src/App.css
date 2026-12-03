@@ -56,6 +56,17 @@ a {
   touch-action: manipulation;
 }
 
+:where([role='dialog'], dialog),
+:where([role='dialog'], dialog) * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+:where([role='dialog'], dialog)::-webkit-scrollbar,
+:where([role='dialog'], dialog) *::-webkit-scrollbar {
+  display: none;
+}
+
 .cyber-app-shell {
   min-height: 100vh;
   min-height: 100dvh;
@@ -136,4 +147,24 @@ a {
 
 ::-webkit-scrollbar-button {
   display: none;
+}
+/* ==========================================
+   RESPONSIVE: TABLET & MOBILE XOAY NGANG
+   ========================================== */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .cyber-main-container {
+    padding: 16px max(18px, env(safe-area-inset-right)) 28px max(18px, env(safe-area-inset-left));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .cyber-main-container {
+    max-width: 100%;
+    padding: 10px max(14px, env(safe-area-inset-right)) 18px max(14px, env(safe-area-inset-left));
+  }
+
+  .user-app-shell .cyber-main-container,
+  .admin-app-shell .cyber-main-container {
+    padding-top: 44px;
+  }
 }

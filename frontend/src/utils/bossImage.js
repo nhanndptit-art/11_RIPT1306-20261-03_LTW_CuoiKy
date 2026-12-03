@@ -5,7 +5,7 @@ const bossAssetUrls = import.meta.glob('../assets/bosses/*', {
   query: '?url',
 });
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+import { API_BASE_URL } from './apiClient.js';
 const SUPPORTED_EXTS = ['webp', 'png', 'jpg', 'jpeg', 'gif'];
 
 export const getBossImageUrl = (boss) => {

@@ -9,14 +9,17 @@ import AdminLayout from './layouts/AdminLayout.jsx';
 
 import GuestLandingPage from './pages/GuestLandingPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 
 import GachaPage from './pages/GachaPage.jsx';
 import InventoryPage from './pages/InventoryPage.jsx';
 import BossPage from './pages/BossPage.jsx';
+import AchievementPage from './pages/AchievementPage.jsx';
 
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import AdminAccountsPage from './pages/AdminAccountsPage.jsx';
 import AdminCardsPage from './pages/AdminCardsPage.jsx';
+import AdminBannersPage from './pages/AdminBannersPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import './App.css';
 
@@ -32,11 +35,16 @@ const App = () => {
           </Route>
         </Route>
 
+      <Route element={<ProtectedRoute requireAuth={true} allowPasswordChange={true} />}>
+          <Route path="/change-password" element={<ChangePasswordPage />} />
+        </Route>
+
         {/* 2. GÓC NHÌN NGƯỜI CHƠI (USER) */}
         <Route element={<ProtectedRoute requireAuth={true} allowedRoles={['user']} />}>
           <Route element={<UserLayout />}>
             <Route path="/gacha" element={<GachaPage />} />
             <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/achievements" element={<AchievementPage />} />
             <Route path="/bosses" element={<BossPage />} />
             <Route path="/bosses/:floorNumber" element={<BossPage />} />
           </Route>
@@ -48,6 +56,7 @@ const App = () => {
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/users" element={<AdminAccountsPage />} />
             <Route path="/admin/cards" element={<AdminCardsPage />} />
+            <Route path="/admin/banners" element={<AdminBannersPage />} />
           </Route>
         </Route>
 

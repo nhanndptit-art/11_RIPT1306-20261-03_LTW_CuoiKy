@@ -2,15 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { setUserSession } from '../store/authSlice.js';
+import { API_BASE_URL } from '../utils/apiClient.js';
 import './AuthPage.css';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 const AuthPage = () => {
   const [isLoginMode, setIsLoginMode] = useState(true);
-  const [username, setUsername] = useState('cyber_runner');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('123456');
+  const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [showForgotPasswordHelp, setShowForgotPasswordHelp] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -113,7 +112,12 @@ const AuthPage = () => {
       const role = userPayload.role || 'user';
 
       dispatch(setUserSession({ user: { ...userPayload, role }, token: data.token || null }));
-      navigate(role === 'admin' ? '/admin' : '/gacha', { replace: true });
+      navigate(
+        userPayload.must_change_password
+          ? '/change-password'
+          : role === 'admin' ? '/admin' : '/gacha',
+        { replace: true }
+      );
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -133,10 +137,6 @@ const AuthPage = () => {
         <h1 className="auth-heading">
           {isLoginMode ? 'ĐĂNG NHẬP HỆ THỐNG' : 'KHỞI TẠO ĐỊNH DANH MỚI'}
         </h1>
-        <p className="auth-subtext">
-          Tài khoản mẫu có sẵn Pity 85/90: <strong>cyber_runner</strong> / MK: <strong>123456</strong>
-        </p>
-
         {errorMsg && <div className="auth-alert">{errorMsg}</div>}
         {lockRemainingSeconds !== null && lockRemainingSeconds > 0 && (
           <p className="auth-lock-countdown" role="timer" aria-live="off">

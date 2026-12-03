@@ -26,6 +26,53 @@
   color: var(--text-secondary);
 }
 
+.inventory-achievements-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--accent-cyber);
+  background: var(--bg-surface);
+  color: var(--accent-cyber);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.inventory-achievements-link:hover,
+.inventory-achievements-link:focus-visible {
+  background: var(--accent-cyber);
+  color: var(--bg-primary);
+}
+
+.inventory-achievements-link:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+.inventory-achievements-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid var(--bg-secondary);
+  border-radius: 999px;
+  background: var(--accent-secondary);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
 .rarity-filter-group {
   display: flex;
   flex-wrap: wrap;

@@ -175,6 +175,61 @@
   color: var(--text-primary);
   font-weight: 700;
 }
+/* Mục 9 */
+
+.card-star-level {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  line-height: 1.4;
+}
+
+.card-stars-filled {
+  color: #ffb800;
+  text-shadow: 0 0 8px rgba(255, 184, 0, 0.5);
+}
+
+.card-stars-empty {
+  color: var(--text-muted);
+}
+
+.card-upgrade-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 6px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-upgrade-btn.upgrade-ready {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: rgba(234, 255, 0, 0.06);
+}
+
+.card-upgrade-btn:hover:not(:disabled) {
+  background: var(--accent-primary);
+  color: #08090c;
+}
+
+.card-upgrade-btn:focus-visible {
+  outline: 2px solid var(--accent-cyber);
+  outline-offset: 2px;
+}
+
+.card-upgrade-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* === RESPONSIVE: TABLET === */
 @media (max-width: 1024px) and (min-height: 541px) {
   .cyber-card-body {
@@ -246,5 +301,17 @@
     left: 5px;
     font-size: 0.56rem;
     padding: 2px 5px;
+  }
+
+  .card-star-level {
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+
+  .card-upgrade-btn {
+    margin-top: 5px;
+    padding: 5px 4px;
+    font-size: 0.64rem;
   }
 }

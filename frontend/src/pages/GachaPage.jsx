@@ -10,6 +10,7 @@ import {
 import { getCardImageUrl } from '../utils/cardImage.js';
 import CardItem from '../components/CardItem.jsx';
 import BannerPoolModal from '../components/BannerPoolModal.jsx';
+import GachaAnimationOverlay from '../components/GachaAnimationOverlay.jsx';
 import GachaLiveFeed from '../components/GachaLiveFeed.jsx';
 import useDialogFocus from '../hooks/useDialogFocus.js';
 import './GachaPage.css';
@@ -37,6 +38,23 @@ const formatPercent = (value) => `${(Number(value || 0) * 100).toFixed(1)}%`;
 const formatNumber = (value) =>
   new Intl.NumberFormat('en-US').format(Number(value) || 0);
 
+const getHighestRarity = (cards) => {
+  const rarityLevels = {
+    Common: 0,
+    Rare: 1,
+    Epic: 2,
+    Legendary: 3,
+    Secret: 3,
+  };
+  const rarityLabels = ['Common', 'Rare', 'Epic', 'Legendary'];
+  const highestLevel = (Array.isArray(cards) ? cards : []).reduce(
+    (highest, card) => Math.max(highest, rarityLevels[card?.rarity] ?? -1),
+    -1
+  );
+
+  return rarityLabels[Math.max(0, Math.min(highestLevel, rarityLabels.length - 1))];
+};
+
 const GachaPage = () => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
@@ -58,11 +76,33 @@ const GachaPage = () => {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [historyBannerId, setHistoryBannerId] = useState(null);
   const [isPoolOpen, setIsPoolOpen] = useState(false);
+  const [animationPhase, setAnimationPhase] = useState('idle');
+  const [highestRarity, setHighestRarity] = useState('Common');
+  const [isResultsModalOpen, setIsResultsModalOpen] = useState(false);
 
   const historyDialogRef = useRef(null);
   const historyTriggerRef = useRef(null);
+  const resultsDialogRef = useRef(null);
+  const resultsTriggerRef = useRef(null);
   const closeHistory = useCallback(() => setIsHistoryOpen(false), []);
+  const closeResultsModal = useCallback(() => setIsResultsModalOpen(false), []);
   useDialogFocus(isHistoryOpen, historyDialogRef, historyTriggerRef, closeHistory);
+  useDialogFocus(
+    isResultsModalOpen,
+    resultsDialogRef,
+    resultsTriggerRef,
+    closeResultsModal
+  );
+
+  useEffect(() => {
+    if (
+      animationPhase === 'idle'
+      && !isResultsModalOpen
+      && resultsTriggerRef.current?.isConnected
+    ) {
+      resultsTriggerRef.current.focus();
+    }
+  }, [animationPhase, isResultsModalOpen]);
 
   useEffect(() => {
     if (user?.id) {
@@ -80,7 +120,7 @@ const GachaPage = () => {
     dispatch(setSelectedBannerId(bannerId));
   };
 
-  const handleRoll = (pullCount) => {
+  const handleRoll = async (pullCount, event) => {
     if (!user?.id || !activeBanner || isRolling) return;
     if (activeBanner.progress?.is_closed) return;
     if (
@@ -90,13 +130,24 @@ const GachaPage = () => {
       return;
     }
 
-    dispatch(
+    resultsTriggerRef.current = event.currentTarget;
+    setIsResultsModalOpen(false);
+    setHighestRarity('Common');
+    setAnimationPhase('charging');
+    const result = await dispatch(
       performGachaRollThunk({
         userId: user.id,
         pullCount,
         bannerId: activeBanner.id,
       })
     );
+
+    if (performGachaRollThunk.fulfilled.match(result)) {
+      setHighestRarity(getHighestRarity(result.payload.results));
+      setAnimationPhase('reveal');
+    } else {
+      setAnimationPhase('idle');
+    }
   };
 
   const toggleHistory = (event) => {
@@ -122,7 +173,7 @@ const GachaPage = () => {
   };
 
   const handleSelectHistoryBanner = (nextBannerId) => {
-    if (!user?.id || isHistoryLoading || nextBannerId === historyBannerId) return;
+    if (!user?.id || nextBannerId === historyBannerId) return;
     setHistoryBannerId(nextBannerId);
     dispatch(
       fetchGachaHistoryThunk({
@@ -156,6 +207,26 @@ const GachaPage = () => {
       dateStyle: 'short',
       timeStyle: 'short',
     }).format(new Date(value));
+
+  const renderPulledCards = () => lastPullResults.map((card, idx) => {
+    const badges = [];
+    if (card.was_guaranteed) badges.push({ label: 'BẢO HIỂM 100%', cls: 'is-guaranteed' });
+
+    return (
+      <div key={`${card.id}-${idx}`} className="pulled-card-slot">
+        {badges.length > 0 && (
+          <div className="pulled-card-badges">
+            {badges.map((badge) => (
+              <span key={badge.label} className={`pulled-badge ${badge.cls}`}>
+                {badge.label}
+              </span>
+            ))}
+          </div>
+        )}
+        <CardItem card={card} pityStampLabel="BẢO HIỂM 100%" />
+      </div>
+    );
+  });
 
   if (isBannersLoading && banners.length === 0) {
     return (
@@ -191,12 +262,10 @@ const GachaPage = () => {
   const maxRolls = activeBanner.max_rolls_per_user;
 
   const hardPity = Number(activeBanner.hard_pity_limit) || 90;
-  const softPity = Number(activeBanner.soft_pity_start) || 0;
   const pityCount = Number(activeBanner.pity?.pity_count) || 0;
   const epicPityCount = Number(activeBanner.pity?.epic_pity_count) || 0;
   const epicLimit = Number(activeBanner.epic_pity_limit) || 10;
   const isGuaranteed = Boolean(activeBanner.pity?.guaranteed_rate_up);
-  const isInSoftPity = Boolean(activeBanner.pity?.is_in_soft_pity);
   const pullsRemaining = Math.max(1, hardPity - pityCount);
   const pityPercentage = Math.min(100, Math.round((pityCount / hardPity) * 100));
 
@@ -289,7 +358,7 @@ const GachaPage = () => {
         })}
       </nav>
 
-      {/* KHU VỰC BANNER & BỘ ĐẾM BẢO HIỂM PITY */}
+      {/* KHU VỰC BANNER */}
       <section className="gacha-hero-grid">
         <div
           className="banner-showcase"
@@ -304,7 +373,7 @@ const GachaPage = () => {
                 <span className="rate-up-pill">
                   {isBeginner
                     ? `GIỚI HẠN: ${activeBanner.progress?.total_rolls || 0}/${maxRolls} LƯỢT`
-                    : `SOFT ${softPity} • HARD ${hardPity}`}
+                    : 'TỶ LỆ CƠ BẢN ĐANG ÁP DỤNG'}
                 </span>
                 <button
                   type="button"
@@ -360,7 +429,7 @@ const GachaPage = () => {
         </div>
 
         <div className="gacha-control-console">
-          <div className={`pity-telemetry-box ${isInSoftPity ? 'is-soft-pity' : ''}`}>
+          <div className="pity-telemetry-box">
             <div className="pity-header">
               <span>BỘ ĐẾM BẢO HIỂM ({isBeginner ? 'TÂN THỦ' : 'NHÓM GIỚI HẠN'})</span>
               <span className="pity-counter-num">
@@ -382,9 +451,6 @@ const GachaPage = () => {
                     ? 'BẢO HIỂM 100% NHÂN VẬT CHỦ CHỐT'
                     : '50/50 NHÂN VẬT CHỦ CHỐT'}
                 </span>
-              )}
-              {isInSoftPity && (
-                <span className="pity-badge is-soft">SOFT PITY ĐANG TĂNG TỈ LỆ</span>
               )}
               <span className="pity-badge is-epic">
                 EPIC PITY: {epicPityCount}/{epicLimit}
@@ -425,7 +491,7 @@ const GachaPage = () => {
               type="button"
               className="roll-btn roll-single"
               disabled={!canRollOne}
-              onClick={() => handleRoll(1)}
+              onClick={(event) => handleRoll(1, event)}
             >
               <span className="roll-title">
                 {isClosed ? 'CỔNG ĐÃ ĐÓNG' : isRolling ? 'ĐANG TRIỆU HỒI...' : 'TRIỆU HỒI x1'}
@@ -444,7 +510,7 @@ const GachaPage = () => {
               className="roll-btn roll-multi"
               data-tutorial="roll-x10"
               disabled={!canRollTen}
-              onClick={() => handleRoll(10)}
+              onClick={(event) => handleRoll(10, event)}
             >
               <span className="roll-title">
                 {isClosed
@@ -514,7 +580,7 @@ const GachaPage = () => {
               </div>
 
               {/* Tab tách lịch sử riêng cho từng Banner */}
-              <div className="history-banner-tabs" role="tablist">
+              <div className="history-banner-tabs" role="tablist" aria-busy={isHistoryLoading}>
                 {banners.map((banner) => (
                   <button
                     key={banner.id}
@@ -576,18 +642,6 @@ const GachaPage = () => {
                               {card.was_guaranteed && (
                                 <span className="history-pity-flag is-guaranteed">BẢO HIỂM 100%</span>
                               )}
-                              {card.is_rate_up_hit && !card.was_guaranteed && (
-                                <span className="history-pity-flag is-rateup">RATE UP</span>
-                              )}
-                              {card.lost_fifty_fifty && (
-                                <span className="history-pity-flag is-offrate">LỆCH RATE</span>
-                              )}
-                              {card.is_pity_triggered && (
-                                <span className="history-pity-flag">HARD PITY</span>
-                              )}
-                              {card.is_soft_pity_triggered && !card.is_pity_triggered && (
-                                <span className="history-pity-flag is-soft">SOFT PITY</span>
-                              )}
                             </span>
                           </div>
                         ))}
@@ -630,31 +684,7 @@ const GachaPage = () => {
           </div>
         ) : (
           <div className="pulled-cards-grid">
-            {lastPullResults.map((card, idx) => {
-              const badges = [];
-              if (card.was_guaranteed) badges.push({ label: 'BẢO HIỂM 100%', cls: 'is-guaranteed' });
-              else if (card.is_rate_up_hit) badges.push({ label: 'RATE UP', cls: 'is-rateup' });
-              if (card.lost_fifty_fifty) badges.push({ label: 'LỆCH RATE', cls: 'is-offrate' });
-              if (card.is_pity_triggered) badges.push({ label: 'HARD PITY', cls: 'is-hard' });
-              else if (card.is_soft_pity_triggered) {
-                badges.push({ label: 'SOFT PITY', cls: 'is-soft' });
-              }
-
-              return (
-                <div key={`${card.id}-${idx}`} className="pulled-card-slot">
-                  {badges.length > 0 && (
-                    <div className="pulled-card-badges">
-                      {badges.map((b) => (
-                        <span key={b.label} className={`pulled-badge ${b.cls}`}>
-                          {b.label}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <CardItem card={card} />
-                </div>
-              );
-            })}
+            {renderPulledCards()}
           </div>
         )}
       </section>
@@ -665,6 +695,48 @@ const GachaPage = () => {
         banner={activeBanner}
         onClose={() => setIsPoolOpen(false)}
       />
+      <GachaAnimationOverlay
+        isOpen={animationPhase !== 'idle'}
+        phase={animationPhase}
+        highestRarity={highestRarity}
+        onComplete={() => {
+          setAnimationPhase('idle');
+          setIsResultsModalOpen(lastPullResults.length > 0);
+        }}
+      />
+      {isResultsModalOpen && lastPullResults.length > 0 && (
+        <div
+          className={`gacha-results-modal-overlay rarity-${highestRarity.toLowerCase()}`}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeResultsModal();
+          }}
+        >
+          <section
+            ref={resultsDialogRef}
+            className="gacha-results-modal"
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gacha-results-modal-title"
+          >
+            <header className="gacha-results-modal-header">
+              <div>
+                <h2 id="gacha-results-modal-title">KẾT QUẢ TRIỆU HỒI</h2>
+                <p>{lastPullResults.length} THẺ BÀI ĐÃ ĐƯỢC GIẢI MÃ</p>
+              </div>
+              <button
+                type="button"
+                className="gacha-results-modal-close"
+                onClick={closeResultsModal}
+                aria-label="Đóng kết quả triệu hồi"
+              >
+                ĐÓNG
+              </button>
+            </header>
+            <div className="pulled-cards-grid">{renderPulledCards()}</div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };
