@@ -33,7 +33,10 @@ const InventoryPage = () => {
     inventoryUserId,
     isUpgrading,
   } = useSelector((state) => state.gacha);
-  const { achievements } = useSelector((state) => state.achievement);
+  const {
+    achievements,
+    error: achievementsError,
+  } = useSelector((state) => state.achievement);
 
   const [selectedRarity, setSelectedRarity] = useState('ALL');
 
@@ -84,12 +87,14 @@ const InventoryPage = () => {
       throw new Error('Bạn cần đăng nhập.');
     }
 
-    return dispatch(
+    const result = await dispatch(
       upgradeCardThunk({
         cardId: Number(cardId),
         userId: user.id,
       })
     ).unwrap();
+    dispatch(fetchAchievementsThunk());
+    return result;
   };
 
   // Bộ lọc độ hiếm
@@ -168,6 +173,12 @@ const InventoryPage = () => {
           ))}
         </div>
       </div>
+
+      {achievementsError && (
+        <p className="inventory-achievement-error" role="alert">
+          Không thể cập nhật thành tựu: {achievementsError}
+        </p>
+      )}
 
       {filteredCards.length === 0 ? (
         <div className="inventory-empty-box">
