@@ -75,14 +75,14 @@ const UserLayout = () => {
             {user && (
               <div className="user-telemetry-bar">
                 {!isPityHiddenSection && (
-                  <div className="telemetry-chip">
+                  <div className="telemetry-chip telemetry-chip--resource">
                     <span className="telemetry-label">PITY:</span>
                     <span className="telemetry-value pity-highlight">
                       {user.pity_count ?? 0}/90
                     </span>
                   </div>
                 )}
-                <div className="telemetry-chip">
+                <div className="telemetry-chip telemetry-chip--resource">
                   <span className="telemetry-label">{isBossSection ? 'STA:' : 'GEMS:'}</span>
                   <span className={`telemetry-value ${isBossSection ? 'stamina-highlight' : 'gem-highlight'}`}>
                     {isBossSection ? `${displayedStamina}/100` : formatGems(user.gems ?? 0)}

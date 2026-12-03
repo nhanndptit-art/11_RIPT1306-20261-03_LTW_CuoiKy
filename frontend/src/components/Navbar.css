@@ -88,6 +88,17 @@
   flex-shrink: 0;
 }
 
+.telemetry-chip--resource {
+  width: 180px;
+  min-width: 180px;
+  padding: 8px 12px;
+  font-size: 1rem;
+}
+
+.telemetry-chip--resource .telemetry-label {
+  flex-shrink: 0;
+}
+
 .telemetry-label {
   color: var(--text-secondary);
 }
