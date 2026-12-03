@@ -718,7 +718,7 @@ export const getGachaHistory = async (req, res) => {
     const page =
       Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const pageSize = 10;
-    const rawBannerId = req.query.bannerId;
+    const rawBannerId = req.query.filterId ?? req.query.bannerId;
     const filterBannerId =
       rawBannerId !== undefined && rawBannerId !== '' && rawBannerId !== 'all'
         ? Number(rawBannerId)
