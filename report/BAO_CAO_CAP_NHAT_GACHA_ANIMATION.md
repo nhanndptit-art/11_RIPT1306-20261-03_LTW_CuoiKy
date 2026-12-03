@@ -8,10 +8,10 @@ Tích hợp hoạt cảnh triệu hồi hai pha vào trang Roll: hiển thị hi
 
 ## Các tệp đã thay đổi
 
-- [`GachaAnimationOverlay.jsx`](./frontend/src/components/GachaAnimationOverlay.jsx) — component overlay, điều khiển thời gian reveal, nút Skip và phím Escape.
-- [`GachaAnimationOverlay.css`](./frontend/src/components/GachaAnimationOverlay.css) — giao diện cổng triệu hồi, hiệu ứng theo rarity, responsive và hỗ trợ `prefers-reduced-motion`.
-- [`GachaPage.jsx`](./frontend/src/pages/GachaPage.jsx) — kết nối overlay với kết quả API, tính rarity cao nhất và hiển thị modal kết quả.
-- [`GachaPage.css`](./frontend/src/pages/GachaPage.css) — kiểu dáng modal kết quả.
+- [`GachaAnimationOverlay.jsx`](../frontend/src/components/GachaAnimationOverlay.jsx) — component overlay, điều khiển thời gian reveal, nút Skip và phím Escape.
+- [`GachaAnimationOverlay.css`](../frontend/src/components/GachaAnimationOverlay.css) — giao diện cổng triệu hồi, hiệu ứng theo rarity, responsive và hỗ trợ `prefers-reduced-motion`.
+- [`GachaPage.jsx`](../frontend/src/pages/GachaPage.jsx) — kết nối overlay với kết quả API, tính rarity cao nhất và hiển thị modal kết quả.
+- [`GachaPage.css`](../frontend/src/pages/GachaPage.css) — kiểu dáng modal kết quả.
 
 ## Luồng hoạt động
 

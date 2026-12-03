@@ -8,16 +8,16 @@ Thêm trang quản lí banner trong khu vực admin, dựa trên các bảng `ga
 
 ## Các tệp đã thay đổi
 
-- [`adminBannerController.js`](./backend/controllers/adminBannerController.js) — API danh sách, chi tiết, tùy chọn thẻ, tạo và cập nhật banner; kiểm tra dữ liệu, ảnh, quan hệ thẻ và lưu thay đổi banner/pool trong transaction.
-- [`apiRoutes.js`](./backend/routes/apiRoutes.js) — đăng ký các endpoint quản lí banner và bảo vệ bằng quyền admin.
-- [`cardUpload.js`](./backend/middleware/cardUpload.js) — mở rộng cơ chế upload đang dùng cho thẻ để hỗ trợ ảnh banner; lưu theo thư mục riêng hoặc Cloudinary.
-- [`server.js`](./backend/server.js) — phục vụ ảnh banner đã upload ở `/uploads/banners`.
-- [`gachaController.js`](./backend/controllers/gachaController.js) — giữ nguyên các giá trị cấu hình bằng `0` cho tỉ lệ và Epic pity thay vì thay bằng giá trị mặc định.
-- [`AdminBannersPage.jsx`](./frontend/src/pages/AdminBannersPage.jsx) — trang quản lí banner, bộ lọc, biểu mẫu và chỉnh sửa pool.
-- [`AdminBannersPage.css`](./frontend/src/pages/AdminBannersPage.css) — giao diện responsive cho trang và biểu mẫu quản lí.
-- [`bannerImage.js`](./frontend/src/utils/bannerImage.js) — xử lí URL ảnh banner và tương thích với ảnh banner cũ lấy từ danh mục thẻ.
-- [`App.jsx`](./frontend/src/App.jsx) — đăng ký đường dẫn `/admin/banners`.
-- [`AdminLayout.jsx`](./frontend/src/layouts/AdminLayout.jsx) — thêm mục điều hướng **BANNER** trong admin.
+- [`adminBannerController.js`](../backend/controllers/adminBannerController.js) — API danh sách, chi tiết, tùy chọn thẻ, tạo và cập nhật banner; kiểm tra dữ liệu, ảnh, quan hệ thẻ và lưu thay đổi banner/pool trong transaction.
+- [`apiRoutes.js`](../backend/routes/apiRoutes.js) — đăng ký các endpoint quản lí banner và bảo vệ bằng quyền admin.
+- [`cardUpload.js`](../backend/middleware/cardUpload.js) — mở rộng cơ chế upload đang dùng cho thẻ để hỗ trợ ảnh banner; lưu theo thư mục riêng hoặc Cloudinary.
+- [`server.js`](../backend/server.js) — phục vụ ảnh banner đã upload ở `/uploads/banners`.
+- [`gachaController.js`](../backend/controllers/gachaController.js) — giữ nguyên các giá trị cấu hình bằng `0` cho tỉ lệ và Epic pity thay vì thay bằng giá trị mặc định.
+- [`AdminBannersPage.jsx`](../frontend/src/pages/AdminBannersPage.jsx) — trang quản lí banner, bộ lọc, biểu mẫu và chỉnh sửa pool.
+- [`AdminBannersPage.css`](../frontend/src/pages/AdminBannersPage.css) — giao diện responsive cho trang và biểu mẫu quản lí.
+- [`bannerImage.js`](../frontend/src/utils/bannerImage.js) — xử lí URL ảnh banner và tương thích với ảnh banner cũ lấy từ danh mục thẻ.
+- [`App.jsx`](../frontend/src/App.jsx) — đăng ký đường dẫn `/admin/banners`.
+- [`AdminLayout.jsx`](../frontend/src/layouts/AdminLayout.jsx) — thêm mục điều hướng **BANNER** trong admin.
 
 ## Chức năng
 

@@ -103,7 +103,7 @@ Luồng reset cần hai cột mới trong `users`:
 
 Giá trị mặc định `0` giúp tài khoản hiện hữu tiếp tục hoạt động bình thường: không bị buộc đổi mật khẩu và token cũ mặc định có phiên bản `0`. Migration kiểm tra `INFORMATION_SCHEMA` trước khi thêm cột; vì vậy có thể chạy lại nếu cột đã tồn tại.
 
-Migration được gọi riêng bằng `npm run migrate:password-reset`; lệnh reset không tự chạy migration. Mã migration nằm trong [migratePasswordReset.js](./backend/scripts/migratePasswordReset.js), và có bản SQL tại [database-migration-password-reset.sql](./database-migration-password-reset.sql). Cần chạy migration trên đúng database trước khi dùng luồng reset.
+Migration được gọi riêng bằng `npm run migrate:password-reset`; lệnh reset không tự chạy migration. Mã migration nằm trong [migratePasswordReset.js](./backend/scripts/migratePasswordReset.js), và có bản SQL tại [database-migration-password-reset.sql](./database/database-migration-password-reset.sql). Cần chạy migration trên đúng database trước khi dùng luồng reset.
 
 ## 3. Các file chính và trách nhiệm
 

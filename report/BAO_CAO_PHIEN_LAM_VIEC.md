@@ -11,8 +11,8 @@
 
 ## Tệp đã cập nhật
 
-- [`frontend/src/layouts/UserLayout.jsx`](./frontend/src/layouts/UserLayout.jsx) — điều kiện hiển thị Pity, Gems và STA theo trang.
-- [`frontend/src/components/Navbar.css`](./frontend/src/components/Navbar.css) — đặt chiều rộng thống nhất cho các ô telemetry.
+- [`frontend/src/layouts/UserLayout.jsx`](../frontend/src/layouts/UserLayout.jsx) — điều kiện hiển thị Pity, Gems và STA theo trang.
+- [`frontend/src/components/Navbar.css`](../frontend/src/components/Navbar.css) — đặt chiều rộng thống nhất cho các ô telemetry.
 
 ## Kiểm tra
 
