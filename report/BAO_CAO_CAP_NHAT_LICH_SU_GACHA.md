@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu
 
-Đối chiếu chức năng hiển thị lịch sử với schema trong `database_structure.sql`, bảo đảm backend đọc đúng bảng `gacha_logs` hiện tại và tránh tải toàn bộ lịch sử mỗi lần mở một trang.
+Đối chiếu chức năng hiển thị lịch sử với schema trong `../database/database_structure.sql`, bảo đảm backend đọc đúng bảng `gacha_logs` hiện tại và tránh tải toàn bộ lịch sử mỗi lần mở một trang.
 
 ## 2. Cấu trúc dữ liệu đã đối chiếu
 
@@ -36,7 +36,7 @@ Các bản ghi lịch sử cũ trong dump có thể không có `banner_id`/`roll
 
 ## 4. File không chỉnh sửa
 
-- `database_structure.sql` được dùng làm nguồn tham chiếu và không bị chỉnh sửa trong tác vụ này. File này đã có thay đổi trong worktree trước khi bắt đầu tác vụ; thay đổi đó được giữ nguyên.
+- `../database/database_structure.sql` được dùng làm nguồn tham chiếu và không bị chỉnh sửa trong tác vụ này. File này đã có thay đổi trong worktree trước khi bắt đầu tác vụ; thay đổi đó được giữ nguyên.
 - Không chạy migration và không kết nối/xóa/sửa dữ liệu MySQL.
 - Không chỉnh sửa giao diện frontend hoặc endpoint/route.
 

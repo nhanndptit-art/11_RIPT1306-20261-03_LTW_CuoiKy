@@ -49,8 +49,8 @@ Sử dụng UNIQUE KEY để ngăn nhận thưởng nhiều lần
 và FOREIGN KEY liên kết với bảng users.
 
 Các file cập nhật:
-- database_structure.sql
-- database-migration-achievement.sql
+- ../database/database_structure.sql
+- ../database/database-migration-achievement.sql
 - backend/scripts/migrateAchievement.js
 
 ## 5. Cập nhật Backend

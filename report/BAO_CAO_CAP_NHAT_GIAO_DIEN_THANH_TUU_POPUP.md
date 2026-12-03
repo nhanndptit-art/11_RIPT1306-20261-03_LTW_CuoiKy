@@ -28,13 +28,13 @@
 
 ## Tệp thay đổi trong commit
 
-- [`frontend/src/App.css`](./frontend/src/App.css) — quy tắc ẩn thanh cuộn dùng chung cho hộp thoại.
-- [`frontend/src/components/Navbar.jsx`](./frontend/src/components/Navbar.jsx) — gỡ mục Thành tựu khỏi điều hướng.
-- [`frontend/src/components/RewardChestModal.jsx`](./frontend/src/components/RewardChestModal.jsx) — đóng popup khi bấm ra ngoài.
-- [`frontend/src/components/UpgradeModal.jsx`](./frontend/src/components/UpgradeModal.jsx) — xử lý bấm nền ngoài dialog để đóng.
-- [`frontend/src/layouts/UserLayout.jsx`](./frontend/src/layouts/UserLayout.jsx) — gỡ mục Thành tựu khỏi header.
-- [`frontend/src/pages/InventoryPage.css`](./frontend/src/pages/InventoryPage.css) — kiểu dáng liên kết và huy hiệu Thành tựu.
-- [`frontend/src/pages/InventoryPage.jsx`](./frontend/src/pages/InventoryPage.jsx) — tải dữ liệu, tính số lượng và đặt liên kết Thành tựu.
+- [`frontend/src/App.css`](../frontend/src/App.css) — quy tắc ẩn thanh cuộn dùng chung cho hộp thoại.
+- [`frontend/src/components/Navbar.jsx`](../frontend/src/components/Navbar.jsx) — gỡ mục Thành tựu khỏi điều hướng.
+- [`frontend/src/components/RewardChestModal.jsx`](../frontend/src/components/RewardChestModal.jsx) — đóng popup khi bấm ra ngoài.
+- [`frontend/src/components/UpgradeModal.jsx`](../frontend/src/components/UpgradeModal.jsx) — xử lý bấm nền ngoài dialog để đóng.
+- [`frontend/src/layouts/UserLayout.jsx`](../frontend/src/layouts/UserLayout.jsx) — gỡ mục Thành tựu khỏi header.
+- [`frontend/src/pages/InventoryPage.css`](../frontend/src/pages/InventoryPage.css) — kiểu dáng liên kết và huy hiệu Thành tựu.
+- [`frontend/src/pages/InventoryPage.jsx`](../frontend/src/pages/InventoryPage.jsx) — tải dữ liệu, tính số lượng và đặt liên kết Thành tựu.
 
 ## Kiểm tra
 
