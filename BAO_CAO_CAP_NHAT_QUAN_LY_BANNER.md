@@ -22,11 +22,18 @@ Thêm trang quản lí banner trong khu vực admin, dựa trên các bảng `ga
 ## Chức năng
 
 - Tìm kiếm banner theo mã, tên, phụ đề; lọc theo loại và trạng thái.
-- Tạo mới và chỉnh sửa thông tin: mã/tên, mô tả, loại banner, nhóm pity, thẻ nổi bật, giá, giảm giá, giới hạn lượt, tỉ lệ rarity/rate-up, pity, thứ tự hiển thị và lịch bắt đầu/kết thúc.
+- Tạo mới và chỉnh sửa thông tin: mã/tên, mô tả, loại banner, nhóm pity, thẻ nổi bật, giảm giá, thứ tự hiển thị và lịch bắt đầu/kết thúc.
+- Khi tạo banner, có thể cấu hình giá, giới hạn lượt, tỉ lệ rarity/rate-up và pity. Khi chỉnh sửa, các giá trị cấu hình này được giữ nguyên và không hiển thị thành trường chỉnh sửa.
 - Quản lí trạng thái `DRAFT`, `ACTIVE`, `ARCHIVED` cùng cờ hiển thị `is_active`.
-- Chọn pool thẻ, đánh dấu rate-up cho Legendary và đặt trọng số riêng; để trống trọng số sẽ dùng `cards.weight`.
+- Chọn pool thẻ và đánh dấu RATE-UP cho Legendary. Trọng số pool hiện không có điều khiển trên giao diện; giá trị đã lưu được giữ nguyên khi sửa banner.
 - Upload ảnh JPEG, PNG hoặc WebP, giới hạn 5 MB.
 - Không cung cấp thao tác xóa cứng; banner có thể chuyển sang `ARCHIVED`.
+
+## Điều chỉnh giao diện trong phiên này
+
+- Ẩn các trường giá mỗi lượt, soft/hard/Epic pity, giới hạn lượt, tỉ lệ rate-up và tỉ lệ rarity trong biểu mẫu chỉnh sửa; các trường này vẫn xuất hiện khi tạo banner.
+- Bỏ điều khiển WEIGHT khỏi từng thẻ trong pool.
+- Thêm mô tả RATE-UP: đánh dấu Legendary thuộc nhóm thẻ nổi bật; nhóm này được xét theo tỉ lệ rate-up của banner và có cơ chế bảo đảm rate-up cho lần Legendary kế tiếp sau khi trượt.
 
 ## Kiểm tra
 
