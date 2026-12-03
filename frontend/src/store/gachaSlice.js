@@ -85,7 +85,7 @@ export const fetchGachaHistoryThunk = createAsyncThunk(
     try {
       const params = new URLSearchParams({ page: String(page) });
       if (bannerId !== null && bannerId !== undefined && bannerId !== 'all') {
-        params.set('bannerId', String(bannerId));
+        params.set('filterId', String(bannerId));
       }
       const data = await authFetch(`/gacha/history/${userId}?${params.toString()}`);
       return data;
