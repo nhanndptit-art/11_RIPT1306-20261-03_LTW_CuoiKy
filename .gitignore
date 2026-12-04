@@ -14,12 +14,12 @@
 **/coverage/
 
 # Runtime-uploaded backend media
-/backend/uploads/*
-!/backend/uploads/cards/
-/backend/uploads/cards/*
-!/backend/uploads/cards/405ddbbd-a87f-4556-b041-94efe08153ba.jpg
-!/backend/uploads/cards/4913249a-3cc6-44c5-91c1-1e5ee0834c19.jpg
-!/backend/uploads/cards/c7940689-a50c-4853-a8aa-096c07866f10.jpg
+/server/uploads/*
+!/server/uploads/cards/
+/server/uploads/cards/*
+!/server/uploads/cards/405ddbbd-a87f-4556-b041-94efe08153ba.jpg
+!/server/uploads/cards/4913249a-3cc6-44c5-91c1-1e5ee0834c19.jpg
+!/server/uploads/cards/c7940689-a50c-4853-a8aa-096c07866f10.jpg
 
 
 # Logs
