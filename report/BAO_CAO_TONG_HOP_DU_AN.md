@@ -1,306 +1,314 @@
-# Báo cáo tổng hợp dự án NEURAL OVERDRIVE
+# Báo cáo tổng hợp kiến thức và cơ chế dự án NEURAL OVERDRIVE
 
-## 1. Mục đích và phạm vi
+## 1. Mục đích dự án
 
-Đây là ứng dụng web game sưu tầm thẻ theo phong cách cyberpunk. Người chơi đăng ký/đăng nhập, dùng Gems để quay Gacha lấy thẻ, quản lý bộ sưu tập và lập đội đánh các tầng Boss. Quản trị viên quản lý tài khoản, thẻ và theo dõi hoạt động. Ứng dụng gồm frontend React và backend Express, dữ liệu chính nằm trong MySQL.
+NEURAL OVERDRIVE là game web sưu tầm thẻ phong cách cyberpunk. Người chơi đăng ký, đăng nhập, dùng Gems quay Gacha, quản lý bộ sưu tập, nâng sao thẻ, hoàn thành thành tựu, chiến đấu với Boss và tham gia Viễn chinh. Admin quản lý tài khoản, thẻ, banner và theo dõi nhật ký hoạt động.
 
-Báo cáo dựa trên mã nguồn ứng dụng, tài liệu hướng dẫn/theme và các định nghĩa cơ sở dữ liệu còn đọc được trong phiên bản Git gần nhất. Không phân tích nội dung thư viện trong `node_modules`, ảnh, hay file build `dist`.
+Báo cáo tập trung giải thích kiến thức được dùng, vị trí áp dụng trong mã nguồn và tác dụng của chúng.
 
-> **Lưu ý về trạng thái workspace:** lúc khảo sát, Git báo các file SQL ở thư mục gốc đang bị xóa khỏi working tree, còn `requiment.md` đã được sửa. Không file nào trong số đó bị thay đổi trong quá trình lập báo cáo. Vì vậy, phần schema bên dưới có đối chiếu phiên bản SQL gần nhất trong Git; các định nghĩa đó có thể không phản ánh chính xác database đang chạy. Backend còn có migration banner được tạo bằng script JavaScript.
-
-## 2. Bức tranh kiến trúc
+## 2. Kiến trúc tổng thể
 
 ```text
 Trình duyệt
-  React + React Router + Redux
+  React + React Router + Redux Toolkit
        │ HTTP/JSON + Bearer JWT
-       ├──────────────────────────────────────────┐
-       │                                          │ Socket.IO (JWT handshake)
-       ▼                                          ▼
-  Vite frontend                             Express + Socket.IO
-                                                  │
-                    ┌─────────────────────────────┴────────────┐
-                    ▼                                          ▼
-                MySQL                                     Cloudinary
-          tài khoản, thẻ, game state                 ảnh thẻ trên production
+       ├─────────────────────────────────────┐
+       │                                     │ Socket.IO (JWT handshake)
+       ▼                                     ▼
+  Vite frontend                         Express + Socket.IO
+                                             │
+                         ┌───────────────────┴────────────────┐
+                         ▼                                    ▼
+                       MySQL                              Cloudinary
+              tài khoản, thẻ, game state                 ảnh thẻ/banner
 ```
 
-- **Frontend**: ứng dụng SPA (Single-Page Application), hiển thị route mà không tải lại toàn trang. React Router đảm nhiệm định tuyến; Redux Toolkit giữ trạng thái phiên, Gacha và Boss.
-- **Backend**: REST API viết bằng Express, xử lý luật chơi và kiểm tra quyền; Socket.IO cung cấp feed Legendary thời gian thực.
-- **Database**: MySQL/InnoDB lưu trạng thái lâu dài. Các lượt quay/đánh quan trọng được xử lý trong transaction để các thay đổi liên quan cùng thành công hoặc cùng rollback.
-- **Tệp ảnh**: ảnh tĩnh của dự án nằm trong `frontend/src/assets`; ảnh thẻ tải lên được lưu Cloudinary khi cấu hình đủ biến môi trường. Local có thể lưu trong `backend/uploads/cards`.
+- **Frontend:** ứng dụng SPA React, hiển thị và điều hướng màn hình trong trình duyệt.
+- **Backend:** Node.js + Express cung cấp REST API, xác minh quyền và thực thi luật game.
+- **Realtime:** Socket.IO gửi sự kiện Gacha Legendary đến các client đang kết nối.
+- **Dữ liệu:** MySQL/InnoDB lưu tài khoản, tài nguyên, cấu hình banner, bộ sưu tập và lịch sử.
+- **Ảnh:** ảnh đóng gói cùng frontend hoặc được lưu trên Cloudinary; môi trường local có thể dùng thư mục uploads của backend.
 
-## 3. Cấu trúc mã nguồn
+## 3. Bản đồ mã nguồn
 
-| Thư mục/tệp | Vai trò |
-|---|---|
-| `frontend/src/App.jsx` | Khai báo routes và nhóm quyền khách, người chơi, admin. |
-| `frontend/src/pages/` | Các màn hình đăng nhập, Gacha, kho thẻ, Boss và quản trị. |
-| `frontend/src/components/` | Thành phần giao diện dùng lại như thanh điều hướng, thẻ, chọn đội, hộp thoại và feed realtime. |
-| `frontend/src/layouts/` | Khung giao diện riêng cho khách, người chơi và admin. |
-| `frontend/src/store/` | Redux slices cho auth, Gacha và Boss; các thunk gọi API. |
-| `frontend/src/context/`, `hooks/`, `utils/` | Theme, logic dùng lại, tính toán đội hình, xử lý ảnh và định dạng. |
-| `backend/server.js` | Tạo Express/HTTP/Socket.IO server, CORS, static uploads, health check và cron job. |
-| `backend/routes/apiRoutes.js` | Khai báo API, controller và middleware bảo vệ endpoint. |
-| `backend/controllers/` | Luật nghiệp vụ: auth, Gacha, inventory, Boss, admin. |
-| `backend/middleware/` | JWT/role/ownership guard và upload ảnh thẻ. |
-| `backend/config/db.js` | Cấu hình connection pool MySQL. |
-| `backend/jobs/`, `backend/utils/`, `backend/scripts/` | Dọn log định kỳ, hồi stamina và migration banner/expedition. |
-| `../GACHA_LIVE_FEED_GUIDE.md` | Tài liệu chi tiết về ticker Legendary qua Socket.IO. |
-| `../requiment.md` | Hướng dẫn cài đặt, cấu hình, migration và chạy/deploy. |
-
-Hai ứng dụng có `package.json` riêng; cài dependency và chạy lệnh trong từng thư mục. Không có package script ở root.
-
-## 4. Frontend: routes và trải nghiệm
-
-Các route được khai báo tại [`frontend/src/App.jsx`](../frontend/src/App.jsx):
-
-| Nhóm | Route | Trang |
+| Vị trí | Nội dung | Tác dụng |
 |---|---|---|
-| Khách | `/`, `/login` | `GuestLandingPage`, `AuthPage` |
-| Tài khoản cần đổi mật khẩu | `/change-password` | `ChangePasswordPage`, chỉ dành cho phiên được admin reset |
-| Người chơi | `/gacha`, `/inventory`, `/bosses`, `/bosses/:floorNumber` | Gacha, bộ sưu tập, Boss |
-| Admin | `/admin`, `/admin/users`, `/admin/cards` | Dashboard, quản lý tài khoản, quản lý thẻ |
-| Chung | `*` | `NotFoundPage` |
+| [frontend/src/App.jsx](../frontend/src/App.jsx) | Định nghĩa route và nhóm trang theo quyền | Chọn màn hình phù hợp với khách, người chơi và admin. |
+| [frontend/src/pages/](../frontend/src/pages) | Trang đăng nhập, Gacha, Inventory, Boss, thành tựu và quản trị | Tổ chức giao diện theo nghiệp vụ. |
+| [frontend/src/components/](../frontend/src/components) | Component dùng chung như chọn đội, modal, feed và thanh điều hướng | Tái sử dụng UI và tách các phần tương tác. |
+| [frontend/src/layouts/](../frontend/src/layouts) | Layout khách, người chơi, admin | Chia cấu trúc điều hướng và vùng hiển thị theo nhóm người dùng. |
+| [frontend/src/store/](../frontend/src/store) | Redux slices cho auth, Gacha, Boss, tutorial và achievement | Quản lý state dùng chung và kết quả request. |
+| [frontend/src/hooks/](../frontend/src/hooks) | Hook dùng lại, gồm dự đoán chỉ số đội Boss | Gom logic giao diện có trạng thái hoặc tính toán. |
+| [frontend/src/utils/](../frontend/src/utils) | API client, ánh xạ ảnh, format và thuật toán đội hình | Chia sẻ tiện ích giữa các màn hình. |
+| [backend/server.js](../backend/server.js) | Khởi tạo Express, HTTP, CORS, Socket.IO, static files và cron | Ghép các dịch vụ backend và mở cổng HTTP. |
+| [backend/routes/apiRoutes.js](../backend/routes/apiRoutes.js) | Khai báo endpoint và middleware | Nối URL, xác thực/phân quyền và controller. |
+| [backend/controllers/](../backend/controllers) | Logic auth, Gacha, Inventory, Boss, thành tựu, tutorial và admin | Thực thi quy tắc nghiệp vụ và truy cập dữ liệu. |
+| [backend/middleware/](../backend/middleware) | Xác minh JWT, quyền, quyền sở hữu và upload | Dùng lại các điều kiện bảo vệ trước khi vào controller. |
+| [backend/config/db.js](../backend/config/db.js) | MySQL connection pool | Tái sử dụng kết nối tới cơ sở dữ liệu. |
+| [backend/utils/](../backend/utils) | Hàm mật khẩu, stamina, thành tựu | Tách các quy tắc dùng chung khỏi controller. |
+| [backend/jobs/gachaLogCleanup.js](../backend/jobs/gachaLogCleanup.js) | Lịch dọn log Gacha | Giới hạn tuổi thọ dữ liệu lịch sử. |
+| [database/](../database) | Schema snapshot và SQL migration tutorial | Lưu định nghĩa cấu trúc và SQL cần cho migration. |
+| [report/RESET_PASSWORD_GUIDE.md](./RESET_PASSWORD_GUIDE.md) | Quy trình thao tác reset mật khẩu cho admin | Hướng dẫn vận hành CLI reset. |
+| [report/KIEN_THUC_RESET_PASSWORD.md](./KIEN_THUC_RESET_PASSWORD.md) | Kiến thức bảo mật của luồng reset | Giải thích sâu các quyết định kỹ thuật của tính năng. |
 
-`ProtectedRoute` kiểm tra trạng thái đăng nhập và role phía giao diện. Người đã đăng nhập bị chuyển khỏi trang khách; người không đủ quyền được đưa về trang phù hợp với role. Đây là bảo vệ trải nghiệm, **không thay thế** kiểm tra quyền ở backend.
+## 4. Kiến thức frontend
 
-### Ngôn ngữ thiết kế và giao diện
+### 4.1. SPA, component và vòng đời React
 
-[`frontend/THEME_GUIDELINES.md`](../frontend/THEME_GUIDELINES.md) mô tả phong cách industrial cyberpunk: nền tối/tương phản cao, góc vát hoặc vuông, đường viền kỹ thuật và màu neon. `ThemeContext` hỗ trợ dark/light, lưu lựa chọn trong `localStorage` (`cyber_theme`) và đặt `data-theme` trên document. Bộ chữ dự kiến gồm Chakra Petch cho tiêu đề, Plus Jakarta Sans cho nội dung và JetBrains Mono cho telemetry/số liệu. Một số component có xử lý accessibility như focus dialog, live region cho feed và tôn trọng reduced-motion.
+Ứng dụng khởi tạo tại [frontend/src/main.jsx](../frontend/src/main.jsx), dùng `ReactDOM`, `Provider`, `BrowserRouter` và `ThemeProvider`. Các trang được ghép từ component nhỏ; `useState` giữ dữ liệu giao diện, còn `useEffect` tải dữ liệu hoặc mở kết nối khi màn hình được mount. Effect cần cleanup request/timer/socket khi component rời trang để tránh cập nhật trạng thái cũ hoặc giữ kết nối thừa.
 
-### Đăng nhập và trạng thái phiên
+**Tác dụng:** tách giao diện thành các phần có thể tái sử dụng, giúp mỗi nghiệp vụ (Gacha, Boss, modal, admin) dễ phát triển và bảo trì hơn so với một trang đơn lớn.
 
-- [`frontend/src/pages/AuthPage.jsx`](../frontend/src/pages/AuthPage.jsx) gửi yêu cầu đăng ký/đăng nhập. Khi tài khoản bị khóa tạm thời, trang hiển thị đồng hồ đếm ngược và kiểm tra trạng thái khóa định kỳ. Giao diện quên mật khẩu hướng dẫn liên hệ admin, không có luồng reset password tự phục vụ.
-- [`frontend/src/store/authSlice.js`](../frontend/src/store/authSlice.js) khôi phục `cyber_user` và `cyber_token` từ `localStorage`; cập nhật Gems, pity, tầng cao nhất và stamina thông qua `updateUserTelemetry`.
-- [`frontend/src/utils/apiClient.js`](../frontend/src/utils/apiClient.js) tạo `authFetch`: thêm `Authorization: Bearer ...`, chuyển JSON thành request mặc định và phân tích lỗi API. HTTP 401 **hoặc 403** sẽ xóa phiên local và chuyển trình duyệt về `/login`.
-- Store ở [`frontend/src/store/index.js`](../frontend/src/store/index.js) gồm ba slice: `auth`, `gacha`, `boss`.
-- Khi phiên có `must_change_password`, `ProtectedRoute` đưa người dùng tới `ChangePasswordPage`; trang gửi mật khẩu mới hai lần qua UI để backend xác nhận, sau đó lưu phiên/token mới và điều hướng về trang theo role.
+### 4.2. Định tuyến và bảo vệ màn hình
 
-### Gacha và kho thẻ
+[frontend/src/App.jsx](../frontend/src/App.jsx) định tuyến bằng React Router. [frontend/src/components/ProtectedRoute.jsx](../frontend/src/components/ProtectedRoute.jsx) kiểm tra phiên, role và cờ `must_change_password` trước khi cho hiển thị trang.
 
-- `GachaPage` tải banner từ backend, chọn banner còn mở, hiển thị tỷ lệ/pool/pity/tiến độ và cho phép quay x1 hoặc x10. Trạng thái rolling, banner đã đóng hoặc số lượt còn lại không đủ sẽ khóa thao tác. Frontend có thể cảnh báo Gems không đủ, nhưng backend mới là nơi quyết định giao dịch có hợp lệ hay không.
-- `BannerPoolModal` hiển thị pool theo rarity; lịch sử Gacha có phân trang và lọc banner. `gachaSlice.js` giữ banner, kết quả gần nhất, kho và history.
-- [`frontend/src/components/GachaLiveFeed.jsx`](../frontend/src/components/GachaLiveFeed.jsx) lấy tối đa 10 lượt Legendary gần nhất qua HTTP rồi nghe `gacha:legendary-batch` qua Socket.IO. Feed gộp lịch sử với sự kiện mới theo ID lượt quay, giới hạn 10 mục và dọn request/socket khi component bị tháo khỏi trang. Ticker có nút tạm dừng và hỗ trợ reduced-motion.
-- `InventoryPage` tải inventory theo người dùng, lọc rarity và hiển thị số thẻ/số bản sao. Bộ lọc Secret chỉ xuất hiện khi inventory thực sự có thẻ Secret.
-- [`frontend/src/utils/cardImage.js`](../frontend/src/utils/cardImage.js) giải quyết ảnh từ URL tuyệt đối, `/uploads/cards/...` của backend hoặc asset đã đóng gói cùng frontend.
+- Khách được vào trang landing và đăng nhập.
+- Người chơi được vào Gacha, Inventory, thành tựu và Boss.
+- Admin được vào dashboard và trang quản lý.
+- Phiên đang cần đổi mật khẩu được điều hướng tới `/change-password`.
 
-### Boss, đội hình và expedition
+**Tác dụng:** người dùng được đưa đến đúng khu vực và nhận phản hồi điều hướng nhất quán. Đây chỉ là lớp UX; backend vẫn phải xác thực lại mọi API.
 
-- `BossPage` tải tầng Boss và inventory. `BossFloorList` chọn tầng; `BossIntelPanel` trình bày hệ, yêu cầu ATK/DEF, chi phí stamina và cơ chế Boss.
-- `SquadBuilder` cung cấp bốn ô; `CardPickerModal` không cho chọn trùng thẻ. Đội được lưu theo cặp user/tầng trong localStorage (`cyber_boss_floor_squads_v1`).
-- [`frontend/src/hooks/useSquadProjection.js`](../frontend/src/hooks/useSquadProjection.js) tính dự đoán chỉ số khi chọn đội; [`frontend/src/utils/squadOptimizer.js`](../frontend/src/utils/squadOptimizer.js) tìm đội đề xuất. Khi inventory có hơn 20 ứng viên, optimizer rút gọn pool trước khi duyệt các tổ hợp; đây là tối ưu trải nghiệm, không phải xác nhận kết quả trận đấu từ client.
-- Màn hình chiến đấu dùng `BattleLogConsole`, `BattleResultModal`; các thao tác battle vẫn gửi đội lên backend để kiểm tra sở hữu và tính kết quả.
-- `ExpeditionModal` cho chọn 1–100 lượt và gửi yêu cầu bắt đầu. Giao diện cập nhật thời gian theo chênh lệch giờ server; có thể claim khi kết thúc hoặc cancel và xem thưởng/hoàn stamina.
+### 4.3. Redux Toolkit và lưu phiên
 
-### Trang quản trị
+[frontend/src/store/index.js](../frontend/src/store/index.js) kết hợp các slice `auth`, `gacha`, `boss`, `tutorial`, `achievement`. [frontend/src/store/authSlice.js](../frontend/src/store/authSlice.js) lưu user/token vào Redux và `localStorage`; các slice nghiệp vụ lưu dữ liệu cần dùng giữa nhiều component.
 
-- Dashboard và danh sách tài khoản hỗ trợ lọc, phân trang 10/25/50 dòng. `AdminAccountsPage` mở chi tiết, quản lý role/status/resources, gỡ khóa và xem audit log; thao tác nhạy cảm cần xác nhận. Giao diện không cho người dùng tự đổi quyền hoặc tự vô hiệu hóa tài khoản.
-- `AdminCardsPage` cho tạo/sửa thẻ, thay ảnh và bật/tắt phát hành; không có giao diện xóa thẻ. Ràng buộc form: tên/title tối đa 100/120 ký tự; weight là số nguyên dương; ATK/DEF không âm; ảnh JPEG/PNG/WebP tối đa 5 MB. Secret chỉ cho phép với trường hợp ID 15–17 như quy tắc trong backend.
+**Tác dụng:** tránh truyền state qua nhiều tầng component, đồng bộ được dữ liệu sau request và khôi phục phiên sau khi tải lại trang. Dữ liệu trong trình duyệt phục vụ hiển thị; server/database mới là nguồn xác thực và dữ liệu có thẩm quyền.
 
-## 5. Backend: API và các lớp bảo vệ
+### 4.4. Gọi API và xử lý lỗi
 
-API được mount dưới `/api` trong [`backend/routes/apiRoutes.js`](../backend/routes/apiRoutes.js). Các endpoint chính:
+[frontend/src/utils/apiClient.js](../frontend/src/utils/apiClient.js) cung cấp `authFetch`: gắn `Authorization: Bearer ...`, gửi JSON hoặc FormData, đọc JSON response và xử lý mã lỗi. Với phản hồi 401/403, client xóa phiên local và điều hướng về đăng nhập.
 
-| Method + path | Middleware / mục đích | Hàm xử lý |
+**Kiến thức áp dụng:** HTTP method/status, JSON serialization, Bearer token, promise/async-await và xử lý lỗi bất đồng bộ. Nhờ gom vào một client, các trang dùng cùng cách gửi token và phản hồi lỗi.
+
+### 4.5. Giao diện theo nghiệp vụ
+
+- [frontend/src/pages/GachaPage.jsx](../frontend/src/pages/GachaPage.jsx): chọn banner, số lượt, hiển thị kết quả và pity.
+- [frontend/src/pages/InventoryPage.jsx](../frontend/src/pages/InventoryPage.jsx): lọc và xem thẻ người chơi.
+- [frontend/src/pages/BossPage.jsx](../frontend/src/pages/BossPage.jsx): xem tầng, chọn đội và hiển thị kết quả trận.
+- [frontend/src/pages/AchievementPage.jsx](../frontend/src/pages/AchievementPage.jsx): tiến độ, nhận và mở hộp thành tựu.
+- [frontend/src/pages/AdminBannersPage.jsx](../frontend/src/pages/AdminBannersPage.jsx), `AdminCardsPage.jsx`, `AdminAccountsPage.jsx`: các màn hình quản trị tương ứng.
+- [frontend/src/pages/ChangePasswordPage.jsx](../frontend/src/pages/ChangePasswordPage.jsx): bắt người dùng đặt mật khẩu riêng sau khi admin cấp mật khẩu tạm.
+
+`ThemeContext` tại [frontend/src/context/ThemeContext.jsx](../frontend/src/context/ThemeContext.jsx) lưu lựa chọn dark/light trong `localStorage`. `OrientationLock`, modal và các component tương tác áp dụng kiến thức về responsive UI, keyboard/focus và reduced motion khi phù hợp.
+
+## 5. Kiến thức backend và API
+
+### 5.1. REST API và phân lớp
+
+[backend/routes/apiRoutes.js](../backend/routes/apiRoutes.js) phân nhóm endpoint public, player và admin. Route chuyển request tới middleware rồi controller. Controller đọc input, xác thực điều kiện nghiệp vụ, thực hiện truy vấn và trả JSON cùng HTTP status.
+
+**Tác dụng:** URL/method biểu đạt thao tác, middleware dùng lại logic bảo vệ, còn controller tập trung vào nghiệp vụ cụ thể. Không nên coi dữ liệu do frontend gửi là đáng tin cậy.
+
+### 5.2. JWT, middleware và phân quyền
+
+[backend/middleware/authMiddleware.js](../backend/middleware/authMiddleware.js):
+
+- `verifyToken`: kiểm tra JWT, sau đó đọc lại tài khoản, role, status và phiên bản xác thực từ MySQL.
+- `authorizeRoles`: giới hạn route theo role, ví dụ admin.
+- `verifySelfOrAdmin`: giới hạn thao tác dữ liệu vào chủ tài khoản hoặc admin.
+- `requirePasswordChangeComplete`: chặn API thông thường khi người dùng còn mật khẩu tạm.
+- `authenticateSocketToken`: xác minh phiên khi mở Socket.IO.
+
+**Tác dụng:** chữ ký JWT xác nhận token hợp lệ, còn truy vấn DB giúp thay đổi quyền/trạng thái tài khoản có hiệu lực mà không cần chờ token cũ hết hạn. Frontend guard không thay thế các middleware này.
+
+### 5.3. Xác thực tài khoản và khóa đăng nhập
+
+[backend/controllers/authController.js](../backend/controllers/authController.js) xử lý `registerUser`, `loginUser`, `getLoginLockStatus` và `changePassword`. Đăng nhập kiểm tra hash, trạng thái active và thời gian khóa. Sai nhiều lần có thể làm tài khoản bị khóa tạm; đăng nhập đúng sẽ xóa bộ đếm khóa.
+
+[backend/utils/password.js](../backend/utils/password.js) cung cấp `hashPassword`, `verifyPassword` và `isValidNewPassword`. Mật khẩu mới cho luồng forced-change phải dài 12–128 ký tự.
+
+**Lưu ý bảo mật:** hiện dự án dùng SHA-256 không salt để tương thích hash cũ. Đây không phải lựa chọn phù hợp cho hệ thống mới vì hash tính quá nhanh; nên có kế hoạch chuyển đổi sang Argon2id, scrypt hoặc bcrypt với thông số phù hợp.
+
+### 5.4. Reset mật khẩu admin bằng CLI
+
+[backend/scripts/resetUserPassword.js](../backend/scripts/resetUserPassword.js) là công cụ admin chạy bằng terminal:
+
+1. Nhận username admin và username tài khoản đích.
+2. Nhập mật khẩu admin trong TTY; chỉ hiện dấu `*`.
+3. Yêu cầu gõ chính xác `RESET <username>` để tránh chọn nhầm.
+4. Sinh mật khẩu tạm bằng `crypto.randomBytes`, xác thực admin đang active và không bị khóa.
+5. Cập nhật trong transaction, tăng `auth_version`, bật `must_change_password`, mở khóa tài khoản đích và ghi `PASSWORD_RESET`.
+6. Chỉ hiển thị mật khẩu tạm một lần sau khi transaction commit.
+
+Người dùng đăng nhập bằng mật khẩu tạm sẽ bị middleware chặn khỏi API thông thường. Sau khi đổi mật khẩu, backend tắt cờ bắt buộc đổi, tăng version lần nữa, ghi `PASSWORD_CHANGED` và trả token mới. `auth_version` khiến các JWT cũ không còn khớp giá trị DB nên bị thu hồi.
+
+### 5.5. Socket.IO realtime
+
+[backend/server.js](../backend/server.js) khởi tạo Socket.IO bên cạnh HTTP. Socket gửi JWT trong handshake; server xác minh token trước khi chấp nhận kết nối. Khi một lượt quay tạo Legendary, [backend/controllers/gachaController.js](../backend/controllers/gachaController.js) phát event `gacha:legendary-batch` sau khi dữ liệu đã commit. [frontend/src/components/GachaLiveFeed.jsx](../frontend/src/components/GachaLiveFeed.jsx) lấy lịch sử ban đầu qua HTTP rồi nghe event để cập nhật.
+
+**Tác dụng:** HTTP vẫn đảm nhiệm truy vấn và giao dịch; socket bổ sung thông báo đẩy tức thời mà không cần client liên tục polling.
+
+## 6. Các luồng nghiệp vụ chính
+
+### 6.1. Gacha
+
+Điểm vào chính là `rollGacha` trong [backend/controllers/gachaController.js](../backend/controllers/gachaController.js).
+
+1. Backend chỉ nhận lượt x1 hoặc x10, xác minh banner đang hoạt động và kiểm tra giới hạn lượt.
+2. Transaction khóa hàng người dùng, trạng thái pity và tiến độ banner để chống hai request đồng thời tiêu cùng số dư hoặc ghi đè tiến độ.
+3. Backend lấy pool thẻ và trọng số từ database; chọn rarity dựa trên tỷ lệ banner, pity Legendary, Epic pity và trạng thái bảo đảm rate-up.
+4. Trừ Gems, cập nhật pity/tiến độ, cộng thẻ trùng vào `user_inventory`, ghi kết quả theo batch vào `gacha_logs`.
+5. Commit xong mới trả kết quả và phát event realtime nếu có Legendary.
+
+`calcEffectiveLegendaryRate`, `rollNonLegendaryRarity` và `pickCardFromPool` hiện thực xác suất; `getGachaBanners`, `getGachaHistory` và `getRecentLegendaryRolls` phục vụ trang banner, lịch sử và feed.
+
+**Kiến thức áp dụng:** weighted random, cấu hình game trong DB, transaction, row lock, batch insert/upsert, JSON lưu lịch sử và sự kiện realtime. Việc xác suất được tính ở backend tránh để client tự quyết định kết quả hoặc số dư.
+
+### 6.2. Inventory và nâng sao
+
+`getUserInventory` và `upgradeCard` nằm trong [backend/controllers/inventoryController.js](../backend/controllers/inventoryController.js). Inventory biểu diễn số bản sao và cấp sao trên cặp user–card. Nâng sao khóa hàng sở hữu, kiểm tra rarity, số bản sao và cấp sao tối đa, sau đó tiêu hao nguyên liệu trong transaction.
+
+Chi phí bản sao theo rarity: Legendary 1, Epic 2, Rare 3, Common 4; xác suất thành công theo cấp sao hiện tại là 100%, 75%, 50%, 25%. Thất bại vẫn tiêu hao nguyên liệu nhưng không tăng sao. `star_level` được dùng để tính chỉ số và tiến độ thành tựu.
+
+**Tác dụng:** dữ liệu sở hữu và kết quả nâng cấp do backend quyết định; frontend chỉ hiển thị xác suất/kết quả.
+
+### 6.3. Boss
+
+`getBossFloors` và `battleBoss` nằm trong [backend/controllers/bossController.js](../backend/controllers/bossController.js). Người chơi phải chọn 1–4 thẻ khác nhau, sở hữu các thẻ đó và mở khóa tầng theo tiến độ. Backend lấy chỉ số thẻ từ database, không dùng chỉ số đội do client tự khai.
+
+- Cấp sao tăng 20% chỉ số cơ bản mỗi cấp trên cấp 1.
+- Quan hệ nguyên tố: khắc chế `1.5x`, bị khắc `0.75x`, trung tính `1.0x`.
+- `ELEMENT_SHIELD`: cần ít nhất một thẻ đúng hệ; đạt điều kiện tăng ATK 15%, thiếu thì ATK còn 60%.
+- `DUAL_CORE_SHIELD`: cần ít nhất hai thẻ đúng hệ; đạt điều kiện tăng ATK 20%, thiếu thì ATK còn 50% và yêu cầu DEF tăng 20%.
+- Để thắng phải đạt cả ATK lẫn DEF yêu cầu. Stamina bị trừ khi đánh, dù thắng hay thua.
+
+`useSquadProjection` hỗ trợ dự đoán chỉ số trên frontend; kết quả chính thức được tính lại tại backend trong transaction.
+
+### 6.4. Viễn chinh và hồi stamina
+
+`startBossExpedition`, `claimBossExpedition` và `cancelBossExpedition` trong `bossController.js` xử lý phiên Viễn chinh. Chỉ tầng đã vượt mới dùng được; mỗi user chỉ có một phiên active, tối đa 100 lượt, mặc định 60 giây/lượt. Khi bắt đầu, backend trừ tổng stamina; khi claim/cancel, backend tính kết quả theo thời gian server.
+
+[backend/utils/stamina.js](../backend/utils/stamina.js) tính hồi 1 stamina mỗi 5 phút, tối đa 100; thời gian đọc từ database. Mức stamina vượt 100 tạm thời được giữ nguyên thay vì tự giảm.
+
+**Kiến thức áp dụng:** thời gian server làm nguồn chuẩn, state machine cho phiên `ACTIVE/CLAIMED/CANCELLED`, kiểm tra trạng thái chuyển tiếp và giao dịch tài nguyên nguyên tử.
+
+### 6.5. Thành tựu và phần thưởng
+
+[backend/utils/achievementRules.js](../backend/utils/achievementRules.js) chứa mốc thành tựu và tỷ lệ hộp thưởng. [backend/controllers/achievementController.js](../backend/controllers/achievementController.js) tính tiến độ dựa trên thẻ hiếm đang sở hữu/cấp sao; hỗ trợ xem, nhận hộp và mở hộp.
+
+Quy trình claim/open kiểm tra điều kiện ở backend, khóa dữ liệu trong transaction và dùng ràng buộc unique của `user_achievements` để ngăn nhận lặp. Thẻ thưởng được chọn trong các thẻ đủ điều kiện; Gems và inventory được cập nhật theo cùng giao dịch.
+
+**Tác dụng:** phần thưởng không thể nhận nhiều lần chỉ bằng cách gửi lại request; client không tự quyết định đủ điều kiện hoặc kết quả.
+
+### 6.6. Tutorial
+
+[backend/controllers/tutorialController.js](../backend/controllers/tutorialController.js) lấy/cập nhật `user_tutorials`. Trạng thái chỉ thuộc `IN_PROGRESS`, `COMPLETED`, `SKIPPED`; bước nằm trong giới hạn 0–14. Khi đã hoàn tất hoặc bỏ qua, API không ghi đè trạng thái do chế độ xem lại.
+
+[frontend/src/data/tutorialSteps.js](../frontend/src/data/tutorialSteps.js) mô tả các bước hướng dẫn; `tutorialSlice.js` đồng bộ trạng thái với API.
+
+### 6.7. Quản trị
+
+Các controller quản trị trong `backend/controllers/admin*Controller.js` hỗ trợ dashboard, tài khoản, banner và thẻ:
+
+- `adminUserController.js`: phân trang, xem chi tiết, đổi role/status, chỉnh tài nguyên, gỡ khóa và xem audit log.
+- `adminCardController.js`: tạo/sửa thẻ, upload ảnh và bật/tắt trạng thái.
+- `adminBannerController.js`: tạo/sửa banner, pool, tỷ lệ, thời gian hoạt động và thông tin thẻ nổi bật.
+- `adminController.js`: số liệu dashboard.
+
+Các route được bảo vệ bằng JWT và `authorizeRoles('admin')`. Các ràng buộc tài nguyên, trạng thái và dữ liệu thẻ phải được kiểm tra lại trong backend, không chỉ ở form giao diện. Thao tác nhạy cảm ghi vào `user_audit_logs` để truy dấu admin, đối tượng và hành động.
+
+## 7. Kiến thức cơ sở dữ liệu
+
+### 7.1. Quan hệ và ràng buộc
+
+Schema được mô tả trong [database/database_structure.sql](../database/database_structure.sql). Các bảng quan trọng:
+
+| Bảng | Vai trò | Ràng buộc/quan hệ đáng chú ý |
 |---|---|---|
-| `GET /api/health` | Kiểm tra server | Inline trong `backend/server.js` |
-| `POST /api/auth/register` | Public, đăng ký | `registerUser` |
-| `POST /api/auth/login` | Public, đăng nhập | `loginUser` |
-| `GET /api/auth/login-lock-status` | Public, xem thời gian khóa | `getLoginLockStatus` |
-| `POST /api/auth/change-password` | JWT hợp lệ của tài khoản đang bị buộc đổi mật khẩu | `changePassword` |
-| `GET /api/gacha/banners/:userId` | JWT + chính chủ/admin | `getGachaBanners` |
-| `POST /api/gacha/roll` | JWT + chính chủ/admin | `rollGacha` |
-| `GET /api/gacha/history/:userId` | JWT + chính chủ/admin | `getGachaHistory` |
-| `GET /api/gacha/legendary-feed` | JWT | `getRecentLegendaryRolls` |
-| `GET /api/inventory/:userId` | JWT + chính chủ/admin | `getUserInventory` |
-| `GET /api/bosses/:userId` | JWT + chính chủ/admin | `getBossFloors` |
-| `POST /api/bosses/:floorNumber/battle` | JWT + chính chủ/admin | `battleBoss` |
-| `POST /api/bosses/:floorNumber/expedition/start` | JWT + chính chủ/admin | `startBossExpedition` |
-| `POST /api/bosses/expedition/claim` | JWT + chính chủ/admin | `claimBossExpedition` |
-| `POST /api/bosses/expedition/cancel` | JWT + chính chủ/admin | `cancelBossExpedition` |
-| `GET /api/admin/dashboard` | JWT + role admin | `getAdminDashboard` |
-| `GET/POST /api/admin/cards`, `PATCH /api/admin/cards/:cardId` | JWT + admin; POST/PATCH có upload middleware | `getAdminCards`, `createAdminCard`, `updateAdminCard` |
-| `PATCH /api/admin/cards/:cardId/status` | JWT + admin | `updateAdminCardStatus` |
-| `GET /api/admin/users`, `GET /api/admin/users/:userId` | JWT + admin | `getAdminUsers`, `getAdminUserDetails` |
-| `PATCH /api/admin/users/:userId/{role,status,resources}` | JWT + admin | `updateAdminUserRole`, `updateAdminUserStatus`, `updateAdminUserResources` |
-| `POST /api/admin/users/:userId/clear-login-lock` | JWT + admin | `clearAdminUserLoginLock` |
-| `GET /api/admin/audit-logs` | JWT + admin | `getAdminAuditLogs` |
-| `POST /api/admin/grant-gems` | JWT + admin | Handler inline trong `apiRoutes.js` |
+| `users` | Tài khoản, role/status, Gems, stamina, khóa đăng nhập và phiên bản auth | Username/email duy nhất; trạng thái tài khoản và role được giới hạn; có `auth_version`, `must_change_password`. |
+| `cards` | Danh mục thẻ và chỉ số | Tên duy nhất, rarity/element và trạng thái phát hành. |
+| `user_inventory` | Thẻ người chơi, số bản sao và sao | Unique `(user_id, card_id)`; FK đến user/card. |
+| `gacha_banners` | Cấu hình banner | `code` duy nhất; có lịch hoạt động, pity, tỷ lệ và chi phí. |
+| `gacha_banner_pool` | Quan hệ banner–thẻ, rate-up và trọng số override | Unique `(banner_id, card_id)`; FK đến banner/card. |
+| `user_pity_state` | Pity theo nhóm banner của user | Unique `(user_id, pity_group)`. |
+| `user_banner_progress` | Số lượt và Legendary theo banner | Unique `(user_id, banner_id)`. |
+| `gacha_logs` | Batch kết quả Gacha | FK user/banner; lưu kết quả JSON và mã batch. |
+| `bosses` | Cấu hình tầng và cơ chế Boss | `floor_number` duy nhất. |
+| `boss_expeditions` | Phiên Viễn chinh và trạng thái | FK user/Boss; lưu số lượt, phí, thời gian và kết quả. |
+| `user_achievements` | Tiến độ nhận/mở thành tựu | Unique `(user_id, achievement_key)` để chống claim trùng. |
+| `user_tutorials` | Tiến độ hướng dẫn từng user | `user_id` là khóa chính và FK đến users. |
+| `user_audit_logs` | Nhật ký thao tác tài khoản/admin | FK actor/target; cho phép NULL khi user bị xóa. |
 
-`verifyToken` xác minh Bearer JWT rồi đọc lại role và status từ DB, nên role/status mới có hiệu lực mà không chỉ dựa vào claim cũ trong token. `verifySelfOrAdmin` giới hạn người chơi vào dữ liệu chính mình; `authorizeRoles('admin')` chặn route quản trị. Lớp socket cũng xác minh JWT và tài khoản active trước khi kết nối.
+Primary key định danh bản ghi; unique key ngăn dữ liệu trùng; foreign key giữ quan hệ; `ON DELETE CASCADE` dọn dữ liệu phụ thuộc khi xóa user/card phù hợp. Các ràng buộc ở DB bổ sung cho validation tại backend.
 
-## 6. Luồng nghiệp vụ và luật chính
+### 7.2. SQL an toàn, connection pool và transaction
 
-### 6.1 Tài khoản
+Backend dùng `mysql2/promise` qua pool trong [backend/config/db.js](../backend/config/db.js). Truy vấn nhận dữ liệu qua placeholder `?`, tránh nối input trực tiếp vào SQL. Khi một nghiệp vụ gồm nhiều cập nhật phụ thuộc nhau, controller mở transaction:
 
-1. Người dùng gửi username/password (và email tùy chọn khi đăng ký).
-2. Backend tạo tài khoản hoặc xác minh thông tin đăng nhập, trả JWT cùng dữ liệu người dùng.
-3. Frontend lưu phiên trong Redux và localStorage; các API sau gửi token qua Bearer header.
-4. Nhiều lần nhập sai có thể gây khóa tạm; admin có thể xem/gỡ khóa. Tài khoản bị disable sẽ không qua được middleware xác thực, kể cả khi JWT chưa hết hạn.
+1. `beginTransaction`;
+2. đọc/khóa hàng bằng `SELECT ... FOR UPDATE`;
+3. kiểm tra điều kiện và cập nhật các bảng;
+4. `commit` nếu tất cả thành công, hoặc `rollback` khi lỗi;
+5. trả kết nối về pool.
 
-Backend yêu cầu username sau khi trim có ít nhất 3 ký tự, password không rỗng; email không bắt buộc nhưng nếu nhập phải đúng định dạng cơ bản. Email và username được kiểm tra trùng. Khóa đăng nhập áp dụng theo số lần sai tích lũy: từ lần 5 khóa 5 phút, từ lần 10 khóa 30 phút, từ lần 15 khóa 1 ngày; đăng nhập thành công reset bộ đếm và khóa.
+**Tác dụng:** duy trì tính nguyên tử và ngăn race condition, ví dụ hai lượt Gacha đồng thời cùng tiêu Gems hoặc hai request cùng claim một phần thưởng.
 
-**Admin reset thủ công:** `backend/scripts/resetUserPassword.js` là CLI one-off, không nhận password qua command-line arguments. Script xác minh admin bằng username và prompt mật khẩu ẩn, yêu cầu xác nhận chính xác tên user, tạo mật khẩu tạm ngẫu nhiên, cập nhật trong transaction và ghi `PASSWORD_RESET` vào audit log. Người dùng đăng nhập bằng mật khẩu tạm sẽ bị chặn khỏi các API khác cho đến khi đổi mật khẩu mới (12–128 ký tự). Sau đó backend phát token mới.
+### 7.3. Migration và schema snapshot
 
-`backend/utils/password.js` gom hàm băm/xác minh. Để không khóa các tài khoản hiện hữu, hiện vẫn dùng SHA-256 tương thích với hash đang lưu; đây là hash không salt và nhanh, nên chưa phải thiết kế password storage phù hợp lâu dài.
+- [database/database_structure.sql](../database/database_structure.sql) là schema snapshot có các lệnh tạo bảng và `DROP TABLE`; không dùng như migration an toàn để nhập đè database đang có dữ liệu.
+- [backend/scripts/migratePasswordReset.js](../backend/scripts/migratePasswordReset.js) bổ sung idempotent `auth_version` và `must_change_password`; được gọi qua `npm run migrate:password-reset`.
+- [backend/scripts/migrateAchievement.js](../backend/scripts/migrateAchievement.js) tạo bảng thành tựu nếu chưa có.
+- [backend/scripts/migrateGachaBanners.js](../backend/scripts/migrateGachaBanners.js) kiểm tra cột/index/constraint và chuẩn bị schema banner/pity.
+- [backend/scripts/migrateTutorial.js](../backend/scripts/migrateTutorial.js) đọc [database/database-migration-tutorial.sql](../database/database-migration-tutorial.sql), tạo bảng tutorial và đánh dấu tutorial đã hoàn thành cho tài khoản cũ.
 
-### 6.2 Gacha
+Migration cập nhật schema theo từng thay đổi; cần chạy trên đúng database và theo yêu cầu của tính năng. Không chạy schema snapshot có lệnh `DROP TABLE` lên database production đang có dữ liệu.
 
-1. Client tải banner và dữ liệu pity/progress; lựa chọn số lượt x1 hoặc x10.
-2. `rollGacha` mở transaction, khóa dòng user/bản ghi pity cần thiết (`FOR UPDATE`), xác minh Gems, banner, pool và giới hạn lượt.
-3. Backend chọn thẻ theo trọng số pool, áp dụng các quy tắc pity (Epic/Legendary, soft/hard pity, rate-up/guarantee), trừ Gems, cập nhật tiến độ/pity, cộng bản sao vào inventory và ghi batch vào lịch sử.
-4. Sau commit mới trả kết quả; nếu có Legendary, phát một sự kiện realtime cho cả batch. Roll nhiều Legendary trong một x10 vẫn là một batch với pity tại thời điểm nhận mỗi thẻ.
+## 8. Realtime, media và tác vụ nền
 
-Các thông tin banner/pool/pity không nên được xem là hằng số chỉ vì có giá trị mẫu trong theme/landing page; backend và database là nguồn thực thi chính. [`GACHA_LIVE_FEED_GUIDE.md`](../GACHA_LIVE_FEED_GUIDE.md) mô tả thêm việc gộp lịch sử và socket, thứ tự timeline, cleanup effect và khả năng truy cập.
+### 8.1. Socket.IO
 
-### 6.3 Inventory
+`server.js` cấu hình CORS cho Express và Socket.IO dựa trên frontend origins. Socket xác thực JWT khi handshake. Feed Legendary phát sau commit nên client không nhận thông báo cho giao dịch chưa hoàn tất. Client tải lịch sử qua HTTP để có dữ liệu ban đầu, sau đó nghe event mới.
 
-Mỗi dòng inventory biểu diễn một cặp người dùng–thẻ, có `quantity`, `star_level` và mốc thời gian nhận đầu tiên/cập nhật. Nếu quay trùng, số lượng tăng trên dòng hiện có thay vì tạo bản sao dòng mới. Endpoint inventory nối dữ liệu sở hữu với danh mục thẻ.
+### 8.2. Upload ảnh
 
-### 6.4 Chiến đấu Boss
+[backend/middleware/cardUpload.js](../backend/middleware/cardUpload.js) dùng Multer memory storage, giới hạn một file và 5 MB, chỉ nhận JPEG/PNG/WebP. Ảnh lưu Cloudinary khi đủ cấu hình; production từ chối upload nếu thiếu Cloudinary để không lưu file vào filesystem tạm. Local có thể lưu dưới `backend/uploads/cards` hoặc `backend/uploads/banners`, được Express phục vụ static.
 
-Backend lấy chỉ số thẻ từ database, không tin số liệu dự đoán gửi từ trình duyệt. Đội gồm **1–4 thẻ khác nhau**, phải thuộc sở hữu người chơi; đội hình và tài nguyên được kiểm tra trong transaction.
+**Kiến thức áp dụng:** kiểm tra MIME/size, xử lý multipart, UUID cho tên file, lưu object storage bền vững và dọn ảnh cũ khi thay thế.
 
-- Mỗi cấp sao cộng 20% chỉ số cơ bản.
-- Quan hệ nguyên tố tạo hệ số ATK: khắc chế `1.5x`, bị khắc `0.75x`; DEF được cộng theo chỉ số và sao.
-- `ELEMENT_SHIELD`: cần ít nhất một thẻ đúng hệ cơ chế; nếu thiếu, ATK bị giảm còn 60%. Đủ điều kiện được thưởng hệ số ATK.
-- `DUAL_CORE_SHIELD`: cần ít nhất hai thẻ đúng hệ; nếu thiếu, ATK còn 50% và DEF yêu cầu tăng 20%. Đủ điều kiện nhận hệ số ATK tương ứng.
-- Cần đạt **cả ATK yêu cầu lẫn DEF yêu cầu** để thắng. Stamina bị tiêu hao khi đánh, dù thắng hay thua. Thắng nhận Gems theo lần clear đầu hay đánh lại và cập nhật tầng cao nhất.
+### 8.3. Cron job
 
-Các quy tắc dự đoán phía client nằm ở `useSquadProjection`; luật có thẩm quyền nằm ở `backend/controllers/bossController.js`.
+[backend/jobs/gachaLogCleanup.js](../backend/jobs/gachaLogCleanup.js) dùng `node-cron` xóa log Gacha quá thời hạn theo lịch múi giờ Việt Nam. Đây là background job chạy cùng process backend, tách khỏi request của người dùng.
 
-### 6.5 Stamina và expedition
+## 9. Bản đồ hàm và cơ chế cần tra cứu
 
-- [`backend/utils/stamina.js`](../backend/utils/stamina.js) hồi **1 stamina mỗi 5 phút**, tối đa 100; phép tính dựa thời gian database. Nếu đang vượt 100 tạm thời thì không tự hạ mức đó.
-- Chỉ tầng đã clear mới mở expedition; mỗi user tối đa một phiên active, tối đa 100 lượt, thời gian mặc định 60 giây/lượt.
-- Toàn bộ stamina của expedition bị trừ khi bắt đầu. Claim chỉ hợp lệ sau thời gian hoàn thành.
-- Cancel tính lượt đã hoàn tất theo thời gian thực tế: lượt hoàn tất được tính Gems; các lượt chưa chạy được hoàn stamina. Stamina hoàn lại có thể đưa người chơi vượt mức 100.
-- Đây là mô hình “tính khi yêu cầu” (start/claim/cancel), không phải backend chạy một job riêng cho từng lượt expedition.
-
-### 6.6 Quản trị
-
-- Admin có thể xem dashboard, danh sách/chi tiết user, đổi role/status, chỉnh Gems/stamina, gỡ khóa login và đọc audit log.
-- API quản lý tài nguyên kiểm tra biên Gems (0 đến 2,147,483,647) và stamina (0–100); backend cũng ngăn một số thao tác khiến không còn admin active cuối cùng.
-- Quản lý thẻ hỗ trợ tạo/sửa/đổi trạng thái; tên thẻ không trùng. Backend giữ lại tối thiểu một thẻ đang hoạt động cho mỗi rarity thông thường và giới hạn rarity Secret theo các ID đặc biệt.
-- Thay đổi tài khoản được ghi vào `user_audit_logs` để truy dấu actor, target, hành động và dữ liệu liên quan.
-
-## 7. Mô hình dữ liệu
-
-Các bảng dưới đây có trong schema SQL phiên bản Git gần nhất hoặc được backend/migration sử dụng:
-
-| Bảng | Dữ liệu/vai trò | Ràng buộc tiêu biểu |
+| Nghiệp vụ | Hàm/điểm vào | Vị trí |
 |---|---|---|
-| `users` | Username, thông tin đăng nhập, Gems, pity legacy, tiến độ Boss, stamina, role/status, trạng thái khóa, `auth_version`, `must_change_password`. | Username duy nhất; email duy nhất nếu có; role/status là enum. `auth_version` đổi để thu hồi JWT cũ; `must_change_password` đánh dấu phiên reset. |
-| `cards` | Danh mục thẻ: rarity, element, trọng số, ATK/DEF, ảnh, trạng thái phát hành. | Tên duy nhất; rarity có Common/Rare/Epic/Legendary/Secret. |
-| `user_inventory` | Thẻ người chơi, quantity, sao và thời điểm nhận. | Unique `(user_id, card_id)`; FK tới users/cards với cascade. |
-| `gacha_logs` | Batch quay, kết quả JSON, thời điểm và user. | Kết quả là JSON array 1–10 theo schema dump; FK user cascade; batch UUID dùng để gộp lượt. |
-| `bosses` | Cấu hình từng tầng: stage, element, ATK/DEF yêu cầu, cơ chế, thưởng, stamina, ảnh. | `floor_number` duy nhất; cơ chế gồm NONE/ELEMENT_SHIELD/DUAL_CORE_SHIELD. |
-| `user_audit_logs` | Nhật ký thao tác tài khoản/quyền admin. | FK actor/target chuyển NULL khi user bị xóa. |
-| `boss_expeditions` | Phiên expedition, số lượt, phí, thời gian, trạng thái, kết quả/hoàn phí. | FK user cascade; FK tầng Boss restrict; trạng thái ACTIVE/CLAIMED/CANCELLED. |
-| Các bảng banner/pool/pity/progress | Cấu hình banner, card pool và pity riêng theo nhóm banner/người dùng. | Được tạo/cập nhật bởi `backend/scripts/migrateGachaBanners.js`; có unique/FK để không nhân đôi pool hoặc pity. |
+| Khởi tạo HTTP, CORS, Socket.IO và health check | `app`, `httpServer`, `authenticateSocketToken` | [backend/server.js](../backend/server.js) |
+| Định tuyến API | `router.get/post/patch` | [backend/routes/apiRoutes.js](../backend/routes/apiRoutes.js) |
+| Kiểm tra JWT, role, chủ tài khoản | `verifyToken`, `authorizeRoles`, `verifySelfOrAdmin` | [authMiddleware.js](../backend/middleware/authMiddleware.js) |
+| Đăng ký, đăng nhập, đổi mật khẩu | `registerUser`, `loginUser`, `changePassword` | [authController.js](../backend/controllers/authController.js) |
+| Hash và kiểm tra mật khẩu | `hashPassword`, `verifyPassword`, `isValidNewPassword` | [password.js](../backend/utils/password.js) |
+| Reset mật khẩu admin | `resetPassword` | [resetUserPassword.js](../backend/scripts/resetUserPassword.js) |
+| Gacha và lịch sử | `getGachaBanners`, `rollGacha`, `getGachaHistory`, `getRecentLegendaryRolls` | [gachaController.js](../backend/controllers/gachaController.js) |
+| Inventory và nâng sao | `getUserInventory`, `upgradeCard` | [inventoryController.js](../backend/controllers/inventoryController.js) |
+| Boss và Viễn chinh | `getBossFloors`, `battleBoss`, `startBossExpedition`, `claimBossExpedition`, `cancelBossExpedition` | [bossController.js](../backend/controllers/bossController.js) |
+| Tính stamina | `recoverStamina` | [stamina.js](../backend/utils/stamina.js) |
+| Thành tựu | `getUserAchievements`, `claimAchievement`, `openAchievementChest` | [achievementController.js](../backend/controllers/achievementController.js) |
+| Tutorial | `getTutorialState`, `updateTutorialState` | [tutorialController.js](../backend/controllers/tutorialController.js) |
+| Quản lý tài khoản/card/banner | Các hàm `get/create/update` trong admin controllers | [backend/controllers/](../backend/controllers) |
+| Upload và lưu ảnh | `uploadCardImage`, `uploadBannerImage`, `storeCardImage`, `storeBannerImage` | [cardUpload.js](../backend/middleware/cardUpload.js) |
+| Client gọi API | `authFetch` | [apiClient.js](../frontend/src/utils/apiClient.js) |
+| Lưu/khôi phục phiên | `setUserSession`, `logoutUser` | [authSlice.js](../frontend/src/store/authSlice.js) |
+| Dự đoán đội Boss | `useSquadProjection`, `findBestSquad` | [useSquadProjection.js](../frontend/src/hooks/useSquadProjection.js), [squadOptimizer.js](../frontend/src/utils/squadOptimizer.js) |
 
-Quan hệ chính:
+## 10. Các nguyên tắc cần ghi nhớ khi phát triển
 
-```text
-users 1 ── * user_inventory * ── 1 cards
-users 1 ── * gacha_logs
-users 1 ── * user_audit_logs (actor / target)
-users 1 ── * boss_expeditions * ── 1 bosses.floor_number
-users 1 ── * pity/progress theo banner
-cards 1 ── * banner pool
-```
+1. **Backend là nguồn quyết định nghiệp vụ:** không tin số Gems, kết quả quay, quyền sở hữu thẻ hay chỉ số trận do client gửi.
+2. **Kiểm tra quyền theo từng API:** route frontend bị ẩn không có nghĩa API tự được bảo vệ.
+3. **Dùng transaction cho tài nguyên và phần thưởng:** mọi cập nhật liên quan phải commit/rollback như một đơn vị.
+4. **Dùng parameterized query:** không nối trực tiếp username, ID hay dữ liệu người dùng vào SQL.
+5. **Đồng bộ schema với code:** controller truy cập cột/bảng nào thì database đích phải có cấu trúc tương ứng.
+6. **Bảo vệ bí mật cấu hình:** không commit `.env`; production cần `JWT_SECRET` riêng mạnh. Mã hiện có giá trị fallback cho JWT secret nên không nên dựa vào fallback ở production.
+7. **Bảo vệ mật khẩu tạm:** chỉ hiển thị sau commit, không ghi vào log; bàn giao qua kênh riêng đã xác minh.
+8. **Phân biệt thời gian client/server:** stamina và Viễn chinh dựa vào thời gian database/server để tránh sửa đồng hồ trình duyệt.
+9. **Dùng storage bền vững cho ảnh production:** filesystem container có thể mất file khi deploy/restart; cấu hình Cloudinary cho ảnh tải lên.
+10. **Kiểm thử luật nghiệp vụ:** test hiện có trong `backend/test/` tập trung helper hash và giới hạn độ dài mật khẩu; các luồng database/Gacha/Boss cần test tích hợp riêng khi mở rộng.
 
-Schema dump là snapshot, không đảm bảo tương đương database production hiện tại. Các file SQL hiện được gom trong thư mục `../database/`; migration expedition vẫn cần được xác nhận/khôi phục theo đúng phiên bản. `backend/scripts/migrateExpedition.js` hiện đọc `database-migration-expedition.sql` ở root. Nên chạy migration theo đúng thứ tự trong hướng dẫn triển khai, không chạy lại thao tác `DROP TABLE` của schema dump trên database có dữ liệu thật.
+## 11. Tài liệu liên quan
 
-## 8. Realtime, ảnh và tác vụ định kỳ
-
-### Socket.IO
-
-- `server.js` tạo Socket.IO bên cạnh HTTP server, dùng danh sách `FRONTEND_URL` cho CORS.
-- Client gửi JWT qua `socket.handshake.auth.token`, không nhét token vào URL.
-- Sau khi một batch có Legendary đã commit, backend phát `gacha:legendary-batch`; feed chỉ được gắn trong trang Gacha và ngắt kết nối khi rời trang.
-- API lịch sử cung cấp nội dung ban đầu; socket bổ sung sự kiện mới để tránh mất dữ liệu khi người xem mở trang muộn.
-
-### Ảnh thẻ
-
-`cardUpload.js` nhận một file, tối đa 5 MB, MIME JPEG/PNG/WebP; controller còn kiểm tra chữ ký nội dung để loại file giả MIME. Khi đủ cả ba biến Cloudinary, ảnh được đẩy lên Cloudinary và database lưu HTTPS URL. Production thiếu Cloudinary thì upload bị từ chối để tránh lưu file tạm sẽ mất khi deploy/restart. Local có thể lưu file trong `backend/uploads/cards`; backend phục vụ thư mục này dưới `/uploads/cards`.
-
-### Dọn lịch sử
-
-[`backend/jobs/gachaLogCleanup.js`](../backend/jobs/gachaLogCleanup.js) dùng `node-cron` xóa log cũ hơn 31 ngày lúc 04:00 theo `Asia/Ho_Chi_Minh`. Job được khởi động cùng mỗi process backend; nếu deploy nhiều instance, mỗi instance có thể chạy cùng lịch.
-
-## 9. Ràng buộc và điểm cần lưu ý
-
-1. **Backend mới là nguồn chân lý** cho xác thực, số dư, roll, sở hữu thẻ, stamina và kết quả chiến đấu. Không dựa vào disable button hay phép tính UI để bảo vệ nghiệp vụ.
-2. **Secret cấu hình**: `JWT_SECRET` có giá trị fallback trong mã nếu thiếu cấu hình; production cần đặt secret riêng mạnh và không commit `.env`. Mã auth hiện băm mật khẩu bằng SHA-256 không salt; nếu triển khai cho người dùng thực, nên chuyển sang hàm băm mật khẩu chuyên dụng có salt/cost (ví dụ bcrypt/Argon2) và kế hoạch migrate.
-3. **Socket feed**: các client đã xác thực nhận broadcast Legendary toàn cục; payload có username và kết quả thẻ. Đây là thiết kế phù hợp feed công khai trong game nhưng cần cân nhắc quyền riêng tư nếu thay đổi tính chất dữ liệu.
-4. **Cấp Gems**: handler `/admin/grant-gems` là handler inline, không có cùng mức kiểm tra kiểu/phạm vi như endpoint cập nhật resources. Nên ưu tiên endpoint đã kiểm tra và audit, hoặc bổ sung validate/audit nếu còn sử dụng đường dẫn này.
-5. **DB và vận hành**: pool giới hạn 10 kết nối; nếu kết nối DB ban đầu lỗi, server hiện log lỗi nhưng vẫn có thể mở cổng HTTP. Health endpoint chỉ phản ánh server trả lời, không nên coi là kiểm tra sâu DB.
-6. **Ảnh production**: thư mục local không phải persistent storage; ảnh `/uploads/...` cũ cần migrate lên Cloudinary và cập nhật URL DB khi chuyển host.
-7. **Cấu hình giao diện**: `GuestLandingPage` và `ThemeContext` có một số nội dung/tỷ lệ mẫu tĩnh. Tỷ lệ banner đang hoạt động nên lấy từ API để tránh khác với dữ liệu backend.
-8. **Test**: backend hiện có test đơn vị cho hash tương thích và chính sách độ dài mật khẩu (`backend/test/password.test.js`); chưa thấy test tự động cho API/DB, pity, transaction, stamina hoặc cơ chế Boss.
-9. **Lịch sử Gacha**: cần xem xét hiệu năng với dữ liệu lớn; log được dọn sau 31 ngày nhưng API phân trang ở tầng ứng dụng có thể phải đọc nhiều dòng trước khi tạo trang kết quả.
-
-## 10. Cấu hình và chạy local/deploy
-
-Yêu cầu: Node.js 18+, npm, MySQL 8+.
-
-1. Tạo database và chạy schema/migration theo hướng dẫn trong [`requiment.md`](../requiment.md). Các file SQL có trong repository được lưu dưới `database/`.
-2. Sao chép `backend/.env.example` thành `backend/.env`; điền `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`. Production đặt `JWT_SECRET`, `FRONTEND_URL` (origin frontend, không có slash cuối) và đủ ba biến Cloudinary.
-3. Tại `backend`: `npm install`, sau đó `npm run dev`. Server mặc định là `http://localhost:5000`; health check là `/api/health`. Dùng `npm start` để chạy không watch.
-4. Sao chép `frontend/.env.example` thành `frontend/.env`; local đặt `VITE_API_BASE_URL=http://localhost:5000/api`.
-5. Tại `frontend`: `npm install`, `npm run dev`; Vite thường mở ở `http://localhost:5173`.
-6. Production frontend cần build với `VITE_API_BASE_URL` trỏ đến API backend, ví dụ `https://btl-ltw-ck-backend.onrender.com/api`; Socket.IO host được suy ra từ URL này.
-7. Build frontend: `npm run build`; xem thử build bằng `npm run preview`. Backend chạy bằng `npm start`.
-
-Để bật luồng reset mật khẩu, chạy `npm run migrate:password-reset` trong `backend` trước khi deploy phiên bản backend mới. Admin dùng `npm run admin:reset-password` trong terminal tương tác để xác minh admin, chọn tài khoản và nhận mật khẩu tạm; hướng dẫn đầy đủ nằm ở [`requiment.md`](../requiment.md).
-
-Không commit `.env`, mật khẩu DB, JWT secret hay thông tin Cloudinary. CORS được áp dụng cho Express và Socket.IO; `FRONTEND_URL` có thể chứa nhiều origin phân cách bằng dấu phẩy.
-
-## 11. Kiến thức lập trình thể hiện trong dự án
-
-- **SPA, component, props/state/effect**: React chia giao diện thành trang và component; `useEffect` tải dữ liệu hoặc mở socket, cleanup khi component rời màn hình.
-- **Routing và RBAC**: React Router điều hướng theo role; backend thực hiện Role-Based Access Control bằng middleware.
-- **REST/JSON và HTTP status**: client gọi API bằng method/path/body; server trả JSON và mã lỗi để UI hiển thị thông báo.
-- **JWT/Bearer authentication**: token chứng minh phiên đăng nhập; backend vẫn đọc trạng thái/role hiện tại từ DB.
-- **JWT versioning**: claim `auth_version` được đối chiếu với database để thu hồi tất cả phiên phát hành trước lúc reset/đổi mật khẩu.
-- **Redux Toolkit/thunk**: slice giữ state; thunk gom request bất đồng bộ và đồng bộ dữ liệu giữa auth/Gacha/Boss.
-- **SQL parameterization và connection pool**: pool tái sử dụng kết nối; placeholder `?` truyền giá trị query để tránh ghép dữ liệu trực tiếp vào SQL.
-- **Transaction, row lock, ACID**: khóa dòng khi trừ Gems/pity/stamina giúp hai request đồng thời không tiêu cùng một số dư hoặc ghi đè tiến độ.
-- **Quan hệ dữ liệu**: primary/foreign key, unique key, enum, JSON, cascade và check constraint duy trì tính hợp lệ giữa các bảng.
-- **Weighted random và pity system**: pool có trọng số; soft/hard pity và rate-up thay đổi xác suất/đảm bảo kết quả theo tiến độ.
-- **Socket.IO**: giao tiếp event hai chiều thời gian thực, bổ sung cho HTTP request/response.
-- **Cron job**: tác vụ nền chạy theo lịch để xóa dữ liệu lịch sử hết hạn.
-- **Persistent object storage**: Cloudinary giữ ảnh bền vững hơn filesystem của container/hosting.
-- **Mô hình hóa thời gian**: server/database là nguồn thời gian cho hồi stamina và expedition, tránh phụ thuộc hoàn toàn vào đồng hồ client.
-- **Tối ưu tổ hợp**: tìm đội hình Boss là bài toán duyệt tổ hợp với pool ứng viên giới hạn, đánh đổi độ bao phủ và chi phí tính toán.
-
-## 12. Bản đồ hàm cần tra cứu
-
-| Nghiệp vụ | Hàm/điểm vào | File |
-|---|---|---|
-| Khởi động API, CORS, Socket.IO, health | `app`, `httpServer`, `authenticateSocketToken` middleware | `backend/server.js` |
-| Định tuyến và phân quyền | các `router.get/post/patch` | `backend/routes/apiRoutes.js` |
-| DB pool | `pool` | `backend/config/db.js` |
-| JWT/role/chính chủ | `verifyToken`, `authorizeRoles`, `verifySelfOrAdmin`, `authenticateSocketToken` | `backend/middleware/authMiddleware.js` |
-| Đăng ký/đăng nhập/khóa | `registerUser`, `loginUser`, `getLoginLockStatus` | `backend/controllers/authController.js` |
-| Đổi mật khẩu bắt buộc | `changePassword`, `isValidNewPassword` | `backend/controllers/authController.js`, `backend/utils/password.js` |
-| Reset mật khẩu admin CLI | `resetPassword` | `backend/scripts/resetUserPassword.js` |
-| Migration cho reset/thu hồi token | `migrate` | `backend/scripts/migratePasswordReset.js` |
-| Banner/roll/history/feed | `getGachaBanners`, `rollGacha`, `getGachaHistory`, `getRecentLegendaryRolls` | `backend/controllers/gachaController.js` |
-| Inventory | `getUserInventory` | `backend/controllers/inventoryController.js` |
-| Boss và expedition | `getBossFloors`, `battleBoss`, `startBossExpedition`, `claimBossExpedition`, `cancelBossExpedition` | `backend/controllers/bossController.js` |
-| Admin cards/users/dashboard | `getAdminDashboard`, `createAdminCard`, `updateAdminCardStatus`, `updateAdminUserRole`, ... | `backend/controllers/admin*Controller.js` |
-| Hồi stamina | `recoverStamina` | `backend/utils/stamina.js` |
-| Upload/xóa ảnh | `uploadCardImage`, `storeCardImage`, `removeCardImage` | `backend/middleware/cardUpload.js` |
-| Dọn log | `deleteExpiredGachaLogs`, `startGachaLogCleanupJob` | `backend/jobs/gachaLogCleanup.js` |
-| Gọi API | `authFetch` | `frontend/src/utils/apiClient.js` |
-| Đồng bộ phiên | `setUserSession`, `updateUserTelemetry`, `logoutUser` | `frontend/src/store/authSlice.js` |
-| Tính đội hình | `useSquadProjection`, `findBestSquad`, `loadSavedSquad`, `saveFloorSquad` | `frontend/src/hooks/useSquadProjection.js`, `frontend/src/utils/squadOptimizer.js` |
-
-## 13. Kết luận
-
-Dự án là một game web full-stack có luồng nghiệp vụ tương đối đầy đủ: tài khoản, Gacha có pity và lịch sử, kho thẻ, chiến đấu theo đội hình, expedition, admin và thông báo realtime. Backend tập trung luật quan trọng và dùng MySQL transaction cho thao tác nhạy cảm; frontend cung cấp UI dự đoán và phản hồi nhanh.
-
-Trước khi phát triển tiếp hoặc dựng môi trường mới, việc ưu tiên là xác nhận lại các file SQL/migration đang bị thiếu trong working tree, bảo đảm schema thực tế tương thích với các controller hiện tại, cấu hình secret/storage production, và bổ sung test tự động cho các luật kinh tế trong game.
+- [Hướng dẫn reset mật khẩu](./RESET_PASSWORD_GUIDE.md): các bước admin chạy migration và CLI.
+- [Kiến thức luồng reset mật khẩu](./KIEN_THUC_RESET_PASSWORD.md): giải thích chi tiết xác thực admin, transaction, audit log và thu hồi JWT.
+- [Hướng dẫn Gacha Live Feed](./GACHA_LIVE_FEED_GUIDE.md): cơ chế feed Legendary qua HTTP/Socket.IO và hành vi giao diện.
+- [requiment.md](../requiment.md): hướng dẫn cấu hình, cài đặt và chạy dự án.
