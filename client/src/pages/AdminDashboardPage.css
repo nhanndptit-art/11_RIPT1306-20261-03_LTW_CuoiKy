@@ -1,0 +1,148 @@
+.admin-dashboard-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(140px, 1fr)) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-surface);
+}
+
+.admin-dashboard-filters label,
+.admin-dashboard-pagination label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.admin-dashboard-filters input,
+.admin-dashboard-filters select,
+.admin-dashboard-pagination select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.admin-dashboard-filters button,
+.admin-dashboard-pagination button {
+  min-height: 40px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--accent-cyber);
+  background: var(--bg-secondary);
+  color: var(--accent-cyber);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.admin-dashboard-filters button:hover:not(:disabled),
+.admin-dashboard-pagination button:hover:not(:disabled) {
+  background: var(--accent-cyber);
+  color: #08090c;
+}
+
+.admin-dashboard-filters :focus-visible,
+.admin-dashboard-pagination :focus-visible {
+  outline: 2px solid var(--accent-cyber);
+  outline-offset: 2px;
+}
+
+.admin-dashboard-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.admin-dashboard-pagination label {
+  flex-direction: row;
+  align-items: center;
+}
+
+.admin-dashboard-pagination select {
+  width: auto;
+  min-height: 34px;
+}
+
+.admin-dashboard-pagination > div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.admin-dashboard-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 800px) {
+  .admin-dashboard-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-dashboard-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-dashboard-pagination {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+/* ==========================================
+   RESPONSIVE: MOBILE XOAY NGANG
+   ========================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .admin-dashboard-filters {
+    grid-template-columns: minmax(170px, 1.8fr) repeat(2, minmax(115px, 1fr)) auto;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .admin-dashboard-filters label {
+    gap: 0.2rem;
+    font-size: 0.64rem;
+  }
+
+  .admin-dashboard-filters input,
+  .admin-dashboard-filters select,
+  .admin-dashboard-filters button {
+    min-height: 32px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .admin-dashboard-pagination {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .admin-dashboard-pagination select,
+  .admin-dashboard-pagination button {
+    min-height: 30px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.68rem;
+  }
+}

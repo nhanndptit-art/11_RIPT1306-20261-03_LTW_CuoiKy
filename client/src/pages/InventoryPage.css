@@ -1,0 +1,215 @@
+.inventory-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.inventory-top-bar {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  padding: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.inventory-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 1.65rem;
+  margin-bottom: 4px;
+}
+
+.inventory-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.inventory-achievements-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--accent-cyber);
+  background: var(--bg-surface);
+  color: var(--accent-cyber);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.inventory-achievements-link:hover,
+.inventory-achievements-link:focus-visible {
+  background: var(--accent-cyber);
+  color: var(--bg-primary);
+}
+
+.inventory-achievements-link:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+.inventory-achievements-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid var(--bg-secondary);
+  border-radius: 999px;
+  background: var(--accent-secondary);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+.inventory-achievement-error {
+  padding: 12px 16px;
+  border: 1px solid var(--accent-secondary);
+  background: color-mix(in srgb, var(--accent-secondary) 10%, var(--bg-secondary));
+  color: var(--accent-secondary);
+  font-size: 0.85rem;
+}
+
+.rarity-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background-color: var(--accent-primary);
+  color: #08090c;
+  border-color: var(--accent-primary);
+}
+
+.inventory-empty-box {
+  background-color: var(--bg-secondary);
+  border: 1px dashed var(--border-dim);
+  padding: 64px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.goto-gacha-link {
+  display: inline-block;
+  background-color: var(--accent-cyber);
+  color: #08090c;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 10px 20px;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+/* === RESPONSIVE: TABLET === */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .inventory-page {
+    gap: 18px;
+  }
+
+  .inventory-top-bar {
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .inventory-title {
+    font-size: 1.4rem;
+  }
+
+  .inventory-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* === RESPONSIVE: MOBILE XOAY NGANG === */
+@media (orientation: landscape) and (max-height: 540px) {
+  .inventory-page {
+    gap: 12px;
+  }
+
+  .inventory-top-bar {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .inventory-title {
+    font-size: 1.05rem;
+    margin-bottom: 2px;
+  }
+
+  .inventory-subtitle {
+    font-size: 0.72rem;
+  }
+
+  .inventory-top-bar > div:first-child {
+    min-width: 0;
+  }
+
+  .inventory-achievements-link {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 0.68rem;
+  }
+
+  .rarity-filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    min-width: 0;
+    max-width: 45%;
+    flex: 1 1 auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-btn {
+    padding: 5px 10px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .inventory-empty-box {
+    padding: 28px 16px;
+    gap: 10px;
+    font-size: 0.84rem;
+  }
+
+  .inventory-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+  }
+}

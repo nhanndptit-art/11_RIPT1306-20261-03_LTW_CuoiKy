@@ -1,0 +1,1540 @@
+.gacha-page-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.gacha-hero-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 960px) {
+  .gacha-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.banner-showcase {
+  background: linear-gradient(135deg, rgba(24, 27, 36, 0.95), rgba(8, 9, 12, 0.92));
+  border: 1px solid var(--border-dim);
+  border-left: 4px solid var(--accent-primary);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.banner-meta-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--accent-cyber);
+}
+
+.rate-up-pill {
+  background-color: rgba(255, 0, 85, 0.18);
+  border: 1px solid var(--accent-secondary);
+  color: var(--accent-secondary);
+  padding: 4px 10px;
+}
+
+.banner-main-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.banner-featured-unit {
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.banner-featured-unit strong {
+  color: var(--rarity-legendary);
+}
+
+.probability-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-dim);
+}
+
+.prob-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.prob-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.gacha-control-console {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.pity-telemetry-box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  padding: 18px;
+}
+
+.pity-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  margin-bottom: 10px;
+}
+
+.pity-counter-num {
+  color: var(--accent-secondary);
+  font-weight: 700;
+}
+
+.pity-progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-dim);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.pity-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyber), var(--accent-secondary));
+  transition: width 0.3s ease;
+}
+
+.pity-guarantee-note {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.highlight-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.gacha-error-banner {
+  background-color: rgba(255, 0, 85, 0.15);
+  border: 1px solid var(--accent-secondary);
+  color: var(--accent-secondary);
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}
+
+.roll-buttons-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.roll-btn {
+  padding: 16px 14px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  transition: transform 0.12s ease;
+}
+
+.roll-btn:active {
+  transform: scale(0.98);
+}
+
+.roll-single {
+  background-color: var(--accent-secondary);
+  color: #ffffff;
+}
+
+.roll-multi {
+  background-color: var(--accent-primary);
+  color: #08090c;
+}
+
+.roll-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.roll-cost {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.results-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-dim);
+  font-family: 'Chakra Petch', sans-serif;
+}
+
+.results-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.history-toggle-btn,
+.history-pagination button {
+  border: 1px solid var(--accent-cyber);
+  background: transparent;
+  color: var(--accent-cyber);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 9px;
+}
+
+.history-toggle-btn:hover,
+.history-pagination button:not(:disabled):hover {
+  background: var(--accent-cyber);
+  color: var(--bg-primary);
+}
+
+.history-pagination button:disabled {
+  border-color: var(--border-dim);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.gacha-history-panel {
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(760px, calc(100vh - 48px));
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--accent-cyber);
+  padding: 16px;
+}
+
+.gacha-history-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.gacha-history-panel:focus {
+  outline: none;
+}
+
+.gacha-history-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: rgba(8, 9, 12, 0.78);
+}
+
+.gacha-results-modal-overlay {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 9, 12, 0.86);
+}
+
+.gacha-results-modal {
+  width: min(1120px, calc(100vw - 32px));
+  max-height: min(900px, calc(100dvh - 32px));
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 20px;
+  border: 1px solid var(--results-accent);
+  border-left: 4px solid var(--results-accent);
+  background: var(--bg-secondary);
+  box-shadow: 0 0 32px color-mix(in srgb, var(--results-accent) 24%, transparent);
+}
+
+.gacha-results-modal-overlay.rarity-common {
+  --results-accent: var(--rarity-common);
+}
+
+.gacha-results-modal-overlay.rarity-rare {
+  --results-accent: var(--rarity-rare);
+}
+
+.gacha-results-modal-overlay.rarity-epic {
+  --results-accent: var(--rarity-epic);
+}
+
+.gacha-results-modal-overlay.rarity-legendary {
+  --results-accent: var(--rarity-legendary);
+}
+
+.gacha-results-modal::-webkit-scrollbar {
+  display: none;
+}
+
+.gacha-results-modal:focus {
+  outline: none;
+}
+
+.gacha-results-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.gacha-results-modal-header h2 {
+  color: var(--results-accent);
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 1.25rem;
+}
+
+.gacha-results-modal-header p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+}
+
+.gacha-results-modal-close {
+  min-width: 88px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.gacha-results-modal-close:hover,
+.gacha-results-modal-close:focus-visible {
+  border-color: var(--results-accent);
+  color: var(--results-accent);
+}
+
+.gacha-results-modal-close:focus-visible {
+  outline: 2px solid var(--accent-cyber);
+  outline-offset: 2px;
+}
+
+.gacha-results-modal .pulled-cards-grid {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.history-panel-header,
+.history-entry-meta,
+.history-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.history-panel-header {
+  color: var(--accent-cyber);
+  font-size: 0.75rem;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.history-close-btn {
+  border: 1px solid var(--accent-secondary);
+  background: transparent;
+  color: var(--accent-secondary);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 5px 8px;
+}
+
+.history-close-btn:hover {
+  background: var(--accent-secondary);
+  color: #ffffff;
+}
+
+.history-total {
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  margin-top: 10px;
+  text-align: right;
+}
+
+.history-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.history-entry {
+  border: 1px solid var(--border-dim);
+  padding: 10px;
+}
+
+.history-entry-meta {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  margin-bottom: 8px;
+}
+
+.history-entry-meta strong {
+  color: var(--text-primary);
+}
+
+.history-card-list {
+  display: grid;
+  gap: 5px;
+}
+
+.history-card {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 80px auto;
+  align-items: center;
+  gap: 8px;
+  border-left: 3px solid var(--border-dim);
+  background: var(--bg-surface);
+  padding: 6px 8px;
+  font-size: 0.73rem;
+}
+
+.history-card.rarity-legendary { border-left-color: var(--rarity-legendary); }
+.history-card.rarity-secret {
+  border-left-color: #a855f7;
+  background: linear-gradient(100deg, rgba(168, 85, 247, 0.16), var(--bg-surface) 45%, rgba(34, 211, 238, 0.08));
+}
+.history-card.rarity-epic { border-left-color: var(--rarity-epic); }
+.history-card.rarity-rare { border-left-color: var(--rarity-rare); }
+
+.history-card-rarity,
+.history-card-pity,
+.history-pity-flag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+}
+
+.history-card-rarity { color: var(--text-secondary); }
+.history-card.rarity-secret .history-card-rarity { color: var(--rarity-secret); }
+.history-card-name { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-card-pity { color: var(--text-muted); }
+.history-pity-flag { color: var(--rarity-legendary); text-align: right; }
+
+.history-status {
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  padding: 16px 0 4px;
+}
+
+.history-error { color: var(--accent-secondary); }
+
+.history-pagination {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.history-pagination span {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 640px) {
+  .results-section-header,
+  .history-panel-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .history-total {
+    text-align: left;
+  }
+
+  .history-card {
+    grid-template-columns: 1fr auto;
+  }
+
+  .history-card-pity,
+  .history-pity-flag {
+    text-align: left;
+  }
+}
+
+.empty-roll-stage {
+  background-color: var(--bg-secondary);
+  border: 1px dashed var(--border-dim);
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.pulled-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 480px) {
+  .gacha-results-modal {
+    padding: 14px;
+  }
+
+  .gacha-results-modal-header {
+    align-items: flex-start;
+  }
+
+  .gacha-results-modal-header h2 {
+    font-size: 1.05rem;
+  }
+
+  .gacha-results-modal .pulled-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* ============================================================================
+   MULTI-BANNER SELECTOR, SHOWCASE ART, POOL MODAL & PER-BANNER HISTORY
+   ============================================================================ */
+.gacha-loading-panel {
+  padding: 48px 24px;
+  text-align: center;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-secondary);
+  color: var(--accent-cyber);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+}
+
+.banner-selector-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.banner-tab-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--border-dim);
+  color: var(--text-primary);
+  font-family: 'Chakra Petch', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
+}
+
+.banner-tab-card:hover:not(:disabled) {
+  border-color: var(--tab-accent, var(--accent-cyber));
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.banner-tab-card.is-active {
+  border-color: var(--tab-accent, var(--accent-primary));
+  border-left-width: 4px;
+  background: linear-gradient(120deg, rgba(0, 240, 255, 0.1), var(--bg-secondary) 72%);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.12);
+}
+
+.banner-tab-card.is-closed {
+  opacity: 0.62;
+}
+
+.banner-tab-thumb {
+  width: 48px;
+  height: 60px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-primary);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.banner-tab-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner-tab-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.banner-tab-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.banner-type-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  letter-spacing: 0.5px;
+}
+
+.banner-type-tag.is-beginner {
+  background: rgba(0, 255, 157, 0.16);
+  border: 1px solid rgba(0, 255, 157, 0.5);
+  color: #00ff9d;
+}
+
+.banner-type-tag.is-limited {
+  background: rgba(255, 0, 85, 0.16);
+  border: 1px solid rgba(255, 0, 85, 0.5);
+  color: #ff6b96;
+}
+
+.banner-tab-limit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: #ffd700;
+}
+
+.banner-tab-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner-tab-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Showcase nâng cấp với ảnh nhân vật chủ chốt */
+.banner-showcase {
+  position: relative;
+  overflow: hidden;
+  border-left-color: var(--banner-accent, var(--accent-primary));
+}
+
+.banner-showcase-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  height: 100%;
+  max-width: 72%;
+}
+
+.banner-featured-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.banner-featured-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0.85;
+}
+
+.banner-art-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 18, 26, 1) 0%,
+    rgba(16, 18, 26, 0.72) 38%,
+    rgba(16, 18, 26, 0.18) 100%
+  );
+}
+
+.banner-meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pool-detail-btn {
+  border: 1px solid var(--accent-cyber);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--accent-cyber);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.pool-detail-btn:hover {
+  background: var(--accent-cyber);
+  color: var(--bg-primary);
+}
+
+.banner-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.banner-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.banner-featured-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.banner-element-chip,
+.banner-stat-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid var(--border-dim);
+  background: rgba(8, 9, 12, 0.72);
+  color: var(--accent-cyber);
+}
+
+.banner-stat-chip {
+  color: var(--text-secondary);
+}
+
+/* Trạng thái Pity nâng cao */
+.pity-telemetry-box.is-soft-pity {
+  border-color: rgba(255, 184, 0, 0.65);
+  box-shadow: 0 0 18px rgba(255, 184, 0, 0.12);
+}
+
+.pity-status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pity-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border: 1px solid var(--border-dim);
+}
+
+.pity-badge.is-guaranteed {
+  background: rgba(0, 255, 157, 0.15);
+  border-color: rgba(0, 255, 157, 0.6);
+  color: #00ff9d;
+}
+
+.pity-badge.is-fifty {
+  background: rgba(0, 240, 255, 0.1);
+  border-color: rgba(0, 240, 255, 0.45);
+  color: var(--accent-cyber);
+}
+
+.pity-badge.is-soft {
+  background: rgba(255, 184, 0, 0.18);
+  border-color: rgba(255, 184, 0, 0.65);
+  color: #ffb800;
+}
+
+.pity-badge.is-epic {
+  background: rgba(192, 132, 252, 0.14);
+  border-color: rgba(192, 132, 252, 0.5);
+  color: #d8b4fe;
+}
+
+.roll-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+/* Nhãn trên thẻ vừa quay */
+.pulled-card-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pulled-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pulled-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  letter-spacing: 0.5px;
+}
+
+.pulled-badge.is-guaranteed {
+  background: #00ff9d;
+  color: #050814;
+}
+
+.pulled-badge.is-rateup {
+  background: #ffb800;
+  color: #050814;
+}
+
+.pulled-badge.is-offrate {
+  background: rgba(255, 0, 85, 0.2);
+  border: 1px solid #ff0055;
+  color: #ff8fb0;
+}
+
+.pulled-badge.is-hard,
+.pulled-badge.is-soft {
+  background: rgba(0, 240, 255, 0.16);
+  border: 1px solid #00f0ff;
+  color: #00f0ff;
+}
+
+/* Tab lịch sử theo từng Banner */
+.history-banner-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.history-banner-tab {
+  border: 1px solid var(--border-dim);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.history-banner-tab.is-active,
+.history-banner-tab:hover {
+  border-color: var(--accent-cyber);
+  color: var(--accent-cyber);
+  background: rgba(0, 240, 255, 0.1);
+}
+
+.history-entry-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-batch-banner {
+  color: var(--accent-cyber);
+  font-size: 0.68rem;
+}
+
+.history-flags-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.history-pity-flag.is-guaranteed {
+  color: #00ff9d;
+}
+
+.history-pity-flag.is-rateup {
+  color: #ffb800;
+}
+
+.history-pity-flag.is-offrate {
+  color: #ff6b96;
+}
+
+.history-pity-flag.is-soft {
+  color: #00f0ff;
+}
+
+/* Pop-up chi tiết Pool */
+.banner-pool-modal {
+  width: min(820px, calc(100vw - 32px));
+  max-height: min(800px, calc(100vh - 48px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  border-left: 3px solid var(--accent-cyber);
+  padding: 18px;
+}
+
+.pool-modal-body {
+  overflow-y: auto;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 4px;
+}
+
+.pool-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pool-rule-box {
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pool-rule-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+}
+
+.pool-rule-value {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pool-rates-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pool-rate-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-dim);
+  border-left-width: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+}
+
+.pool-rate-pill.rarity-legendary { border-left-color: var(--rarity-legendary); }
+.pool-rate-pill.rarity-epic { border-left-color: var(--rarity-epic); }
+.pool-rate-pill.rarity-rare { border-left-color: var(--rarity-rare); }
+.pool-rate-pill.rarity-common { border-left-color: #94a3b8; }
+
+.pool-rarity-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pool-group-title {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.8px;
+}
+
+.pool-group-title.rarity-legendary { color: var(--rarity-legendary); }
+.pool-group-title.rarity-epic { color: var(--rarity-epic); }
+.pool-group-title.rarity-rare { color: var(--rarity-rare); }
+.pool-group-title.rarity-common { color: var(--text-secondary); }
+
+.pool-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.pool-card-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-left-width: 3px;
+}
+
+.pool-card-item.rarity-legendary { border-left-color: var(--rarity-legendary); }
+.pool-card-item.rarity-epic { border-left-color: var(--rarity-epic); }
+.pool-card-item.rarity-rare { border-left-color: var(--rarity-rare); }
+
+.pool-card-item.is-rate-up {
+  border-color: rgba(255, 184, 0, 0.6);
+  background: linear-gradient(90deg, rgba(255, 184, 0, 0.12), var(--bg-surface) 70%);
+}
+
+.pool-card-thumb {
+  width: 40px;
+  height: 50px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.pool-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pool-card-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pool-card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.pool-rateup-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  background: #ffb800;
+  color: #050814;
+}
+
+.pool-card-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .banner-showcase-content {
+    max-width: 100%;
+  }
+
+  .banner-featured-art {
+    width: 100%;
+    opacity: 0.25;
+  }
+
+  .pool-rules-grid,
+  .pool-rates-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ============================================================================
+   RESPONSIVE: TABLET (height > 540px)
+   ============================================================================ */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .gacha-page-layout {
+    gap: 22px;
+  }
+
+  .banner-selector-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .banner-showcase {
+    padding: 24px;
+  }
+
+  .banner-main-title {
+    font-size: 2rem;
+  }
+
+  .gacha-control-console {
+    padding: 22px;
+  }
+
+  .pulled-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* ============================================================================
+   RESPONSIVE: MOBILE XOAY NGANG (LANDSCAPE FULL-SCREEN)
+   ============================================================================ */
+@media (orientation: landscape) and (max-height: 540px) {
+  .gacha-page-layout {
+    gap: 12px;
+  }
+
+  /* Thanh chọn cổng triệu hồi: cuộn ngang mượt trên 1 hàng */
+  .banner-selector-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .banner-tab-card {
+    flex: 0 0 215px;
+    padding: 6px 9px;
+    gap: 8px;
+    scroll-snap-align: start;
+  }
+
+  .banner-tab-thumb {
+    width: 34px;
+    height: 44px;
+  }
+
+  .banner-type-tag {
+    font-size: 0.58rem;
+    padding: 1px 5px;
+  }
+
+  .banner-tab-limit {
+    font-size: 0.6rem;
+  }
+
+  .banner-tab-name {
+    font-size: 0.8rem;
+  }
+
+  .banner-tab-sub {
+    font-size: 0.62rem;
+  }
+
+  /* Giữ bố cục 2 cột cạnh nhau để thấy đủ Banner + Pity + nút x1/x10 trong 1 màn hình */
+  .gacha-hero-grid {
+    grid-template-columns: 1.32fr 1fr;
+    gap: 12px;
+  }
+
+  .banner-showcase {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .banner-showcase-content {
+    max-width: 74%;
+    gap: 10px;
+  }
+
+  .banner-featured-art {
+    width: 42%;
+    opacity: 0.8;
+  }
+
+  .banner-meta-line {
+    font-size: 0.68rem;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .rate-up-pill,
+  .pool-detail-btn {
+    font-size: 0.64rem;
+    padding: 3px 7px;
+  }
+
+  .banner-title-block {
+    gap: 4px;
+  }
+
+  .banner-main-title {
+    font-size: 1.35rem;
+    line-height: 1.1;
+  }
+
+  .banner-subtitle {
+    font-size: 0.74rem;
+  }
+
+  .banner-featured-unit {
+    font-size: 0.78rem;
+  }
+
+  .banner-featured-row {
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .banner-element-chip,
+  .banner-stat-chip {
+    font-size: 0.64rem;
+    padding: 2px 6px;
+  }
+
+  .probability-strip {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .prob-chip {
+    font-size: 0.68rem;
+    gap: 4px;
+  }
+
+  .gacha-control-console {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .pity-telemetry-box {
+    padding: 10px 12px;
+  }
+
+  .pity-header {
+    font-size: 0.7rem;
+    margin-bottom: 6px;
+  }
+
+  .pity-progress-track {
+    height: 7px;
+    margin-bottom: 8px;
+  }
+
+  .pity-status-badges {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .pity-badge {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+
+  .pity-guarantee-note {
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .gacha-error-banner {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .roll-buttons-group {
+    gap: 8px;
+  }
+
+  .roll-btn {
+    padding: 10px 8px;
+    gap: 2px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - 10px) 0,
+      100% 10px,
+      100% 100%,
+      10px 100%,
+      0 calc(100% - 10px)
+    );
+  }
+
+  .roll-title {
+    font-size: 0.88rem;
+  }
+
+  .roll-cost {
+    font-size: 0.66rem;
+  }
+
+  /* Khu vực kết quả triệu hồi: 4–5 thẻ / hàng */
+  .results-section-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .results-section-header h2 {
+    font-size: 1rem;
+  }
+
+  .results-count {
+    font-size: 0.74rem;
+  }
+
+  .empty-roll-stage {
+    padding: 24px 16px;
+    font-size: 0.82rem;
+  }
+
+  .pulled-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+  }
+
+  .pulled-badge {
+    font-size: 0.58rem;
+    padding: 2px 5px;
+  }
+
+  /* Tối ưu chiều cao 2 Modal: Lịch sử & Pool chi tiết */
+  .gacha-history-overlay {
+    padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  }
+
+  .gacha-history-panel,
+  .banner-pool-modal {
+    width: min(760px, 94vw);
+    max-height: 92dvh;
+    padding: 12px 14px;
+  }
+
+  .history-panel-header {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 8px;
+    font-size: 0.72rem;
+  }
+
+  .history-banner-tabs {
+    margin-top: 8px;
+    padding-bottom: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .history-banner-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    font-size: 0.66rem;
+  }
+
+  .history-total {
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  .history-card {
+    grid-template-columns: 76px minmax(0, 1fr) 68px auto;
+    padding: 5px 7px;
+    font-size: 0.68rem;
+  }
+
+  .history-card-pity,
+  .history-pity-flag {
+    text-align: right;
+  }
+
+  .pool-modal-body {
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .pool-rules-grid,
+  .pool-rates-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pool-rule-box {
+    padding: 6px 8px;
+  }
+
+  .pool-rule-label {
+    font-size: 0.58rem;
+  }
+
+  .pool-rule-value {
+    font-size: 0.76rem;
+  }
+
+  .pool-rate-pill {
+    padding: 5px 8px;
+    font-size: 0.66rem;
+  }
+
+  .pool-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 6px;
+  }
+
+  .pool-card-item {
+    padding: 6px;
+    gap: 8px;
+  }
+
+  .pool-card-thumb {
+    width: 34px;
+    height: 44px;
+  }
+}
+
+[data-theme='light'] .banner-showcase {
+  background: var(--bg-secondary);
+  border-color: var(--border-dim);
+  box-shadow: none;
+  color: var(--text-primary);
+}
+
+[data-theme='light'] .banner-showcase-content {
+  max-width: 58%;
+}
+
+[data-theme='light'] .banner-showcase .banner-main-title {
+  color: var(--text-primary);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+}
+
+[data-theme='light'] .banner-showcase .banner-subtitle,
+[data-theme='light'] .banner-showcase .banner-featured-unit {
+  color: var(--text-secondary);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
+}
+
+[data-theme='light'] .banner-showcase .prob-chip {
+  color: var(--text-primary);
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='light'] .banner-showcase .probability-strip {
+  border-top-color: var(--border-dim);
+}
+
+[data-theme='light'] .banner-showcase .banner-meta-line {
+  color: var(--accent-cyber);
+  text-shadow: none;
+}
+
+[data-theme='light'] .banner-showcase .banner-element-chip {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--accent-cyber);
+  border-color: var(--border-dim);
+}
+
+[data-theme='light'] .banner-showcase .banner-stat-chip {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-secondary);
+  border-color: var(--border-dim);
+}
+
+[data-theme='light'] .banner-showcase .pool-detail-btn {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--accent-cyber);
+  border-color: var(--accent-cyber);
+}
+
+[data-theme='light'] .banner-showcase .pool-detail-btn:hover {
+  background: var(--accent-cyber);
+  color: #ffffff;
+}
+
+[data-theme='light'] .banner-featured-art {
+  width: 56%;
+  opacity: 1;
+}
+
+[data-theme='light'] .banner-featured-art img {
+  opacity: 1;
+}
+
+[data-theme='light'] .banner-art-vignette {
+  background: linear-gradient(
+    90deg,
+    var(--bg-secondary) 0%,
+    rgba(255, 255, 255, 0.92) 22%,
+    rgba(255, 255, 255, 0.45) 42%,
+    rgba(255, 255, 255, 0.08) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+@media (max-width: 720px) {
+  [data-theme='light'] .banner-showcase-content {
+    max-width: 100%;
+  }
+
+  [data-theme='light'] .banner-featured-art {
+    width: 100%;
+    opacity: 0.4;
+  }
+
+  [data-theme='light'] .banner-art-vignette {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.65) 100%
+    );
+  }
+}
