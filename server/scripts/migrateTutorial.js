@@ -13,7 +13,7 @@ const { default: pool } = await import('../config/db.js');
 
 const runMigration = async () => {
   try {
-    const sqlPath = path.resolve(__dirname, '../../database/database-migration-tutorial.sql');
+    const sqlPath = path.resolve(__dirname, '../database/database-migration-tutorial.sql');
     const createTableSql = await fs.readFile(sqlPath, 'utf8');
 
     console.log('Đang kết nối MySQL và tạo bảng user_tutorials...');
