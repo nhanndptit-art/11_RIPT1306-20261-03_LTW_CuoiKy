@@ -1,0 +1,154 @@
+:root,
+[data-theme='dark'] {
+  --bg-primary: #08090c;
+  --bg-secondary: #11131a;
+  --bg-surface: #181b24;
+  --border-dim: #262b38;
+  --text-primary: #f3f5f8;
+  --text-secondary: #8a94a6;
+  --text-muted: #525b6c;
+  --accent-primary: #e6ff00;
+  --accent-secondary: #ff0055;
+  --accent-cyber: #00f0ff;
+  --rarity-common: #7f8c9a;
+  --rarity-rare: #00f0ff;
+  --rarity-epic: #d900ff;
+  --rarity-legendary: #ffb800;
+  --rarity-secret: #e9d5ff;
+}
+
+[data-theme='light'] {
+  --bg-primary: #eceff4;
+  --bg-secondary: #ffffff;
+  --bg-surface: #e2e6f0;
+  --border-dim: #c5ccd9;
+  --text-primary: #0d1017;
+  --text-secondary: #4a5365;
+  --text-muted: #7b8496;
+  --accent-primary: #b8cc00;
+  --accent-secondary: #e0004b;
+  --accent-cyber: #008899;
+  --rarity-secret: #6b21a8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.cyber-app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-image: radial-gradient(var(--border-dim) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.cyber-main-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+  flex: 1;
+}
+
+/* ==========================================
+   RESPONSIVE: TABLET & MOBILE XOAY NGANG
+   ========================================== */
+
+/* Tablet (iPad dọc/ngang, chiều cao > 540px) */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .cyber-main-container {
+    padding: 16px max(18px, env(safe-area-inset-right)) 28px max(18px, env(safe-area-inset-left));
+  }
+}
+
+/* Mobile xoay ngang: tận dụng tối đa 100% khung hình + chừa vùng an toàn tai thỏ */
+@media (orientation: landscape) and (max-height: 540px) {
+  .cyber-main-container {
+    max-width: 100%;
+    padding: 10px max(14px, env(safe-area-inset-right)) 18px max(14px, env(safe-area-inset-left));
+  }
+
+  .user-app-shell .cyber-main-container,
+  .admin-app-shell .cyber-main-container {
+    padding-top: 44px;
+  }
+}
+
+/* Chặn cuộn trang phía sau màn hình khóa xoay dọc trên điện thoại */
+@media (orientation: portrait) and (max-width: 767px) {
+  html,
+  body {
+    overflow: hidden;
+    height: 100%;
+  }
+}
+
+/* Custom Scrollbar - Cyberpunk Theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-dim, #262b38) var(--bg-primary, #0b0d13);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary, #0b0d13);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-dim, #2b3242);
+  border-radius: 2px;
+  border: 1px solid var(--bg-primary, #0b0d13);
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-cyber, #00f0ff);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--bg-primary, #0b0d13);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+:where([role='dialog'], dialog),
+:where([role='dialog'], dialog) * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+:where([role='dialog'], dialog)::-webkit-scrollbar,
+:where([role='dialog'], dialog) *::-webkit-scrollbar {
+  display: none;
+}

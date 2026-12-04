@@ -1,0 +1,317 @@
+.cyber-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-dim);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cyber-card:hover {
+  transform: translateY(-4px);
+}
+
+.cyber-card.rarity-common {
+  border-color: var(--rarity-common);
+}
+
+.cyber-card.rarity-rare {
+  border-color: var(--rarity-rare);
+  box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.12);
+}
+
+.cyber-card.rarity-epic {
+  border-color: var(--rarity-epic);
+  box-shadow: inset 0 0 16px rgba(217, 0, 255, 0.18);
+}
+
+.cyber-card.rarity-legendary {
+  border: 2px solid var(--rarity-legendary);
+  box-shadow: 0 0 24px rgba(255, 184, 0, 0.28),
+    inset 0 0 20px rgba(255, 184, 0, 0.22);
+}
+
+.cyber-card.rarity-secret {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+    linear-gradient(125deg, #f5d0fe 0%, #a855f7 34%, #67e8f9 68%, #f0abfc 100%) border-box;
+  box-shadow:
+    0 0 32px rgba(168, 85, 247, 0.38),
+    0 0 52px rgba(34, 211, 238, 0.16),
+    inset 0 0 24px rgba(124, 58, 237, 0.2);
+}
+
+.rarity-secret .cyber-card-header {
+  background: linear-gradient(
+    110deg,
+    rgba(91, 33, 182, 0.38),
+    var(--bg-surface) 52%,
+    rgba(8, 145, 178, 0.2)
+  );
+  border-bottom: 1px solid rgba(216, 180, 254, 0.35);
+}
+
+.cyber-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background-color: var(--bg-surface);
+}
+
+.rarity-legendary .card-rarity-badge {
+  color: var(--rarity-legendary);
+}
+.rarity-secret .card-rarity-badge {
+  color: var(--rarity-secret);
+  text-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
+}
+.rarity-epic .card-rarity-badge {
+  color: var(--rarity-epic);
+}
+.rarity-rare .card-rarity-badge {
+  color: var(--rarity-rare);
+}
+.rarity-common .card-rarity-badge {
+  color: var(--rarity-common);
+}
+
+.card-element-tag {
+  color: var(--text-secondary);
+}
+
+.cyber-card-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: #0b0d13;
+}
+
+.cyber-card-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pity-guaranteed-stamp {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background-color: var(--accent-secondary);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 8px;
+}
+
+.card-duplicate-count {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: var(--accent-primary);
+  color: #08090c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 8px;
+}
+
+.cyber-card-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-character-name {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.card-character-title {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  min-height: 2.2em;
+}
+
+.card-stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-dim);
+}
+
+.stat-box {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+}
+
+.stat-label {
+  color: var(--text-muted);
+}
+
+.stat-val {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+/* Mục 9 */
+
+.card-star-level {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  line-height: 1.4;
+}
+
+.card-stars-filled {
+  color: #ffb800;
+  text-shadow: 0 0 8px rgba(255, 184, 0, 0.5);
+}
+
+.card-stars-empty {
+  color: var(--text-muted);
+}
+
+.card-upgrade-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 6px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-upgrade-btn.upgrade-ready {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: rgba(234, 255, 0, 0.06);
+}
+
+.card-upgrade-btn:hover:not(:disabled) {
+  background: var(--accent-primary);
+  color: #08090c;
+}
+
+.card-upgrade-btn:focus-visible {
+  outline: 2px solid var(--accent-cyber);
+  outline-offset: 2px;
+}
+
+.card-upgrade-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* === RESPONSIVE: TABLET === */
+@media (max-width: 1024px) and (min-height: 541px) {
+  .cyber-card-body {
+    padding: 10px;
+  }
+
+  .card-character-name {
+    font-size: 0.96rem;
+  }
+}
+
+/* === RESPONSIVE: MOBILE XOAY NGANG === */
+@media (orientation: landscape) and (max-height: 540px) {
+  .cyber-card {
+    clip-path: polygon(
+      0 0,
+      calc(100% - 10px) 0,
+      100% 10px,
+      100% 100%,
+      10px 100%,
+      0 calc(100% - 10px)
+    );
+  }
+
+  .cyber-card-header {
+    padding: 5px 8px;
+    font-size: 0.62rem;
+  }
+
+  .cyber-card-body {
+    padding: 8px;
+    gap: 3px;
+  }
+
+  .card-character-name {
+    font-size: 0.84rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-character-title {
+    font-size: 0.66rem;
+    min-height: 1.4em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-stats-row {
+    gap: 6px;
+    margin-top: 4px;
+    padding-top: 5px;
+  }
+
+  .stat-box {
+    font-size: 0.66rem;
+  }
+
+  .card-duplicate-count {
+    top: 5px;
+    right: 5px;
+    font-size: 0.68rem;
+    padding: 2px 6px;
+  }
+
+  .pity-guaranteed-stamp {
+    bottom: 5px;
+    left: 5px;
+    font-size: 0.56rem;
+    padding: 2px 5px;
+  }
+
+  .card-star-level {
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+
+  .card-upgrade-btn {
+    margin-top: 5px;
+    padding: 5px 4px;
+    font-size: 0.64rem;
+  }
+}
