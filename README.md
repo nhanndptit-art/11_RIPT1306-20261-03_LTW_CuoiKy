@@ -4,7 +4,8 @@
 
 - Mã nhóm: Nhóm 11
 - Tên repository: `11_RIPT1306-20261-03_LTW_CuoiKy`
-- Link repository Git: https://github.com/nhanndptit-art/11_RIPT1306-20261-03_LTW_CuoiKy 
+- Link repository Git: https://github.com/nhanndptit-art/11_RIPT1306-20261-03_LTW_CuoiKy
+- Link dự án: https://btl-ltw-ck-frontend.onrender.com/ 
 
 ## Cấu trúc dự án
 
