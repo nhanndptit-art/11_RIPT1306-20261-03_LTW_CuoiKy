@@ -114,13 +114,13 @@ Mở URL Vite hiển thị trong terminal, thường là `http://localhost:5173`
 
 - Tên đăng nhập: cyber_runner_test_roll
 - Email:
-- Mật khẩu: 123456
+- Mật khẩu: Mật khẩu được gửi trong tài liệu gửi riêng cho giảng viên
 
 ### Vai trò admin
 
 - Tên đăng nhập: cyber_runner
 - Email:
-- Mật khẩu: 123456
+- Mật khẩu: Mật khẩu được gửi trong tài liệu gửi riêng cho giảng viên
 
 ## Build và kiểm thử
 
